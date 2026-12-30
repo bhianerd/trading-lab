@@ -96,7 +96,7 @@ def test_end_to_end_on_synthetic_data(monkeypatch, tmp_path):
 
     def fake_markets(series, max_pages=200):
         rows = []
-        for d in pd.date_range("2025-01-01", periods=120, freq="D", tz="UTC"):
+        for d in pd.date_range("2025-06-01", periods=300, freq="D", tz="UTC"):
             for j, k in enumerate([29000, 30000, 31000]):
                 rows.append({"ticker": f"{series}-{d:%y%m%d}-{j}", "event_ticker": f"{series}-{d:%y%m%d}",
                              "open_time": d, "close_time": d + pd.Timedelta(hours=21), "result": "yes" if j % 2 else "no",
@@ -114,7 +114,6 @@ def test_end_to_end_on_synthetic_data(monkeypatch, tmp_path):
     monkeypatch.setattr(K, "candles", fake_candles)
     monkeypatch.setattr(run_all, "OUT", tmp_path)
     monkeypatch.setattr(run_all, "FAV_SERIES", ["KXBTCD"])
-    monkeypatch.setattr(kalshi.time, "sleep", lambda s: None)
     monkeypatch.setattr("sys.argv", ["run_all", "--quick"])
     run_all.main()
     report = (tmp_path / "REPORT.md").read_text()

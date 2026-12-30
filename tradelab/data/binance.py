@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import io
 import zipfile
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 
 import pandas as pd
@@ -20,6 +21,11 @@ KLINE_COLS = ["open_time", "open", "high", "low", "close", "volume", "close_time
 def _months(start: str, end: str):
     p = pd.period_range(start=start, end=end, freq="M")
     return [(x.year, x.month) for x in p]
+
+
+def _fetch_all(urls):
+    with ThreadPoolExecutor(6) as ex:
+        return list(ex.map(lambda u: get_bytes(u, missing_ok=True), urls))
 
 
 def _read_zip_csv(blob: bytes, names=None) -> pd.DataFrame:
@@ -49,10 +55,9 @@ def _to_ts(x: pd.Series) -> pd.Series:
 def klines(symbol: str, interval: str, start: str, end: str, market: str = "spot") -> pd.DataFrame:
     """OHLCV bars. market: 'spot' or 'um' (USD-M perpetual futures)."""
     root = f"{BASE}/spot/monthly/klines" if market == "spot" else f"{BASE}/futures/um/monthly/klines"
+    urls = [f"{root}/{symbol}/{interval}/{symbol}-{interval}-{y}-{m:02d}.zip" for y, m in _months(start, end)]
     frames = []
-    for y, m in _months(start, end):
-        url = f"{root}/{symbol}/{interval}/{symbol}-{interval}-{y}-{m:02d}.zip"
-        blob = get_bytes(url, missing_ok=True)
+    for blob in _fetch_all(urls):
         if blob is None:
             continue
         df = _read_zip_csv(blob, KLINE_COLS)
@@ -70,10 +75,10 @@ def klines(symbol: str, interval: str, start: str, end: str, market: str = "spot
 
 def funding(symbol: str, start: str, end: str) -> pd.Series:
     """Perpetual funding rate per settlement (usually every 8h), as a fraction."""
+    urls = [f"{BASE}/futures/um/monthly/fundingRate/{symbol}/{symbol}-fundingRate-{y}-{m:02d}.zip"
+            for y, m in _months(start, end)]
     frames = []
-    for y, m in _months(start, end):
-        url = f"{BASE}/futures/um/monthly/fundingRate/{symbol}/{symbol}-fundingRate-{y}-{m:02d}.zip"
-        blob = get_bytes(url, missing_ok=True)
+    for blob in _fetch_all(urls):
         if blob is None:
             continue
         df = _read_zip_csv(blob, ["calc_time", "funding_interval_hours", "last_funding_rate"])

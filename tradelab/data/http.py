@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import threading
 import time
 import urllib.error
 import urllib.request
@@ -10,6 +11,17 @@ from pathlib import Path
 
 CACHE = Path(__file__).resolve().parents[2] / "data" / "cache"
 UA = "tradelab-backtest/0.1 (research; read-only public data)"
+_lock = threading.Lock()
+_last = [0.0]
+MIN_GAP = 0.08  # at most ~12 requests a second across all threads, well under public rate limits
+
+
+def _throttle():
+    with _lock:
+        wait = _last[0] + MIN_GAP - time.monotonic()
+        if wait > 0:
+            time.sleep(wait)
+        _last[0] = time.monotonic()
 
 
 def _cache_path(url: str, suffix: str) -> Path:
@@ -27,11 +39,14 @@ def get_bytes(url: str, *, cache: bool = True, retries: int = 4, missing_ok: boo
     last = None
     for attempt in range(retries):
         try:
+            _throttle()
             req = urllib.request.Request(url, headers={"User-Agent": UA})
             with urllib.request.urlopen(req, timeout=60) as r:
                 data = r.read()
             if cache:
-                path.write_bytes(data)
+                tmp = path.with_suffix(f".{threading.get_ident()}.tmp")
+                tmp.write_bytes(data)
+                tmp.replace(path)
             return data
         except urllib.error.HTTPError as e:
             if e.code == 404 and missing_ok:

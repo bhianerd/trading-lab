@@ -18,7 +18,7 @@ moment is used except the official result.
 from __future__ import annotations
 
 import math
-import time
+from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 import pandas as pd
@@ -26,38 +26,43 @@ import pandas as pd
 from ..data import kalshi as K
 
 
-def snapshots(series: str, hours_before: float, max_events: int = 400, keep=None, sleep: float = 0.06) -> pd.DataFrame:
+def _snap_one(series: str, m: dict, hours_before: float):
+    t = m["close_time"] - pd.Timedelta(hours=hours_before)
+    c = K.candles(series, m["ticker"], t - pd.Timedelta(hours=3), t)
+    if c.empty:
+        return None
+    c = c[c.index <= t]
+    if c.empty or c.index[-1] < t - pd.Timedelta(hours=2):  # missing or stale quote
+        return None
+    yb, ya = c["yes_bid"].iloc[-1], c["yes_ask"].iloc[-1]
+    if yb is None or ya is None or np.isnan(yb) or np.isnan(ya) or ya <= 0 or ya >= 100:
+        return None
+    row = dict(m)
+    row.update({"snap_ts": t, "yes_bid": float(yb), "yes_ask": float(ya)})
+    return row
+
+
+def snapshots(series: str, hours_before: float, max_events: int = 400, keep=None, until=None,
+              workers: int = 8) -> pd.DataFrame:
     """One row per settled market: YES bid/ask `hours_before` hours before close.
 
     keep(markets_of_one_event) -> subset, lets callers limit requests (e.g. strikes near spot).
+    until: only events closing before this time (keeps the holdout unseen during development).
     """
     mk = K.settled_markets(series)
     if mk.empty:
         return mk
-    events = mk["event_ticker"].dropna().unique()[-max_events:]
-    mk = mk[mk["event_ticker"].isin(events)]
-    rows = []
-    for ev, grp in mk.groupby("event_ticker"):
+    if until is not None:
+        mk = mk[mk["close_time"] < until]
+    events = mk.drop_duplicates("event_ticker", keep="last").sort_values("close_time")["event_ticker"].dropna()
+    mk = mk[mk["event_ticker"].isin(events.iloc[-max_events:])]
+    todo = []
+    for _, grp in mk.groupby("event_ticker"):
         if keep is not None:
             grp = keep(grp)
-        for _, m in grp.iterrows():
-            t = m["close_time"] - pd.Timedelta(hours=hours_before)
-            c = K.candles(series, m["ticker"], t - pd.Timedelta(hours=3), t)
-            time.sleep(sleep)
-            if c.empty:
-                continue
-            c = c[c.index <= t]
-            if c.empty:
-                continue
-            last = c.iloc[-1]
-            if last.name < t - pd.Timedelta(hours=2):  # stale quote, skip
-                continue
-            yb, ya = last["yes_bid"], last["yes_ask"]
-            if yb is None or ya is None or np.isnan(yb) or np.isnan(ya) or ya <= 0 or ya >= 100:
-                continue
-            row = m.to_dict()
-            row.update({"snap_ts": t, "yes_bid": float(yb), "yes_ask": float(ya)})
-            rows.append(row)
+        todo += [m for _, m in grp.iterrows()]
+    with ThreadPoolExecutor(workers) as ex:
+        rows = [r for r in ex.map(lambda m: _snap_one(series, m.to_dict(), hours_before), todo) if r]
     return pd.DataFrame(rows)
 
 

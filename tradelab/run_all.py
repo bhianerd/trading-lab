@@ -18,7 +18,8 @@ from .metrics import fmt, stats
 from .strategies import carry, kalshi, trend
 
 OUT = Path(__file__).resolve().parents[1] / "results"
-RF = 0.045  # roughly what US Treasury bills paid over 2023-2026; the bar any "safe" strategy must beat
+RF = 0.045  # roughly what US Treasury bills paid over 2023-2026: the bar any "safe" strategy must beat
+HOLDOUT = pd.Timestamp("2026-01-01", tz="UTC")  # untouched until --final; every design choice is made before it
 
 TREND_ASSETS = ["BTCUSDT", "ETHUSDT", "SOLUSDT", "BNBUSDT", "XRPUSDT"]
 CARRY_ASSETS = ["BTCUSDT", "ETHUSDT", "SOLUSDT", "BNBUSDT", "XRPUSDT", "DOGEUSDT"]
@@ -76,6 +77,17 @@ def run_carry(lines, start, end, results):
     results["carry"] = {"oos": s_oos, "picks": picks, "funding_by_year": fs.to_dict()}
 
 
+def _split(allev: pd.Series, final: bool):
+    """Dev mode: drop the holdout, split the rest in half. Final mode: train on all pre-holdout, test on holdout."""
+    if final:
+        return HOLDOUT
+    return kalshi.split_half(allev[allev.index < HOLDOUT].index)
+
+
+def _dev_only(ev_by: dict, final: bool) -> dict:
+    return ev_by if final else {k: v[v.index < HOLDOUT] for k, v in ev_by.items()}
+
+
 def _best_on_train(ev_by_param: dict, split):
     scores = {}
     for p, ev in ev_by_param.items():
@@ -84,14 +96,14 @@ def _best_on_train(ev_by_param: dict, split):
     return max(scores, key=scores.get)
 
 
-def run_favorites(lines, results, max_events, hours_before=2.0):
+def run_favorites(lines, results, max_events, final=False, hours_before=2.0):
     section(lines, f"C. Kalshi favorites (buy the side priced in a favorite band, {hours_before:g}h before close, at the ask)")
     bands = [(70, 85), (80, 92), (85, 95), (90, 97), (93, 98)]
     snaps = []
     for s in FAV_SERIES:
         try:
-            sn = kalshi.snapshots(s, hours_before, max_events=max_events,
-                                  keep=lambda g: g.iloc[:: max(1, len(g) // 12)])
+            sn = kalshi.snapshots(s, hours_before, max_events=max_events, until=None if final else HOLDOUT,
+                                  keep=lambda g: g.iloc[:: max(1, len(g) // 6)])
             if len(sn):
                 sn["series"] = s
                 snaps.append(sn)
@@ -103,9 +115,9 @@ def run_favorites(lines, results, max_events, hours_before=2.0):
         return
     snap = pd.concat(snaps, ignore_index=True)
     snap.to_csv(OUT / "kalshi_snapshots.csv", index=False)
-    ev_by = {b: kalshi.event_level(kalshi.favorites_trades(snap, *b)) for b in bands}
+    ev_by = _dev_only({b: kalshi.event_level(kalshi.favorites_trades(snap, *b)) for b in bands}, final)
     allev = pd.concat(ev_by.values())
-    split = kalshi.split_half(allev.index)
+    split = _split(allev, final)
     best = _best_on_train(ev_by, split)
     test = ev_by[best][ev_by[best].index >= split]
     lines += ["", f"Train/test split at {str(split)[:10]}. Band chosen on train: {best[0]}-{best[1]}c.", "",
@@ -115,7 +127,7 @@ def run_favorites(lines, results, max_events, hours_before=2.0):
     return snap
 
 
-def run_btc_model(lines, results, start, end, max_events, hours_before=2.0):
+def run_btc_model(lines, results, start, end, max_events, final=False, hours_before=2.0):
     section(lines, f"D. Kalshi daily Bitcoin contracts vs a spot + volatility model ({hours_before:g}h before close)")
     btc = B.klines("BTCUSDT", "1h", start, end)["close"]
     btc.index = btc.index + pd.Timedelta(hours=1)  # a bar's close is known at the end of the hour
@@ -129,7 +141,7 @@ def run_btc_model(lines, results, start, end, max_events, hours_before=2.0):
         k = g["floor_strike"].fillna(g["cap_strike"])
         return g.loc[(k / s - 1).abs().sort_values().index[:8]]
 
-    snap = kalshi.snapshots("KXBTCD", hours_before, max_events=max_events, keep=near_spot)
+    snap = kalshi.snapshots("KXBTCD", hours_before, max_events=max_events, until=None if final else HOLDOUT, keep=near_spot)
     if snap.empty:
         lines.append("No Kalshi KXBTCD data available.")
         return
@@ -140,9 +152,9 @@ def run_btc_model(lines, results, start, end, max_events, hours_before=2.0):
         brier_k = float(((all_tr["mid_p"] - all_tr["y"]) ** 2).mean())
         lines += [f"Calibration on {len(all_tr)} contracts (lower is better): Brier score model {brier_m:.4f} vs Kalshi mid price {brier_k:.4f}.", ""]
         results["btc_model_brier"] = {"model": brier_m, "kalshi_mid": brier_k}
-    ev_by = {m: kalshi.event_level(kalshi.btc_model_trades(snap, btc, hours_before, m)) for m in margins}
+    ev_by = _dev_only({m: kalshi.event_level(kalshi.btc_model_trades(snap, btc, hours_before, m)) for m in margins}, final)
     allev = pd.concat([e for e in ev_by.values() if len(e)])
-    split = kalshi.split_half(allev.index)
+    split = _split(allev, final)
     best = _best_on_train(ev_by, split)
     test = ev_by[best][ev_by[best].index >= split]
     lines += [f"Train/test split at {str(split)[:10]}. Edge margin chosen on train: {best}c.", "",
@@ -157,15 +169,18 @@ def main():
     ap.add_argument("--end", default=B.today_month())
     ap.add_argument("--quick", action="store_true")
     ap.add_argument("--only", default="", help="comma list of: trend,carry,favorites,btc")
+    ap.add_argument("--final", action="store_true", help="include the 2026 holdout (run once, at the end)")
     a = ap.parse_args()
+    if not a.final:  # development runs never see the holdout
+        a.end = min(a.end, (HOLDOUT - pd.Timedelta(days=1)).strftime("%Y-%m"))
     OUT.mkdir(exist_ok=True)
-    max_events = 120 if a.quick else 500
+    max_events = 60 if a.quick else (450 if a.final else 300)
     only = set(filter(None, a.only.split(","))) or {"trend", "carry", "favorites", "btc"}
-    lines, results = ["# Backtest report", "", f"Data window {a.start} to {a.end}. Every number below is net of fees and slippage."], {}
+    lines, results = ["# Backtest report", "", f"Data window {a.start} to {a.end} ({'FINAL run, includes the 2026 holdout' if a.final else 'development run, 2026 holdout excluded'}). Every number below is net of fees and slippage."], {}
     jobs = [("trend", lambda: run_trend(lines, a.start, a.end, results)),
             ("carry", lambda: run_carry(lines, a.start, a.end, results)),
-            ("favorites", lambda: run_favorites(lines, results, max_events)),
-            ("btc", lambda: run_btc_model(lines, results, "2023-06", a.end, max_events))]
+            ("favorites", lambda: run_favorites(lines, results, max_events, a.final)),
+            ("btc", lambda: run_btc_model(lines, results, "2023-06", a.end, max_events, a.final))]
     for name, job in jobs:
         if name not in only:
             continue

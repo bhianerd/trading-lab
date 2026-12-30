@@ -1,18 +1,27 @@
 name: backtest
-# Manual only: runs the full study on GitHub's runner and uploads results/ as an artifact.
+# Runs the study on GitHub's runner (free market data downloads happen there) and
+# commits results/ back to the branch that triggered it.
+#  - push to a backtest-* branch: uses the arguments in .github/run-args
+#  - manual run: uses the "args" input
 on:
+  push:
+    branches: ["backtest-*"]
+    paths-ignore: ["results/**"]
   workflow_dispatch:
     inputs:
       args:
-        description: "Extra args, e.g. --quick or --only trend,carry"
+        description: "Arguments for run_all, e.g. --quick, --final, --only trend,carry"
         required: false
         default: ""
 permissions:
-  contents: read
+  contents: write
+concurrency:
+  group: backtest-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -23,9 +32,24 @@ jobs:
           path: data/cache
           key: market-data-${{ github.run_id }}
           restore-keys: market-data-
-      - run: ./run_all.sh $ARGS
+      - name: Run study
         env:
-          ARGS: ${{ inputs.args }}
+          DISPATCH_ARGS: ${{ inputs.args }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT" = "workflow_dispatch" ]; then ARGS="$DISPATCH_ARGS"; else ARGS="$(cat .github/run-args)"; fi
+          echo "args: $ARGS"
+          ./run_all.sh $ARGS
+      - name: Commit results to the branch
+        if: always()
+        run: |
+          [ -d results ] || exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add results
+          git diff --cached --quiet && exit 0
+          git commit -m "Backtest results ($(cat .github/run-args 2>/dev/null))"
+          git push
       - uses: actions/upload-artifact@v4
         if: always()
         with:
