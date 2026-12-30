@@ -55,3 +55,13 @@ Run the whole study with one command:
   first half / second half split for C and D). Only the out-of-sample numbers count.
 - **Benchmarks**: buy-and-hold for A, a 4.5% T-bill rate for everything.
 - **Clustering**: Kalshi contracts in the same event are averaged into one bet, so t-stats are not inflated.
+
+## Holdout and experiment log
+
+All 2026 data is a holdout. Development runs (`./run_all.sh`) stop at Dec 2025, and every
+design choice is made on that data. `./run_all.sh --final` adds 2026 and is run once at the end.
+Every variant tried is listed here, so the final result can be judged against how many ideas were tested.
+
+| # | Date | Variant | Development result |
+|---|---|---|---|
+| 1-4 | Dec 30 2026 | A trend, B carry, C Kalshi favorites, D Kalshi BTC model (first versions) | pending |
