@@ -475,3 +475,15 @@ def test_round7_bar_engine_stops_and_targets():
     df2.loc[idx[2], "high"] = 100
     r2, _, _ = R7.run_bars(df2, enter, never, 0.0, sl=-0.05, bar_minutes=1440)
     assert abs((1 + r2).prod() - 0.95) < 1e-9  # stop fills at -5%
+
+
+def test_round8_overnight_and_vol_managed():
+    from tradelab import round8 as R8
+    idx = pd.bdate_range("2020-01-01", periods=300, tz="UTC")
+    c = pd.Series(100 * np.exp(np.cumsum(np.full(300, 0.001))), index=idx)
+    px = {"SPY": pd.DataFrame({"open": c.shift(1).fillna(100) * 1.002, "high": c * 1.01, "low": c * 0.99, "close": c})}
+    d = {"px": px, "td": idx, "tbill_rate": pd.Series(0.0, index=idx)}
+    r, held = R8.overnight(d, "SPY")
+    assert abs(r.loc[idx[1]] - (0.002 - 2 * R8.OVERNIGHT_FEE)) < 1e-9  # bought at the close, sold at the next open
+    r2, w = R8.vol_managed(d, "SPY", 0.2, 2)
+    assert (w <= 2).all() and (w.iloc[:22] == 0).all()  # no exposure before a month of history
