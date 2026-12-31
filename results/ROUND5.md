@@ -42,3 +42,23 @@ Variants: 142; all variants since round 1: 12,441. Best deflated probability 0.4
 - [A] stock_trend {"L": 3, "band": 0.0, "check": "buy_and_hold", "index": "sp500", "n": 0}
 - [B] dual_momentum {"lookback": 126, "menu": "qqq_spy_gld_tlt", "top": 1}
 - [B] dual_momentum {"lookback": 252, "menu": "btc_qqq_gld", "top": 2}
+
+## 2026 holdout (run once)
+
+| stream | family | params | return_2026 | worst_drop_2026 | return_2022 | return_2023 | return_2024 | return_2025 |
+|---|---|---|---|---|---|---|---|---|
+| A | dual_momentum | {"lookback": 126, "menu": "btc_qqq_gld", "top": 2} | -0.079 | -0.207 | -0.000 | 0.306 | 0.648 | 0.237 |
+| A | stock_trend | {"L": 3, "band": 0.0, "check": "W", "index": "sp500", "n": 50} | 0.072 | -0.192 | -0.108 | 0.284 | 0.207 | 0.458 |
+| A | stock_trend | {"L": 3, "band": 0.0, "check": "buy_and_hold", "index": "sp500", "n": 0} | 0.007 | -0.351 | -0.570 | 0.670 | 0.619 | 0.306 |
+| B | dual_momentum | {"lookback": 126, "menu": "qqq_spy_gld_tlt", "top": 1} | 0.138 | -0.192 | -0.037 | 0.249 | 0.115 | 0.409 |
+| B | dual_momentum | {"lookback": 252, "menu": "btc_qqq_gld", "top": 2} | -0.109 | -0.253 | -0.150 | 0.479 | 0.638 | 0.452 |
+| benchmark | benchmark | QQQ buy and hold | 0.073 | -0.199 | nan | nan | nan | nan |
+| benchmark | benchmark | Bitcoin buy and hold | -0.440 | -0.556 | nan | nan | nan | nan |
+| benchmark | benchmark | T-bills | 0.039 | 0.000 | nan | nan | nan | nan |
+
+## Luck checks
+
+| candidate | check | return_2022_25 | return_2026 |
+|---|---|---|---|
+| stock_trend {"L": 3, "band": 0.0, "check": "W", "index": "sp500", "n": 50} | 100-day average instead | -0.143 | 0.196 |
+| stock_trend {"L": 3, "band": 0.0, "check": "W", "index": "sp500", "n": 50} | share of 200 random-timing versions that beat it | 0.200 | 0.320 |
