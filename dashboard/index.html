@@ -391,7 +391,7 @@
   <section id="paper-card" class="card" data-embeddable>
     <h2>Paper trading with a pretend $100</h2>
     <p data-draw="paper_status">—</p>
-    <p hidden id="paper-wait">It starts on January 1, 2027 and updates every day on GitHub. Two accounts run side by side: the US version (Coinbase coins, US fees), which also writes the day's order list for Coinbase, and the global version for comparison. Nothing is bought or sold for real.</p>
+    <p hidden id="paper-wait">It starts on January 1, 2027 and updates every day on GitHub. Several accounts run side by side: the US momentum version (Coinbase coins, US fees), which also writes the day's order list for Coinbase, the global version for comparison, and round 9's two stock edges (month-end rebalancing, and buying SPY after the VIX closes at 30 or more). Nothing is bought or sold for real.</p>
     <div class="chart" data-draw="paper" data-source="paper" style="min-height: 0"></div>
   </section>
 
@@ -687,7 +687,10 @@ dash.draw('paper_status', (el) => {
   if (!d.data.length) { el.textContent = 'Not started yet.'; return; }
   const last = d.data[d.data.length - 1];
   const us = last.us_paper_value_usd;
-  el.textContent = (us != null ? `US version: ${d3.format('$,.2f')(us)} (${TL.pct1(us / 100 - 1)}). ` : '') + `Global version: ${d3.format('$,.2f')(last.paper_value_usd)} (${TL.pct1(last.paper_value_usd / 100 - 1)}), as of ${last.date.slice(0, 10)}.`;
+  el.textContent = (us != null ? `US version: ${d3.format('$,.2f')(us)} (${TL.pct1(us / 100 - 1)}). ` : '') + `Global version: ${d3.format('$,.2f')(last.paper_value_usd)} (${TL.pct1(last.paper_value_usd / 100 - 1)}). `
+    + (last.month_end_usd != null ? `Month-end rebalancing: ${d3.format('$,.2f')(last.month_end_usd)}. ` : '')
+    + (last.vix30_usd != null ? `Buying after VIX 30: ${d3.format('$,.2f')(last.vix30_usd)}. ` : '')
+    + `As of ${last.date.slice(0, 10)}.`;
 });
 dash.draw('paper', (el) => {
   const d = dash.data('paper');

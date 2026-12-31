@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
   push:
     branches: ["backtest-*"]
-    paths: ["tradelab/paper.py", "tradelab/paper_hedged.py", ".github/workflows/paper.yml"]
+    paths: ["tradelab/paper.py", "tradelab/paper_hedged.py", "tradelab/paper_edges.py", ".github/workflows/paper.yml"]
 permissions:
   contents: write
 jobs:
@@ -34,6 +34,9 @@ jobs:
       - name: Hedged staked Ether paper trade
         continue-on-error: true
         run: python3 -m tradelab.paper_hedged
+      - name: Round 9 stock edges paper trade
+        continue-on-error: true
+        run: python3 -m tradelab.paper_edges
       - name: Commit paper results
         run: |
           git config user.name "github-actions[bot]"
