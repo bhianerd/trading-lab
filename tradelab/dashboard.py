@@ -354,6 +354,17 @@ def build_round2():
             learned += f" In the sealed 2026 test the {len(h)} candidates returned {h.return_2026.min():+.0%} to {h.return_2026.max():+.0%}."
             nxt = ("None held up, so nothing new goes to paper trading. The only US results that beat T-bills over 2022-24 and again in 2025 are "
                    "the low-risk hedged trades (staked Ether or Bitcoin with a US futures short, 5-9% a year), which still need their own 2026 check.")
+            hg = RES / "round4" / "hedged_2026.csv"
+            if hg.exists():
+                hh = pd.read_csv(hg)
+                tb = float(hh.loc[hh.kind == "baseline", "return_2026"].iloc[0])
+                us = hh[(hh.kind == "us_carry") & (hh.funding_source == "coinbase_us")]
+                bn = hh[(hh.kind == "us_carry") & (hh.funding_source == "binance")]
+                learned += (f" The hedged trades' own 2026 test: {us.return_2026.min():.0%} to {us.return_2026.max():.0%} using Coinbase's US futures "
+                            f"(funding estimated from their premium), but {bn.return_2026.min():.0%} to {bn.return_2026.max():.0%} using Binance's rates, "
+                            f"against {tb:.1%} for T-bills.")
+                nxt = ("Whether the hedged trades beat T-bills depends on the funding Coinbase's US futures really pay, which Coinbase doesn't publish; "
+                       "paper trading the staked-Ether version would show it.")
         lessons.append({"round": 4, "date": "2026-12-31", "tried": f"{len(d4):,} US-tradable versions: evolved strategies, wide baskets, ETF options, yield, and a new design",
                         "learned": learned, "next": nxt})
     write("rounds", lessons)
@@ -468,6 +479,14 @@ def build_round4():
                      "yearly_2022_24": _f(m["train_cagr"]) if m is not None else None, "return_2025": _f(m["val_cagr"]) if m is not None else None,
                      "return_2026": _f(h["return_2026"]) if h else None, "worst_drop_2026": _f(h["worst_drop_2026"]) if h else None})
     write("round4_candidates", crow)
+    hg = r4 / "hedged_2026.csv"
+    if hg.exists():
+        src = {"-": "", "binance": "Binance's funding (stand-in)", "coinbase_international": "Coinbase International's funding",
+               "coinbase_us": "Coinbase US futures from Jul 2025 (estimated from their premium), Binance before", "CME prices": "CME futures prices"}
+        write("hedged_2026", [{"trade": r["trade"], "funding": src.get(r["funding_source"], r["funding_source"]),
+                               "yearly_2022_24": _f(r["return_2022_24"]), "return_2025": _f(r["return_2025"]),
+                               "return_2026": _f(r["return_2026"]), "worst_drop_2026": _f(r["worst_drop_2026"])}
+                              for r in pd.read_csv(hg).to_dict("records")])
     lc = r4 / "luck_checks.csv"
     if lc.exists():
         rows = []

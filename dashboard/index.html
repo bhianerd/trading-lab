@@ -150,6 +150,17 @@
     </div>
   </section>
 
+  <section class="card" id="hedged-card" data-embeddable>
+    <h2>Low-risk hedged trades: their own 2026 test</h2>
+    <p class="muted">Hold the coin (or staked Ether) on Coinbase and short the same amount on a US futures market, so price moves cancel out and what's left is the funding the short side collects, plus staking rewards. A third of the money sits as margin earning T-bills. Each trade is shown with three sources for the funding it earns: Binance's (the stand-in used before), Coinbase International's real history, and Coinbase's US futures (listed mid-2025; their payments aren't published, so they're estimated from the futures' premium over spot). Fixed on Dec 31, 2026 before their 2026 results were seen.</p>
+    <div class="tablewrap">
+      <table data-source="hedged_2026" data-row-key="trade">
+        <thead><tr><th data-field="trade">Trade</th><th data-field="funding">Funding data</th><th class="n" data-field="yearly_2022_24">Per year, 2022 to 2024</th><th class="n" data-field="return_2025">2025</th><th class="n" data-field="return_2026">2026</th><th class="n" data-field="worst_drop_2026">Worst drop, 2026</th></tr></thead>
+        <tbody data-draw="hedged_2026"></tbody>
+      </table>
+    </div>
+  </section>
+
   <section class="card" id="novel-card" data-embeddable>
     <h2>A new strategy of our own: strong coins minus Bitcoin</h2>
     <p class="muted">What makes it new: round 1's only real edge came from shorting weak small coins, which US residents can't do. This design keeps the part a US resident can trade. It buys the Coinbase coins that beat their own Bitcoin exposure most (momentum beyond Bitcoin), skips coins where traders on Binance are paying heavily to stay long (Binance is only read, never traded), and shorts Bitcoin's US future against them so the result is the coins' edge over Bitcoin, not Bitcoin's direction. It rebalances in four weekly tranches, the fix for the rebalance-day luck found in round 3.</p>
@@ -633,6 +644,7 @@ TL.simple('trend_2025', [['year'], ['strategy_return', 'pct'], ['bitcoin_return'
 TL.simple('round4_evolution', [['search'], ['generation', 'int'], ['best_score', 'corr'], ['strategies_tried', 'int']]);
 TL.simple('round4_candidates', [['strategy'], ['chosen_by'], ['yearly_2022_24', 'pct'], ['return_2025', 'pct'], ['return_2026', 'pct'], ['worst_drop_2026', 'dd']]);
 TL.simple('round4_luck', [['strategy'], ['check'], ['return_2022_25', 'pct'], ['return_2026', 'pct']]);
+TL.simple('hedged_2026', [['trade'], ['funding'], ['yearly_2022_24', 'pct'], ['return_2025', 'pct'], ['return_2026', 'pct'], ['worst_drop_2026', 'dd']]);
 TL.simple('lean', [['period'], ['LEAN_total_return', 'pct'], ['ours_total_return', 'pct'], ['daily_correlation', 'corr']]);
 
 dash.draw('checklist', (el) => {
