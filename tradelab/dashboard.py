@@ -239,6 +239,9 @@ def build_round2():
          "learned": "Single-coin price rules rarely survived 2025; monthly long-short momentum across coins was the only one to pass the sealed 2026 test.",
          "next": "Add non-price signals, test them as filters on momentum, breed rules that must work in each year, and try basis trades and crash protection."},
     ]
+    lc = RES / "lean" / "comparison.csv"
+    if lc.exists():
+        write("lean", [{k: (_f(v) if k != "period" else v) for k, v in r.items()} for r in pd.read_csv(lc).to_dict("records")])
     if not v.exists():
         write("rounds", lessons)
         return
@@ -297,9 +300,6 @@ def build_round2():
                                 + f" Best deflated probability {df['deflated_sharpe_prob'].max():.2f} after {ROUND1_TRIALS + len(df):,} total tries."),
                     "next": "One-time 2026 check of the 3 candidates fixed by rule; then breed the next round from what passed."})
     write("rounds", lessons)
-    lc = RES / "lean" / "comparison.csv"
-    if lc.exists():
-        write("lean", [{k: (_f(v) if k != "period" else v) for k, v in r.items()} for r in pd.read_csv(lc).to_dict("records")])
 
 
 ROUND1_TRIALS = 2527
@@ -329,9 +329,10 @@ def build_checklist():
         row = c[c.period == "2022 to date"]
         if len(row):
             r = row.iloc[0]
-            ok = r.daily_correlation > 0.8
-            add("A second engine (QuantConnect LEAN) gets similar results", "Done" if ok else "Not yet",
-                f"LEAN {r.LEAN_total_return:+.0%} vs ours {r.ours_total_return:+.0%} since 2022; daily correlation {r.daily_correlation:.2f}.")
+            status = "Done" if r.daily_correlation > 0.85 else "Partly" if r.daily_correlation > 0.6 else "Not yet"
+            add("A second engine (QuantConnect LEAN) gets similar results", status,
+                f"LEAN {r.LEAN_total_return:+.0%} vs mine {r.ours_total_return:+.0%} since 2022, with a deeper worst drop "
+                f"({r.LEAN_worst_drop:.0%} vs {r.ours_worst_drop:.0%}); day-to-day match {r.daily_correlation:.2f}.")
     else:
         add("A second engine (QuantConnect LEAN) gets similar results", "Running", "LEAN run in progress on GitHub.")
     eq = RES / "paper" / "equity_us.csv"
@@ -341,10 +342,10 @@ def build_checklist():
         months = len(e) / 30
     add("At least 3 months of paper trading in line with the backtest", "Done" if months >= 3 else "Not yet",
         f"{months:.1f} months so far; paper trading starts Jan 1, 2027.")
-    add("Daily broker-ready order list", "Done" if (RES / "paper" / "orders").exists() else "Not yet",
-        "Each day the paper run writes the orders a $100 US account would send to Coinbase.")
+    add("Daily broker-ready order list", "Done" if (RES / "paper" / "orders").exists() else "Built, not running yet",
+        "Each day the paper run writes the orders a $100 US account would send to Coinbase (it runs daily once the new code is on the main branch).")
     add("Stop rule if losses run past the tested worst case", "Not yet",
-        "Suggested: pause if the account falls 25% from its high (the backtest's worst was about 14-16%).")
+        "Suggested: pause if the account falls 40% from its high; the worst tested drop was 33% (mine) to 38% (LEAN).")
     add("Exchange account, API keys and funding", "Yours to do",
         "Opening an account, creating keys and sending money stay with you; nothing here connects to an exchange.")
     add("Tax records for every trade", "Yours to do", "Monthly rebalancing creates many taxable trades; plan for it before going live.")

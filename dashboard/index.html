@@ -1,0 +1,578 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="freeform">
+<style>
+.tl { display: flex; flex-direction: column; gap: var(--cds-gap-xl); font-family: var(--font-anthropic-sans); color: var(--color-fg); max-width: 1100px; }
+.tl h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; }
+.tl h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-xs); }
+.tl p { margin: 0; line-height: 1.5; }
+.tl .muted { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.tl .lede { font-size: var(--cds-font-size-heading); line-height: 1.45; }
+.tl .safe { display: inline-block; padding: 2px 10px; border-radius: 999px; border: 1px solid var(--color-border-line); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.tl .card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); }
+.tl .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: var(--cds-gap-md); }
+.tl .tile .big { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; line-height: 1.2; margin: var(--cds-gap-xs) 0; }
+.tl .good { color: var(--color-ok); } .tl .bad { color: var(--color-bad); } .tl .warn { color: var(--color-warn); }
+.tl .steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--cds-gap-sm); counter-reset: step; }
+.tl .steps li { display: grid; grid-template-columns: 28px 1fr; gap: var(--cds-gap-sm); align-items: start; }
+.tl .steps li::before { counter-increment: step; content: counter(step); width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--color-border-line); display: grid; place-items: center; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.tl .steps b { font-weight: var(--cds-font-weight-medium); }
+.tl .chart { position: relative; min-height: 300px; }
+.tl .chart svg { display: block; width: 100%; }
+.tl .chart text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); }
+.tl .chart .grid line { stroke: var(--cds-chart-grid); } .tl .chart .domain { stroke: var(--cds-chart-axis); }
+.tl .tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: var(--cds-pad-sm); font-size: var(--cds-font-size-caption); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.tl .legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-sm); margin: var(--cds-gap-sm) 0; }
+.tl .legend button { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; font-size: var(--cds-font-size-caption); padding: 2px 6px; border-radius: var(--cds-radius); }
+.tl .legend button:focus-visible { outline: 2px solid var(--color-fg); }
+.tl .legend button[aria-pressed="true"] { text-decoration: underline; }
+.tl .legend i { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
+.tl .fams { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--cds-gap-md); }
+.tl .fam h3 { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-xs); }
+.tl .fam .bar { height: 6px; border-radius: 3px; background: var(--cds-chart-grid); margin: var(--cds-gap-sm) 0 4px; overflow: hidden; }
+.tl .fam .bar span { display: block; height: 100%; }
+.tl .fam .nums { display: flex; gap: var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); font-variant-numeric: tabular-nums; flex-wrap: wrap; }
+.tl .fam a, .tl a { color: inherit; }
+.tl .links { margin-top: var(--cds-gap-sm); font-size: var(--cds-font-size-caption); display: flex; gap: var(--cds-gap-md); flex-wrap: wrap; }
+.tl .tablewrap { overflow-x: auto; }
+.tl table { border-collapse: collapse; width: 100%; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+.tl th, .tl td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--color-border-line); vertical-align: top; }
+.tl th { font-weight: var(--cds-font-weight-medium); color: var(--color-fg-muted); white-space: nowrap; }
+.tl td.n, .tl th.n { text-align: right; }
+.tl th button { all: unset; cursor: pointer; }
+.tl th button:focus-visible { outline: 2px solid var(--color-fg); }
+.tl tr.lead td { font-weight: var(--cds-font-weight-medium); }
+.tl .filters { display: flex; flex-wrap: wrap; gap: var(--cds-gap-sm); align-items: center; margin: var(--cds-gap-sm) 0; }
+.tl .filters input { font: inherit; font-size: var(--cds-font-size-caption); padding: 6px 8px; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); background: var(--color-bg); color: var(--color-fg); min-width: 180px; }
+.tl .pager { display: flex; gap: var(--cds-gap-sm); align-items: center; margin-top: var(--cds-gap-sm); font-size: var(--cds-font-size-caption); }
+.tl .pager button { font: inherit; padding: 4px 10px; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); background: var(--color-bg); color: var(--color-fg); cursor: pointer; }
+.tl .pill { display: inline-block; padding: 1px 8px; border-radius: 999px; border: 1px solid currentColor; white-space: nowrap; }
+.tl details summary { cursor: pointer; font-weight: var(--cds-font-weight-medium); }
+.tl details dl { margin: var(--cds-gap-sm) 0 0; display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; font-size: var(--cds-font-size-caption); }
+.tl details dt { font-weight: var(--cds-font-weight-medium); }
+.tl details dd { margin: 0; color: var(--color-fg-muted); }
+.tl .twocol { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: var(--cds-gap-md); }
+.tl .checklist { list-style: none; margin: var(--cds-gap-sm) 0 0; padding: 0; display: flex; flex-direction: column; gap: var(--cds-gap-sm); }
+.tl .checklist li { display: grid; grid-template-columns: 110px 1fr; gap: var(--cds-gap-sm); align-items: start; }
+.tl .round { border-top: 1px solid var(--color-border-line); padding-top: var(--cds-gap-sm); margin-top: var(--cds-gap-sm); }
+.tl .round b { font-weight: var(--cds-font-weight-medium); }
+</style>
+
+<div class="tl">
+  <header id="top">
+    <span class="safe">Research and paper trading only. No real money is traded.</span>
+    <h1 style="margin-top: var(--cds-gap-sm)">Can an algorithm make money trading crypto?</h1>
+    <p class="lede" id="summary">I tested <span data-draw="n_versions" data-source="versions_count">—</span> versions of trading strategies on real exchange prices since 2022, after fees. One held up on 2026 data it had never seen: <b>momentum long-short</b> made <b data-draw="lead26" data-source="finalists" data-field="return_2026" data-where="strategy=Momentum long-short, top 100 coins">—</b> while just holding Bitcoin made <b data-draw="btc26" data-source="finalists" data-field="return_2026" data-where="strategy=Bitcoin buy and hold">—</b>. Everything else either lost or did no better than luck.</p>
+    <p class="muted" style="margin-top: var(--cds-gap-xs)">Updated after each test run on GitHub. Code: <a href="https://github.com/bhianerd/trading-lab/tree/backtest-study" target="_blank" rel="noopener">bhianerd/trading-lab</a>.</p>
+  </header>
+
+  <section class="tiles" id="headline">
+    <div class="card tile" id="tile-lead" data-embeddable>
+      <div class="muted">Momentum long-short, 2026 (Jan to Nov)</div>
+      <div class="big" data-draw="lead26b" data-source="finalists" data-field="return_2026" data-where="strategy=Momentum long-short, top 100 coins">—</div>
+      <div class="muted">Never seen during testing. Worst drop <span data-draw="lead_dd" data-source="finalists" data-field="worst_drop_2026" data-where="strategy=Momentum long-short, top 100 coins">—</span>.</div>
+    </div>
+    <div class="card tile" id="tile-hundred" data-embeddable>
+      <div class="muted">$100 put in January 2022 would be worth</div>
+      <div class="big" data-draw="end_mom" data-source="growth_end" data-field="momentum" data-row="0">—</div>
+      <div class="muted">Bitcoin alone: <span data-draw="end_btc" data-source="growth_end" data-field="bitcoin" data-row="0">—</span>, by <span data-draw="end_month" data-source="growth_end" data-field="month" data-row="0">—</span>.</div>
+    </div>
+    <div class="card tile" id="tile-tested" data-embeddable>
+      <div class="muted">Versions that beat Treasury bills in both test periods</div>
+      <div class="big" data-draw="n_both" data-source="beat_both_count">—</div>
+      <div class="muted">out of <span data-draw="n_versions2" data-source="versions_count">—</span>. With this many tries, a few look good by chance.</div>
+    </div>
+  </section>
+
+  <section class="card" id="how">
+    <h2>What I'm doing, in plain words</h2>
+    <p style="margin-bottom: var(--cds-gap-md)">I split history into three parts so a strategy can't be tuned to look good: <b>2022 to 2024</b> to pick the best versions, <b>2025</b> to check them, and <b>2026</b> kept sealed and opened once at the end. Every result counts exchange fees, the cost of getting in and out, and funding payments.</p>
+    <ol class="steps" data-draw="steps" data-source="log"></ol>
+  </section>
+
+  <section class="card" id="growth-card" data-embeddable>
+    <h2>What $100 would have become</h2>
+    <p class="muted">Value at the end of each month, after fees. The shaded part is 2026, the sealed test year.</p>
+    <div class="legend" data-draw="legend" data-source="growth" role="group" aria-label="Lines on the chart"></div>
+    <div class="chart" data-draw="growth" data-source="growth"></div>
+  </section>
+
+
+  <section class="card" id="live" data-embeddable>
+    <h2>Ready to trade for real?</h2>
+    <p class="muted">What has to be true before real money goes in. Going live stays your decision and your own steps.</p>
+    <ul class="checklist" data-draw="checklist" data-source="live_checklist"></ul>
+  </section>
+
+  <section class="card" id="us-card" data-embeddable>
+    <h2>The version a US resident can actually trade</h2>
+    <p class="muted">Binance's futures aren't open to US residents, and US-regulated perpetuals cover only Bitcoin, Ether, Solana and XRP. So this version buys only coins listed on Coinbase and pays US fees. 2022 to 2024 and 2025 only, so it hasn't had its own sealed test yet.</p>
+    <div class="tablewrap">
+      <table data-source="us_versions" data-row-key="version">
+        <thead><tr><th data-field="version">Version</th><th class="n" data-field="yearly_2022_24">Per year, 2022 to 2024</th><th class="n" data-field="worst_drop_2022_24">Worst drop</th><th class="n" data-field="return_2025">2025</th><th class="n" data-field="worst_drop_2025">Worst drop, 2025</th></tr></thead>
+        <tbody data-draw="us_versions"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card" id="rounds-card">
+    <h2>What each round taught me</h2>
+    <p class="muted">Each round builds the next ideas from what the last one found, instead of guessing again.</p>
+    <div data-draw="rounds" data-source="rounds"></div>
+  </section>
+
+  <section class="card" id="signals-card" data-embeddable>
+    <h2>Which signals actually helped</h2>
+    <p class="muted">"Model gain" is how much worse the all-signals model predicted 2022 to 2024 without that signal (above zero means the signal helped). "Momentum gain" is the best change to the leader's risk-adjusted return when the signal switched it on and off.</p>
+    <div class="tablewrap">
+      <table data-source="signals" data-row-key="signal">
+        <thead><tr><th data-field="signal">Signal</th><th data-field="verdict">Verdict</th><th class="n" data-field="model_improvement">Model gain</th><th class="n" data-field="momentum_filter_gain">Momentum gain</th><th class="n" data-field="rules_beating_tbills_both">Rules that beat T-bills in both periods</th></tr></thead>
+        <tbody data-draw="signals"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card" id="round2-card" data-embeddable>
+    <h2>Round 2: new kinds of strategy</h2>
+    <p class="muted">Share of versions that beat Treasury bills in both 2022 to 2024 and 2025.</p>
+    <div class="tablewrap">
+      <table data-source="round2_families" data-row-key="family">
+        <thead><tr><th data-field="family">Kind</th><th data-field="what_it_does">What it does</th><th class="n" data-field="versions">Versions</th><th class="n" data-field="share_beat_both">Beat T-bills both periods</th><th class="n" data-field="best_2025">Best 2025</th></tr></thead>
+        <tbody data-draw="round2_families"></tbody>
+      </table>
+    </div>
+    <p class="muted" style="margin-top: var(--cds-gap-sm)">The bar to beat, doing nothing risky:</p>
+    <div class="tablewrap">
+      <table data-source="yields" data-row-key="baseline">
+        <thead><tr><th data-field="baseline">Safe yield</th><th class="n" data-field="yearly_2022_24">Per year, 2022 to 2024</th><th class="n" data-field="return_2025">2025</th></tr></thead>
+        <tbody data-draw="yields"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card" id="hedge-card" data-embeddable>
+    <h2>Crash protection for the momentum strategy</h2>
+    <p class="muted">Does paying for protection shrink the worst drops by more than it costs? Put prices are modeled from options volatility, since free history of real put prices doesn't exist.</p>
+    <div class="tablewrap">
+      <table data-source="hedges" data-row-key="protection">
+        <thead><tr><th data-field="protection">Protection</th><th class="n" data-field="yearly_2022_24">Per year, 2022 to 2024</th><th class="n" data-field="worst_drop_2022_24">Worst drop</th><th class="n" data-field="return_2025">2025</th><th class="n" data-field="worst_drop_2025">Worst drop, 2025</th></tr></thead>
+        <tbody data-draw="hedges"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card" id="lean-card" data-embeddable>
+    <h2>Second opinion: the same strategy in QuantConnect's LEAN engine</h2>
+    <p class="muted">LEAN is a widely used open-source backtesting engine. If both engines agree, a coding mistake in mine is unlikely.</p>
+    <div class="tablewrap">
+      <table data-source="lean" data-row-key="period">
+        <thead><tr><th data-field="period">Period</th><th class="n" data-field="LEAN_total_return">LEAN</th><th class="n" data-field="ours_total_return">Mine</th><th class="n" data-field="daily_correlation">Day-to-day match</th></tr></thead>
+        <tbody data-draw="lean"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="finalists-card" class="card" data-embeddable>
+    <h2>The sealed 2026 test</h2>
+    <p class="muted">I picked these six before looking at any 2026 prices, then ran each once.</p>
+    <div class="tablewrap">
+      <table data-source="finalists" data-row-key="strategy">
+        <thead><tr><th data-field="strategy">Strategy</th><th class="n" data-field="yearly_2022_24">Per year, 2022 to 2024</th><th class="n" data-field="return_2025">2025</th><th class="n" data-field="return_2026">2026</th><th class="n" data-field="worst_drop_2026">Worst drop, 2026</th></tr></thead>
+        <tbody data-draw="finalists"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="families">
+    <h2>The kinds of strategy I tried</h2>
+    <p class="muted" style="margin-bottom: var(--cds-gap-md)">Each card is one idea, tested in many versions. The bar shows the share of versions that grew faster than Treasury bills (4.5% a year) in 2022 to 2024.</p>
+    <div class="fams" data-draw="families" data-source="families"></div>
+  </section>
+
+  <section id="kalshi-card" class="card" data-embeddable>
+    <h2>Prediction markets (Kalshi), on hold while crypto comes first</h2>
+    <p class="muted">Buying at the asking price and paying Kalshi's fee, March to December 2025. A return of -3% means losing 3 cents per dollar bet.</p>
+    <div class="tablewrap">
+      <table data-source="kalshi" data-row-key="test">
+        <thead><tr><th data-field="test">Test</th><th class="n" data-field="bets">Bets</th><th class="n" data-field="win_rate">Won</th><th class="n" data-field="avg_return_per_bet">Average return per bet</th></tr></thead>
+        <tbody data-draw="kalshi"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="paper-card" class="card" data-embeddable>
+    <h2>Paper trading with a pretend $100</h2>
+    <p data-draw="paper_status">—</p>
+    <p hidden id="paper-wait">It starts on January 1, 2027 and updates every day on GitHub. Two accounts run side by side: the US version (Coinbase coins, US fees), which also writes the day's order list for Coinbase, and the global version for comparison. Nothing is bought or sold for real.</p>
+    <div class="chart" data-draw="paper" data-source="paper" style="min-height: 0"></div>
+  </section>
+
+  <section id="all" class="card">
+    <h2>Every version tested</h2>
+    <p class="muted">Sort by clicking a column. "Per year" is average yearly growth; "worst drop" is the biggest fall from a high point.</p>
+    <div class="filters">
+      <select class="dash-select" data-draw="fam_filter" data-source="families" aria-label="Kind of strategy"></select>
+      <select class="dash-select" id="verdict-filter" aria-label="Result">
+        <option value="">Any result</option>
+        <option>Beat T-bills both periods</option>
+        <option>Beat T-bills 2022-24 only</option>
+        <option>Lost to T-bills 2022-24</option>
+      </select>
+      <input type="search" id="search" placeholder="Search settings, like ETH or 200-day" aria-label="Search settings">
+      <span class="muted" data-draw="count" data-source="variants">—</span>
+    </div>
+    <div class="tablewrap">
+      <table data-source="variants" data-row-key="id">
+        <thead><tr>
+          <th data-field="family"><button data-sort="family">Kind</button></th>
+          <th data-field="settings"><button data-sort="settings">Settings</button></th>
+          <th class="n" data-field="yearly_2022_24"><button data-sort="yearly_2022_24">Per year, 2022 to 2024</button></th>
+          <th class="n" data-field="worst_drop_2022_24"><button data-sort="worst_drop_2022_24">Worst drop</button></th>
+          <th class="n" data-field="return_2025"><button data-sort="return_2025">2025</button></th>
+          <th data-field="verdict"><button data-sort="verdict">Result</button></th>
+        </tr></thead>
+        <tbody data-draw="variants"></tbody>
+      </table>
+    </div>
+    <div class="pager">
+      <button id="prev">Previous</button>
+      <span data-draw="page_label">—</span>
+      <button id="next">Next</button>
+    </div>
+  </section>
+
+  <details class="card" id="glossary">
+    <summary>What the words mean</summary>
+    <dl>
+      <dt>Momentum long-short</dt><dd>Each month, among the 100 most traded coins, bet on the 10% that rose most over 8 weeks and against the 10% that fell most, but only while Bitcoin itself is trending up.</dd>
+      <dt>Treasury bills</dt><dd>Safe US government savings paying about 4.5% a year. A strategy that can't beat them isn't worth the risk.</dd>
+      <dt>Worst drop</dt><dd>The biggest fall from a high point before recovering. It shows how painful a strategy is to hold.</dd>
+      <dt>Sealed test year</dt><dd>2026 was never used to choose or tune anything, so its result is the most honest guess of future performance.</dd>
+      <dt>Beating luck</dt><dd>When thousands of versions are tried, some look great by chance. I correct for the number of tries; none of the 2022-24 leaders passed that bar, which is why the sealed 2026 test matters.</dd>
+      <dt>Paper trading</dt><dd>Running the strategy forward on live prices with pretend money, to see whether it keeps working before any real money is involved.</dd>
+    </dl>
+  </details>
+</div>
+
+<script>
+window.TL = window.TL || {};
+TL.LEADER = 'Momentum long-short, top 100 coins';
+TL.pct = d3.format('+.0%');
+TL.pct1 = d3.format('+.1%');
+TL.dd = d3.format('.0%');
+TL.usd = d3.format('$,.0f');
+TL.fmtMonth = (m) => d3.utcFormat('%b %Y')(new Date(m + '-01T00:00:00Z'));
+TL.ok = (id) => dash.data(id).status === 'ok';
+TL.tone = (v) => v == null ? '' : v > 0 ? 'good' : v < 0 ? 'bad' : '';
+TL.state = { family: '', verdict: '', q: '', sort: 'yearly_2022_24', dir: -1, page: 0, size: 50 };
+
+dash.calc('versions_count', { inputs: ['variants'], title: 'Versions tested', description: 'How many strategy versions were tested in the sweep.', fn: (variants) => variants.length });
+dash.calc('beat_both_count', { inputs: ['variants'], title: 'Versions that beat T-bills in both periods', description: 'Versions that grew faster than 4.5% a year in 2022-24 and in 2025.', fn: (variants) => variants.filter((v) => v.verdict === 'Beat T-bills both periods').length });
+dash.calc('growth_end', { inputs: ['growth'], title: 'Value of $100 at the latest month', description: 'The last month of the $100 table.', fn: (growth) => growth.length ? [growth[growth.length - 1]] : [] });
+</script>
+
+<script>
+function setText(el, id, fn) {
+  const d = dash.data(id);
+  if (d.status !== 'ok' || d.data == null) { el.textContent = '—'; return; }
+  el.classList.remove('dash-skeleton');
+  el.textContent = fn(d.data);
+}
+function finalist(rows, name, field) { const r = rows.find((x) => x.strategy === name); return r ? r[field] : null; }
+
+dash.draw('n_versions', (el) => setText(el, 'versions_count', (n) => d3.format(',')(n)));
+dash.draw('n_versions2', (el) => setText(el, 'versions_count', (n) => d3.format(',')(n)));
+dash.draw('n_both', (el) => setText(el, 'beat_both_count', (n) => d3.format(',')(n)));
+dash.draw('lead26', (el) => setText(el, 'finalists', (r) => TL.pct(finalist(r, TL.LEADER, 'return_2026'))));
+dash.draw('lead26b', (el) => { setText(el, 'finalists', (r) => TL.pct1(finalist(r, TL.LEADER, 'return_2026'))); el.className = 'big ' + (TL.ok('finalists') ? TL.tone(finalist(dash.data('finalists').data, TL.LEADER, 'return_2026')) : ''); });
+dash.draw('btc26', (el) => setText(el, 'finalists', (r) => TL.pct(finalist(r, 'Bitcoin buy and hold', 'return_2026'))));
+dash.draw('lead_dd', (el) => setText(el, 'finalists', (r) => TL.dd(finalist(r, TL.LEADER, 'worst_drop_2026'))));
+dash.draw('end_mom', (el) => setText(el, 'growth_end', (r) => r.length ? TL.usd(r[0].momentum) : '—'));
+dash.draw('end_btc', (el) => setText(el, 'growth_end', (r) => r.length ? TL.usd(r[0].bitcoin) : '—'));
+dash.draw('end_month', (el) => setText(el, 'growth_end', (r) => r.length ? TL.fmtMonth(r[0].month) : '—'));
+
+dash.draw('steps', (el) => {
+  const d = dash.data('log');
+  el.replaceChildren();
+  if (d.status === 'error') { el.textContent = 'The list of steps did not load.'; return; }
+  if (d.status !== 'ok') return;
+  d3.select(el).selectAll('li').data(d.data).join('li').each(function (r) {
+    const div = document.createElement('div');
+    const b = document.createElement('b'); b.textContent = r.step;
+    const p = document.createElement('div'); p.className = 'muted'; p.textContent = r.finding;
+    div.append(b, p); this.replaceChildren(div);
+  });
+});
+</script>
+
+<script>
+TL.series = [
+  { key: 'momentum', name: 'Momentum long-short', color: 0 },
+  { key: 'bitcoin', name: 'Just holding Bitcoin', color: 1 },
+  { key: 'trend', name: 'Trend following, 5 coins', color: 2 },
+];
+TL.picked = new Set();
+TL.hover = null;
+TL.emph = function () {
+  document.querySelectorAll('.tl .chart [data-key]').forEach((p) => {
+    const k = p.getAttribute('data-key');
+    const on = TL.hover ? k === TL.hover : (TL.picked.size ? TL.picked.has(k) : true);
+    p.style.opacity = on ? 1 : 0.2;
+    p.style.strokeWidth = (TL.hover === k || TL.picked.has(k)) ? 3 : 2;
+  });
+};
+
+dash.draw('legend', (el) => {
+  if (el.children.length) return;
+  TL.series.forEach((s) => {
+    const b = document.createElement('button');
+    b.setAttribute('aria-pressed', 'false');
+    const i = document.createElement('i'); i.style.background = dash.colors[s.color];
+    b.append(i, document.createTextNode(s.name));
+    b.onmouseenter = () => { TL.hover = s.key; TL.emph(); };
+    b.onmouseleave = () => { TL.hover = null; TL.emph(); };
+    b.onclick = () => { TL.picked.has(s.key) ? TL.picked.delete(s.key) : TL.picked.add(s.key); b.setAttribute('aria-pressed', String(TL.picked.has(s.key))); TL.emph(); };
+    el.append(b);
+  });
+});
+
+dash.draw('growth', (el) => {
+  const d = dash.data('growth');
+  el.replaceChildren();
+  if (d.status === 'error') { el.textContent = 'The chart data did not load.'; return; }
+  if (d.status !== 'ok' || !d.data.length) { el.textContent = '—'; return; }
+  const rows = d.data.map((r) => ({ ...r, t: new Date(r.month + '-01T00:00:00Z') }));
+  const W = Math.max(el.clientWidth, 280), H = 300, m = { t: 10, r: 28, b: 26, l: 56 };
+  const x = d3.scaleUtc().domain(d3.extent(rows, (r) => r.t)).range([m.l, W - m.r]);
+  const y = d3.scaleLinear().domain([0, d3.max(rows, (r) => Math.max(r.momentum, r.bitcoin, r.trend)) * 1.05]).nice().range([H - m.b, m.t]);
+  const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img')
+    .attr('aria-label', 'Value of $100 each month since January 2022 for momentum long-short, holding Bitcoin, and trend following');
+  const hold = new Date('2026-01-01T00:00:00Z');
+  svg.append('rect').attr('x', x(hold)).attr('y', m.t).attr('width', Math.max(0, W - m.r - x(hold))).attr('height', H - m.b - m.t).style('fill', 'var(--cds-chart-grid)').style('opacity', 0.5);
+  const lab = svg.append('text').attr('x', x(hold) + 4).attr('y', m.t + 12).text('2026 sealed test');
+  const lw = lab.node().getComputedTextLength();
+  if (x(hold) + 4 + lw > W - m.r) lab.attr('x', W - m.r - 2).attr('text-anchor', 'end');
+  svg.append('g').attr('class', 'grid').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W - m.l - m.r)).tickFormat(''))
+    .call((g) => g.select('.domain').remove());
+  svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(Math.max(2, Math.floor(W / 110))).tickFormat(d3.utcFormat('%Y')));
+  svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(TL.usd)).call((g) => g.select('.domain').remove());
+  svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(100)).attr('y2', y(100)).style('stroke', 'var(--cds-chart-reference)').style('stroke-dasharray', '3 3');
+  TL.series.forEach((s) => {
+    svg.append('path').datum(rows).attr('data-key', s.key).attr('fill', 'none').style('stroke', dash.colors[s.color]).style('stroke-width', 2)
+      .attr('d', d3.line().x((r) => x(r.t)).y((r) => y(r[s.key])));
+  });
+  const tip = document.createElement('div'); tip.className = 'tip'; tip.hidden = true; el.append(tip);
+  const guide = svg.append('line').attr('y1', m.t).attr('y2', H - m.b).style('stroke', 'var(--cds-chart-axis)').style('opacity', 0);
+  svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.b - m.t).style('fill', 'transparent')
+    .on('pointermove', (ev) => {
+      const [px] = d3.pointer(ev);
+      const t = x.invert(px);
+      const i = Math.min(rows.length - 1, Math.max(0, d3.bisector((r) => r.t).center(rows, t)));
+      const r = rows[i];
+      guide.attr('x1', x(r.t)).attr('x2', x(r.t)).style('opacity', 1);
+      tip.replaceChildren();
+      const h = document.createElement('div'); h.textContent = TL.fmtMonth(r.month); h.style.fontWeight = '500'; tip.append(h);
+      TL.series.forEach((s) => { const l = document.createElement('div'); l.textContent = `${s.name}: ${TL.usd(r[s.key])}`; l.style.color = dash.colors[s.color]; tip.append(l); });
+      tip.hidden = false;
+      const left = x(r.t) + 12, w = tip.offsetWidth;
+      tip.style.left = (left + w > W ? x(r.t) - w - 12 : left) + 'px';
+      tip.style.top = '10px';
+    })
+    .on('pointerleave', () => { tip.hidden = true; guide.style('opacity', 0); });
+  TL.emph();
+});
+</script>
+
+<script>
+function cell(tr, text, cls) { const td = document.createElement('td'); td.textContent = text; if (cls) td.className = cls; tr.append(td); return td; }
+function pctCell(tr, v, f) { const td = cell(tr, v == null ? '—' : f(v), 'n'); const t = TL.tone(v); if (t) td.classList.add(t); return td; }
+TL.cell = cell; TL.pctCell = pctCell;
+
+dash.draw('finalists', (tb) => {
+  const d = dash.data('finalists');
+  tb.replaceChildren();
+  if (d.status === 'error') { const tr = document.createElement('tr'); cell(tr, 'This table did not load.').colSpan = 5; tb.append(tr); return; }
+  if (d.status !== 'ok') return;
+  const rows = [...d.data].sort((a, b) => (b.return_2026 ?? -9) - (a.return_2026 ?? -9));
+  rows.forEach((r) => {
+    const tr = document.createElement('tr'); if (r.is_leader) tr.className = 'lead';
+    cell(tr, r.strategy);
+    pctCell(tr, r.yearly_2022_24, TL.pct); pctCell(tr, r.return_2025, TL.pct); pctCell(tr, r.return_2026, TL.pct1);
+    cell(tr, r.worst_drop_2026 == null ? '—' : TL.dd(r.worst_drop_2026), 'n');
+    tb.append(tr);
+  });
+});
+
+dash.draw('kalshi', (tb) => {
+  const d = dash.data('kalshi');
+  tb.replaceChildren();
+  if (d.status === 'error') { const tr = document.createElement('tr'); cell(tr, 'This table did not load.').colSpan = 4; tb.append(tr); return; }
+  if (d.status !== 'ok') return;
+  d.data.forEach((r) => {
+    const tr = document.createElement('tr');
+    cell(tr, r.test); cell(tr, d3.format(',')(r.bets), 'n'); cell(tr, r.win_rate == null ? '—' : d3.format('.0%')(r.win_rate), 'n');
+    pctCell(tr, r.avg_return_per_bet, TL.pct1);
+    tb.append(tr);
+  });
+});
+
+dash.draw('families', (el) => {
+  const d = dash.data('families');
+  el.replaceChildren();
+  if (d.status === 'error') { el.textContent = 'The strategy kinds did not load.'; return; }
+  if (d.status !== 'ok') return;
+  d.data.forEach((r) => {
+    const enc = (v) => String(v).replace(/%/g, '%25').replace(/&/g, '%26').replace(/=/g, '%3D');
+    const where = 'family=' + enc(r.family);
+    const c = document.createElement('div'); c.className = 'card fam'; c.id = 'fam-' + r.family.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    const h = document.createElement('h3'); h.textContent = r.family;
+    const p = document.createElement('p'); p.className = 'muted'; p.textContent = r.what_it_does;
+    const bar = document.createElement('div'); bar.className = 'bar';
+    const fill = document.createElement('span'); fill.style.width = Math.round((r.share_beat_tbills || 0) * 100) + '%'; fill.style.background = dash.colors[0]; bar.append(fill);
+    const nums = document.createElement('div'); nums.className = 'nums';
+    const mk = (label, field, text) => { const s = document.createElement('span'); s.append(label + ' '); const b = document.createElement('b'); b.textContent = text; b.dataset.source = 'families'; b.dataset.field = field; b.dataset.where = where; s.append(b); return s; };
+    nums.append(mk('Versions', 'versions', d3.format(',')(r.versions)), mk('Beat T-bills', 'share_beat_tbills', d3.format('.0%')(r.share_beat_tbills || 0)),
+      mk('Best per year', 'best_yearly_2022_24', r.best_yearly_2022_24 == null ? '—' : TL.pct(r.best_yearly_2022_24)), mk('Typical 2025', 'median_2025', r.median_2025 == null ? '—' : TL.pct(r.median_2025)));
+    const links = document.createElement('div'); links.className = 'links';
+    const add = (url, text) => { if (!url || !/^https:\/\//.test(url)) return; const a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = text; links.append(a); };
+    add(r.code, 'See the code'); add(r.research, 'Research behind it');
+    c.append(h, p, bar, nums, links); el.append(c);
+  });
+});
+
+dash.draw('fam_filter', (sel) => {
+  const d = dash.data('families');
+  sel.replaceChildren(new Option('All kinds', ''), ...(d.status === 'ok' ? d.data.map((r) => new Option(r.family)) : []));
+  sel.value = TL.state.family;
+  sel.onchange = () => { TL.state.family = sel.value; TL.state.page = 0; TL.redrawTable(); };
+});
+
+TL.filtered = function () {
+  const d = dash.data('variants');
+  if (d.status !== 'ok') return [];
+  const s = TL.state, q = s.q.trim().toLowerCase();
+  const rows = d.data.filter((r) => (!s.family || r.family === s.family) && (!s.verdict || r.verdict === s.verdict) && (!q || (r.settings || '').toLowerCase().includes(q) || r.family.toLowerCase().includes(q)));
+  rows.sort((a, b) => { const x = a[s.sort], y = b[s.sort]; if (x == null) return 1; if (y == null) return -1; return (typeof x === 'string' ? x.localeCompare(y) : x - y) * s.dir; });
+  return rows;
+};
+TL.redrawTable = () => { dash.draw('variants'); dash.draw('count'); dash.draw('page_label'); };
+
+dash.draw('variants', (tb) => {
+  const d = dash.data('variants');
+  tb.replaceChildren();
+  if (d.status === 'error') { const tr = document.createElement('tr'); cell(tr, 'This table did not load.').colSpan = 6; tb.append(tr); return; }
+  if (d.status !== 'ok') return;
+  const rows = TL.filtered(), s = TL.state;
+  const pages = Math.max(1, Math.ceil(rows.length / s.size));
+  if (s.page >= pages) s.page = pages - 1;
+  rows.slice(s.page * s.size, (s.page + 1) * s.size).forEach((r) => {
+    const tr = document.createElement('tr'); tr.dataset.key = String(r.id);
+    cell(tr, r.family); cell(tr, r.settings);
+    pctCell(tr, r.yearly_2022_24, TL.pct); cell(tr, r.worst_drop_2022_24 == null ? '—' : TL.dd(r.worst_drop_2022_24), 'n'); pctCell(tr, r.return_2025, TL.pct);
+    const td = cell(tr, ''); const pill = document.createElement('span'); pill.className = 'pill ' + (r.verdict.startsWith('Beat T-bills both') ? 'good' : r.verdict.startsWith('Lost') ? 'bad' : 'warn'); pill.textContent = r.verdict; td.append(pill);
+    tb.append(tr);
+  });
+});
+dash.draw('count', (el) => { if (!TL.ok('variants')) { el.textContent = '—'; return; } el.classList.remove('dash-skeleton'); el.textContent = d3.format(',')(TL.filtered().length) + ' shown'; });
+dash.draw('page_label', (el) => { if (!TL.ok('variants')) { el.textContent = '—'; return; } const n = TL.filtered().length; el.textContent = `Page ${TL.state.page + 1} of ${Math.max(1, Math.ceil(n / TL.state.size))}`; });
+
+document.querySelectorAll('.tl [data-sort]').forEach((b) => b.addEventListener('click', () => {
+  const k = b.getAttribute('data-sort');
+  TL.state.dir = TL.state.sort === k ? -TL.state.dir : (typeof k === 'string' && ['family', 'settings', 'verdict'].includes(k) ? 1 : -1);
+  TL.state.sort = k; TL.state.page = 0; TL.redrawTable();
+}));
+document.querySelectorAll('.tl #verdict-filter').forEach((s) => s.addEventListener('change', () => { TL.state.verdict = s.value; TL.state.page = 0; TL.redrawTable(); }));
+document.querySelectorAll('.tl #search').forEach((s) => s.addEventListener('input', () => { TL.state.q = s.value; TL.state.page = 0; TL.redrawTable(); }));
+document.querySelectorAll('.tl #prev').forEach((b) => b.addEventListener('click', () => { if (TL.state.page > 0) { TL.state.page--; TL.redrawTable(); } }));
+document.querySelectorAll('.tl #next').forEach((b) => b.addEventListener('click', () => { const n = Math.ceil(TL.filtered().length / TL.state.size); if (TL.state.page < n - 1) { TL.state.page++; TL.redrawTable(); } }));
+</script>
+
+<script>
+dash.onData(() => {
+  const d = dash.data('paper');
+  document.querySelectorAll('.tl #paper-wait').forEach((p) => { p.hidden = !(d.status === 'ok' && !d.data.length); });
+});
+dash.draw('paper_status', (el) => {
+  const d = dash.data('paper');
+  if (d.status !== 'ok') { el.textContent = d.status === 'error' ? 'Paper trading results did not load.' : '—'; return; }
+  el.classList.remove('dash-skeleton');
+  if (!d.data.length) { el.textContent = 'Not started yet.'; return; }
+  const last = d.data[d.data.length - 1];
+  const us = last.us_paper_value_usd;
+  el.textContent = (us != null ? `US version: ${d3.format('$,.2f')(us)} (${TL.pct1(us / 100 - 1)}). ` : '') + `Global version: ${d3.format('$,.2f')(last.paper_value_usd)} (${TL.pct1(last.paper_value_usd / 100 - 1)}), as of ${last.date.slice(0, 10)}.`;
+});
+dash.draw('paper', (el) => {
+  const d = dash.data('paper');
+  el.replaceChildren();
+  if (d.status !== 'ok' || d.data.length < 2) return;
+  const rows = d.data.map((r) => ({ t: new Date(r.date.slice(0, 10) + 'T00:00:00Z'), v: r.paper_value_usd }));
+  const W = Math.max(el.clientWidth, 280), H = 200, m = { t: 10, r: 28, b: 24, l: 56 };
+  const x = d3.scaleUtc().domain(d3.extent(rows, (r) => r.t)).range([m.l, W - m.r]);
+  const y = d3.scaleLinear().domain(d3.extent(rows, (r) => r.v)).nice().range([H - m.b, m.t]);
+  const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', 'Paper trading account value by day');
+  svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(Math.max(2, Math.floor(W / 110))));
+  svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickFormat(TL.usd));
+  svg.append('path').datum(rows).attr('fill', 'none').style('stroke', dash.colors[0]).style('stroke-width', 2).attr('d', d3.line().x((r) => x(r.t)).y((r) => y(r.v)));
+});
+</script>
+
+<script>
+TL.waiting = (tb, cols, d) => {
+  const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = cols;
+  td.className = 'muted'; td.textContent = d.status === 'error' ? 'This table did not load.' : 'Waiting for the current run on GitHub.';
+  tr.append(td); tb.append(tr);
+};
+TL.simple = (id, cols) => dash.draw(id, (tb) => {
+  const d = dash.data(id);
+  tb.replaceChildren();
+  if (d.status !== 'ok' || !d.data.length) { if (d.status !== 'loading') TL.waiting(tb, cols.length, d); return; }
+  d.data.forEach((r) => {
+    const tr = document.createElement('tr');
+    cols.forEach(([field, kind]) => {
+      const v = r[field];
+      if (kind === 'pct') TL.pctCell(tr, v, TL.pct);
+      else if (kind === 'dd') TL.cell(tr, v == null ? '—' : TL.dd(v), 'n');
+      else if (kind === 'share') TL.cell(tr, v == null ? '—' : d3.format('.0%')(v), 'n');
+      else if (kind === 'num3') TL.pctCell(tr, v, d3.format('+.3f'));
+      else if (kind === 'int') TL.cell(tr, v == null ? '—' : d3.format(',')(v), 'n');
+      else if (kind === 'corr') TL.cell(tr, v == null ? '—' : d3.format('.2f')(v), 'n');
+      else TL.cell(tr, v == null ? '' : String(v));
+    });
+    tb.append(tr);
+  });
+});
+TL.simple('us_versions', [['version'], ['yearly_2022_24', 'pct'], ['worst_drop_2022_24', 'dd'], ['return_2025', 'pct'], ['worst_drop_2025', 'dd']]);
+TL.simple('signals', [['signal'], ['verdict'], ['model_improvement', 'num3'], ['momentum_filter_gain', 'num3'], ['rules_beating_tbills_both', 'int']]);
+TL.simple('round2_families', [['family'], ['what_it_does'], ['versions', 'int'], ['share_beat_both', 'share'], ['best_2025', 'pct']]);
+TL.simple('yields', [['baseline'], ['yearly_2022_24', 'pct'], ['return_2025', 'pct']]);
+TL.simple('hedges', [['protection'], ['yearly_2022_24', 'pct'], ['worst_drop_2022_24', 'dd'], ['return_2025', 'pct'], ['worst_drop_2025', 'dd']]);
+TL.simple('lean', [['period'], ['LEAN_total_return', 'pct'], ['ours_total_return', 'pct'], ['daily_correlation', 'corr']]);
+
+dash.draw('checklist', (el) => {
+  const d = dash.data('live_checklist');
+  el.replaceChildren();
+  if (d.status !== 'ok') { if (d.status === 'error') el.textContent = 'The checklist did not load.'; return; }
+  d.data.forEach((r) => {
+    const li = document.createElement('li');
+    const pill = document.createElement('span');
+    pill.className = 'pill ' + (r.status === 'Done' ? 'good' : r.status === 'Yours to do' ? '' : 'warn');
+    pill.textContent = r.status;
+    const div = document.createElement('div');
+    const b = document.createElement('b'); b.textContent = r.step; b.style.fontWeight = '500';
+    const p = document.createElement('div'); p.className = 'muted'; p.textContent = r.detail;
+    div.append(b, p); li.append(pill, div); el.append(li);
+  });
+});
+
+dash.draw('rounds', (el) => {
+  const d = dash.data('rounds');
+  el.replaceChildren();
+  if (d.status !== 'ok') { if (d.status === 'error') el.textContent = 'The round notes did not load.'; return; }
+  d.data.forEach((r) => {
+    const div = document.createElement('div'); div.className = 'round';
+    const h = document.createElement('b'); h.textContent = `Round ${r.round}: ${r.tried}`;
+    const l = document.createElement('p'); l.textContent = 'Learned: ' + r.learned;
+    const n = document.createElement('p'); n.className = 'muted'; n.textContent = 'So next: ' + r.next;
+    div.append(h, l, n); el.append(div);
+  });
+});
+</script>
