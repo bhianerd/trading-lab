@@ -68,37 +68,28 @@ Calendar-year returns (out-of-sample): 2022: 0.1%, 2023: 2.0%, 2024: 5.9%, 2025:
 
 ## E. Many coins at once (top 150 Binance perpetuals by volume, point in time, delisted coins included)
 
+Universe: 927 USDT perpetual symbols in Binance's archive, 633 with data in the window, 609 ever in the top 150.
+Costs: 5 bps fee + 3 to 25 bps slippage by liquidity on every weight change; funding paid by longs, received by shorts.
+Weights are held fixed between weekly rebalances (daily for E5). Rules were fixed before seeing any result: nothing tuned.
 
-**multicoin failed:**
-```
- ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/urllib/request.py", line 215, in urlopen
-    return opener.open(url, data, timeout)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/urllib/request.py", line 515, in open
-    response = self._open(req, data)
-               ^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/urllib/request.py", line 532, in _open
-    result = self._call_chain(self.handle_open, protocol, protocol +
-             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/urllib/request.py", line 492, in _call_chain
-    result = func(*args)
-             ^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/urllib/request.py", line 1405, in https_open
-    return self.do_open(http.client.HTTPSConnection, req,
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/urllib/request.py", line 1357, in do_open
-    h.request(req.get_method(), req.selector, req.data, headers,
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/http/client.py", line 1386, in request
-    self._send_request(method, url, body, headers, encode_chunked)
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/http/client.py", line 1397, in _send_request
-    self.putrequest(method, url, **skips)
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/http/client.py", line 1235, in putrequest
-    self._output(self._encode_request(request))
-                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/http/client.py", line 1315, in _encode_request
-    return request.encode('ascii')
-           ^^^^^^^^^^^^^^^^^^^^^^^
-UnicodeEncodeError: 'ascii' codec can't encode characters in position 36-38: ordinal not in range(128)
+- **E1 momentum, long only**: 2021-04-01→2025-12-31  CAGR  -33.7%  Sharpe -0.08  MaxDD  -93.1%  vol  87.5%  t=-0.17
+  - avg 28 positions, turnover 38x/yr, 454 coins ever held (22 since delisted), largest position inf% of that coin's daily volume at $100k
+- **E2 momentum + BTC trend filter**: 2021-04-01→2025-12-31  CAGR  -17.3%  Sharpe -0.12  MaxDD  -84.4%  vol  57.5%  t=-0.26
+  - avg 21 positions, turnover 25x/yr, 425 coins ever held (21 since delisted), largest position inf% of that coin's daily volume at $100k
+- **E3 momentum, long-short**: 2021-04-01→2025-12-31  CAGR   -1.3%  Sharpe -0.13  MaxDD  -55.6%  vol  23.2%  t=-0.28
+  - avg 56 positions, turnover 42x/yr, 513 coins ever held (24 since delisted), largest position inf% of that coin's daily volume at $100k
+- **E4 multi-factor, long-short**: 2021-04-01→2025-12-31  CAGR   12.4%  Sharpe  0.43  MaxDD  -45.5%  vol  23.1%  t=0.94
+  - avg 56 positions, turnover 40x/yr, 516 coins ever held (23 since delisted), largest position inf% of that coin's daily volume at $100k
+- **E5 daily reversal, long-short**: 2021-04-01→2025-12-31  CAGR  -60.5%  Sharpe -3.80  MaxDD  -98.9%  vol  24.7%  t=-8.29
+  - avg 56 positions, turnover 542x/yr, 532 coins ever held (24 since delisted), largest position inf% of that coin's daily volume at $100k
+- BTC buy and hold, same dates: 2021-04-01→2025-12-31  CAGR    8.7%  Sharpe  0.35  MaxDD  -76.7%  vol  56.2%  t=0.77
 
-```
+Calendar-year returns:
+
+| open_time | BTC buy and hold | E1 momentum, long only | E2 momentum + BTC trend filter | E3 momentum, long-short | E4 multi-factor, long-short | E5 daily reversal, long-short |
+|---|---|---|---|---|---|---|
+| 2021 | -21% | 8% | 57% | -4% | 27% | -53% |
+| 2022 | -64% | -83% | -44% | -25% | -14% | -54% |
+| 2023 | 156% | 63% | 23% | -17% | -13% | -64% |
+| 2024 | 121% | -25% | -47% | -9% | 14% | -61% |
+| 2025 | -6% | -38% | -29% | 72% | 62% | -61% |

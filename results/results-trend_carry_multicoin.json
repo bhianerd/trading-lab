@@ -176,5 +176,97 @@
         "2025": 0.043520303708791216
       }
     }
+  },
+  "multicoin": {
+    "E1": {
+      "dev": {
+        "n": 1736,
+        "start": "2021-04-01",
+        "end": "2025-12-31",
+        "total_return": -0.8585086428270534,
+        "cagr": -0.33711524872889687,
+        "vol": 0.8753164936272916,
+        "sharpe": -0.07613163318655373,
+        "max_drawdown": -0.9311498621771165,
+        "t_stat": -0.16603267868134763
+      },
+      "avg_positions": 28.023715415019762,
+      "annual_turnover": 38.38471008375061,
+      "max_position_share_of_daily_volume": Infinity,
+      "coins_ever_held": 454,
+      "delisted_coins_ever_held": 22
+    },
+    "E2": {
+      "dev": {
+        "n": 1736,
+        "start": "2021-04-01",
+        "end": "2025-12-31",
+        "total_return": -0.5943122453859118,
+        "cagr": -0.17278006357025366,
+        "vol": 0.5748652168114358,
+        "sharpe": -0.11774843646263901,
+        "max_drawdown": -0.8441338890687808,
+        "t_stat": -0.2567932342726273
+      },
+      "avg_positions": 20.727272727272727,
+      "annual_turnover": 25.399048423796135,
+      "max_position_share_of_daily_volume": Infinity,
+      "coins_ever_held": 425,
+      "delisted_coins_ever_held": 21
+    },
+    "E3": {
+      "dev": {
+        "n": 1736,
+        "start": "2021-04-01",
+        "end": "2025-12-31",
+        "total_return": -0.06093971895120853,
+        "cagr": -0.013132815270482712,
+        "vol": 0.23246794685583022,
+        "sharpe": -0.13052017771116203,
+        "max_drawdown": -0.5564976219303032,
+        "t_stat": -0.28464665501458314
+      },
+      "avg_positions": 56.047430830039524,
+      "annual_turnover": 41.72115473024764,
+      "max_position_share_of_daily_volume": Infinity,
+      "coins_ever_held": 513,
+      "delisted_coins_ever_held": 24
+    },
+    "E4": {
+      "dev": {
+        "n": 1736,
+        "start": "2021-04-01",
+        "end": "2025-12-31",
+        "total_return": 0.7403625295811285,
+        "cagr": 0.12355757925167765,
+        "vol": 0.23132631241260404,
+        "sharpe": 0.42890563270739196,
+        "max_drawdown": -0.4550024037365896,
+        "t_stat": 0.9353845191449793
+      },
+      "avg_positions": 56.047430830039524,
+      "annual_turnover": 40.17311706416181,
+      "max_position_share_of_daily_volume": Infinity,
+      "coins_ever_held": 516,
+      "delisted_coins_ever_held": 23
+    },
+    "E5": {
+      "dev": {
+        "n": 1736,
+        "start": "2021-04-01",
+        "end": "2025-12-31",
+        "total_return": -0.9879182718457235,
+        "cagr": -0.6048508917353888,
+        "vol": 0.24730221329750457,
+        "sharpe": -3.8030548571860083,
+        "max_drawdown": -0.9890799376326324,
+        "t_stat": -8.293942460993012
+      },
+      "avg_positions": 56.082625919637806,
+      "annual_turnover": 541.6491766708489,
+      "max_position_share_of_daily_volume": Infinity,
+      "coins_ever_held": 532,
+      "delisted_coins_ever_held": 24
+    }
   }
 }
