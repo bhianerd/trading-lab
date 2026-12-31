@@ -53,7 +53,7 @@ def load(final: bool) -> dict:
             px[t] = SG._yahoo(t)
         except Exception as e:  # noqa: BLE001
             print(t, "unavailable:", e)
-    idx = pd.date_range("2015-01-01", pd.Timestamp.now(tz="UTC").normalize(), freq="D", tz="UTC")
+    idx = pd.date_range(pd.Timestamp("2015-01-01", tz="UTC"), pd.Timestamp.now(tz="UTC").normalize(), freq="D")
     P = pd.DataFrame({k: v for k, v in px.items()}).reindex(idx).ffill()  # weekends carry Friday's close
     irx = P.pop("^IRX") if "^IRX" in P else pd.Series(np.nan, index=idx)
     cash = (irx / 100 / 360).fillna(RF / 365)
