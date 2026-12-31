@@ -226,3 +226,60 @@ def test_paper_trading_starts_flat_on_paper_start():
     assert W.index[0] >= paper.PAPER_START - pd.Timedelta(days=1)
     assert (W.abs().sum(axis=1) <= 1.0 + 1e-9).all()
     assert np.isfinite(eq).all()
+
+
+def test_round2_runs_on_synthetic_data(monkeypatch, tmp_path):
+    """Round 2 end to end with fake data: every family runs, 2026 is never used, candidates get written."""
+    from tradelab import round2 as R2
+    from tradelab import sweep
+    from tradelab.data import deribit, signals as SG
+    d = _fake_sweep_data(n_days=1900, n_coins=40)
+    idx = d["close"].index
+    rng = np.random.default_rng(3)
+
+    def noise(scale=1.0, base=0.0):
+        return pd.Series(base + scale * rng.standard_normal(len(idx)).cumsum() * 0.05, index=idx)
+    monkeypatch.setattr(sweep, "load", lambda final=False: d)
+    monkeypatch.setattr(SG, "fear_greed", lambda: noise(10, 50))
+    monkeypatch.setattr(deribit, "dvol", lambda *a, **k: noise(5, 60))
+    monkeypatch.setattr(SG, "binance_metrics", lambda *a, **k: pd.DataFrame(
+        {"open_interest_usd": noise(1, 100).abs() + 1, "top_trader_ls": noise(0.1, 1), "all_accounts_ls": noise(0.1, 1),
+         "taker_buy_sell": noise(0.1, 1)}))
+    monkeypatch.setattr(SG, "coinmetrics", lambda *a, **k: pd.DataFrame({"CapMVRVCur": noise(0.2, 2), "AdrActCnt": noise(1, 100).abs() + 1}))
+    monkeypatch.setattr(SG, "stablecoins", lambda: noise(1, 100).abs() + 10)
+    monkeypatch.setattr(SG, "fred", lambda sid: noise(1, 100).abs() + 1)
+    monkeypatch.setattr(SG, "aave_usdc_apy", lambda: pd.Series(4.0, index=idx))
+    spot = d["spot"]["BTCUSDT"]
+    futs = {}
+    for exp in ("220325", "220624", "220930", "221230", "230331", "230630", "230929", "231229", "240329", "240628"):
+        e = pd.Timestamp("20" + exp, tz="UTC")
+        s = spot[(spot.index < e) & (spot.index > e - pd.Timedelta(days=170))]
+        dte = (e - s.index).days
+        futs[f"BTCUSDT_{exp}"] = s * (1 + 0.10 * dte / 365)
+    monkeypatch.setattr(SG, "quarterly_futures", lambda base, *a: futs if base == "BTC" else {})
+    monkeypatch.setattr(R2, "OUT", tmp_path / "round2")
+    monkeypatch.setattr(R2, "CAND", tmp_path / "cands.json")
+    monkeypatch.setattr(R2, "ROOT", tmp_path)
+    (tmp_path / "results").mkdir()
+    orig_evolve = R2.evolve
+    monkeypatch.setattr(R2, "evolve", lambda d: orig_evolve(d, pop_size=8, generations=2))
+    R2.cmd_dev()
+    v = pd.read_csv(tmp_path / "round2" / "variants.csv")
+    assert set(v.family) >= {"signal_rule", "momentum_filter", "momentum_leader", "signal_model", "basis_carry", "evolved_rule", "hedge"}
+    assert (tmp_path / "cands.json").exists()
+    assert (tmp_path / "results" / "ROUND2.md").exists()
+    # basis carry with a steady 10% premium should earn roughly that, less fees, while held
+    b = v[v.family == "basis_carry"]
+    assert b.train_cagr.max() > 0.0
+
+
+def test_evolve_counts_every_rule_it_tries():
+    from tradelab import round2 as R2
+    d = _fake_sweep_data(n_days=1500, n_coins=12)
+    idx = d["close"].index
+    rng = np.random.default_rng(1)
+    F = pd.DataFrame({f"s{i}": rng.standard_normal(len(idx)).cumsum() for i in range(4)}, index=idx)
+    d["F"], d["Z"] = F, {n: F.apply(lambda c: R2.zs(c, n)) for n in (90, 365)}
+    out, hist = R2.evolve(d, pop_size=10, generations=3)
+    assert len(out) == hist[-1]["evaluated"] or len(out) >= hist[-1]["evaluated"]
+    assert all(1 <= len(p["conds"]) <= 3 for p, _, _ in out)

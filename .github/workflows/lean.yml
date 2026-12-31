@@ -1,0 +1,57 @@
+name: lean-check
+# Reruns the momentum leader in QuantConnect's open-source LEAN engine (Docker image quantconnect/lean) and compares it
+# with our backtester. Runs on a push to a backtest-* branch that changes lean/ or tradelab/lean_check.py.
+on:
+  push:
+    branches: ["backtest-*"]
+    paths: ["lean/**", "tradelab/lean_check.py", ".github/workflows/lean.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  lean:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/cache@v4
+        with:
+          path: data/cache
+          key: market-data-lean-${{ github.run_id }}
+          restore-keys: |
+            market-data-lean-
+            market-data-round2-
+            market-data-sweep-0-
+            market-data-sweep-
+            market-data-
+      - run: python3 -m pip install -q -r requirements.txt
+      - name: Prepare LEAN data and our own run
+        run: python3 -m tradelab.lean_check prepare
+      - name: Run LEAN
+        run: |
+          docker pull -q quantconnect/lean:latest
+          mkdir -p lean-results
+          docker run --rm \
+            -v "$PWD/lean:/LeanCLI" -v "$PWD/lean/data:/Data/custom" -v "$PWD/lean-results:/Results" \
+            -e LEAN_END_Y=$(date -u +%Y) -e LEAN_END_M=12 \
+            --entrypoint bash quantconnect/lean:latest -c '
+              cd /Lean/Launcher/bin/Debug &&
+              dotnet QuantConnect.Lean.Launcher.dll \
+                --algorithm-language Python --algorithm-type-name MomentumLongShort \
+                --algorithm-location /LeanCLI/main.py --results-destination-folder /Results \
+                --close-automatically true --log-handler ConsoleLogHandler' 2>&1 | tee lean-results/console.txt | grep -v '^.*EQ,' | tail -200
+      - name: Compare
+        run: python3 -m tradelab.lean_check compare lean-results/console.txt
+      - name: Commit results
+        if: always()
+        run: |
+          mkdir -p results/lean && cp lean-results/console.txt results/lean/console-tail.txt 2>/dev/null && sed -i -e :a -e '$q;N;301,$D;ba' results/lean/console-tail.txt || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add results/lean
+          git diff --cached --quiet && exit 0
+          git commit -m "LEAN check results"
+          for i in 1 2 3 4 5; do git pull --rebase -q && git push && break; sleep $((i * 5)); done
