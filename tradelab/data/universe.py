@@ -34,7 +34,7 @@ def list_um_symbols() -> list[str]:
         marker = root.findtext(f"{ns}NextMarker") or prefixes[-1]
     out = []
     for s in sorted(set(syms)):
-        if not s.endswith("USDT") or "_" in s:
+        if not s.endswith("USDT") or not (s.isascii() and s.isalnum()):
             continue
         base = s[:-4]
         if base in STABLES or base.endswith(("UP", "DOWN", "BULL", "BEAR")):

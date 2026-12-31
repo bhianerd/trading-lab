@@ -15,9 +15,6 @@ on:
         default: ""
 permissions:
   contents: write
-concurrency:
-  group: backtest-${{ github.ref }}
-  cancel-in-progress: true
 jobs:
   run:
     strategy:
@@ -46,6 +43,9 @@ jobs:
           EVENT: ${{ github.event_name }}
           GROUP: ${{ matrix.group }}
         run: |
+          # .github/run-groups (optional) lists which groups a push should run; others exit at once
+          if [ "$EVENT" != "workflow_dispatch" ] && [ -s .github/run-groups ] && ! grep -qxF "$GROUP" .github/run-groups; then
+            echo "skipping $GROUP"; exit 0; fi
           if [ "$EVENT" = "workflow_dispatch" ]; then ARGS="$DISPATCH_ARGS"; else ARGS="$(cat .github/run-args)"; fi
           echo "args: $ARGS --only $GROUP"
           ./run_all.sh $ARGS --only "$GROUP"
