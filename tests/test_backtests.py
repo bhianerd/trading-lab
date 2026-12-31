@@ -524,3 +524,24 @@ def test_paper_edges_month_end_knows_remaining_days():
     assert jan.sum() == 0  # the last 4 days of January have not happened yet
     dec = h[(h.index >= "2026-12-01") & (h.index < "2027-01-01")]
     assert dec.sum() == 4
+
+
+def test_donchian_breakout_runs_on_dated_series():
+    """Round 1's 270 breakout versions crashed on pandas 3 (hi[0] on a dated Series) and were counted as tested."""
+    from tradelab import sweep as S
+    idx = pd.date_range("2024-01-01", periods=40, freq="D", tz="UTC")
+    c = pd.Series([100.0] * 10 + [100.0 + i for i in range(1, 16)] + [80.0 - i for i in range(15)], index=idx)
+    p = S.trend_signal(c, "donchian", 5, None, True)
+    assert p.iloc[12] == 1.0 and p.iloc[30] == -1.0 and p.iloc[3] == 0.0
+
+
+def test_round10_simulate_drift_costs_and_funding():
+    from tradelab import round10 as R10
+    idx = pd.date_range("2024-01-01", periods=4, freq="D", tz="UTC")
+    R = pd.DataFrame({"A": [0.0, 0.10, 0.10, 0.0]}, index=idx)
+    W = pd.DataFrame({"A": [1.0]}, index=idx[:1])
+    r = R10.simulate(R, W, 10.0)
+    assert abs(r.iloc[0] + 0.001) < 1e-12 and abs(r.iloc[1] - 0.10) < 1e-12 and abs(r.iloc[2] - 0.10) < 1e-12
+    F = pd.DataFrame({"A": [0.0, 0.01, 0.0, 0.0]}, index=idx)
+    short = R10.simulate(R, -0.5 * W, 0.0, F)
+    assert abs(short.iloc[1] - (-0.05 + 0.005)) < 1e-12  # a short loses the rise and receives the funding
