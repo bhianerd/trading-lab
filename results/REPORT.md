@@ -18,6 +18,8 @@ In-sample, each fixed lookback over the whole period (for reference only):
 - SMA 150: 2020-01-01→2025-12-31  CAGR   39.3%  Sharpe  1.26  MaxDD  -27.3%  vol  25.3%  t=3.10
 - SMA 200: 2020-01-01→2025-12-31  CAGR   36.2%  Sharpe  1.17  MaxDD  -28.0%  vol  25.5%  t=2.86
 
+- **A2 ensemble of all lookbacks (nothing tuned), same out-of-sample years**: 2022-01-01→2025-12-31  CAGR   17.4%  Sharpe  0.64  MaxDD  -19.3%  vol  21.6%  t=1.29
+
 Calendar-year returns (out-of-sample):
 
 | open_time | strategy | buy_hold |
@@ -57,11 +59,30 @@ Calendar-year returns (out-of-sample): 2022: 0.1%, 2023: 2.0%, 2024: 5.9%, 2025:
 
 ## C. Kalshi favorites (buy the side priced in a favorite band, 2h before close, at the ask)
 
-- KXHIGHNY: skipped (GET failed for https://api.elections.kalshi.com/trade-api/v2/historical/markets/KXHIGHNY-25DEC06-T39/candlesticks?start_ts=1765065540&end_ts=1765076340&period_interval=60: HTTP Error 429: Too Many Requests)
-- KXHIGHCHI: skipped (GET failed for https://api.elections.kalshi.com/trade-api/v2/series/KXHIGHCHI/markets/KXHIGHCHI-25DEC02-T30/candlesticks?start_ts=1764723540&end_ts=1764734340&period_interval=60: HTTP Error 429: Too Many Requests)
-- KXHIGHMIA: skipped (GET failed for https://api.elections.kalshi.com/trade-api/v2/series/KXHIGHMIA/markets/KXHIGHMIA-25DEC03-B83.5/candlesticks?start_ts=1764806340&end_ts=1764817140&period_interval=60: HTTP Error 429: Too Many Requests)
-- KXHIGHAUS: skipped (GET failed for https://api.elections.kalshi.com/trade-api/v2/series/KXHIGHAUS/markets/KXHIGHAUS-25DEC02-B57.5/candlesticks?start_ts=1764723540&end_ts=1764734340&period_interval=60: HTTP Error 429: Too Many Requests)
-No Kalshi data available.
+- KXHIGHNY: 60 events, 360 market snapshots
+- KXHIGHCHI: 60 events, 360 market snapshots
+- KXHIGHMIA: 60 events, 359 market snapshots
+- KXHIGHAUS: 60 events, 360 market snapshots
+
+**favorites failed:**
+```
+Traceback (most recent call last):
+  File "/home/runner/work/trading-lab/trading-lab/tradelab/run_all.py", line 196, in main
+    job()
+  File "/home/runner/work/trading-lab/trading-lab/tradelab/run_all.py", line 190, in <lambda>
+    ("favorites", lambda: run_favorites(lines, results, max_events, a.final)),
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/trading-lab/trading-lab/tradelab/run_all.py", line 121, in run_favorites
+    ev_by = _dev_only({b: kalshi.event_level(kalshi.favorites_trades(snap, *b)) for b in bands}, final)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/trading-lab/trading-lab/tradelab/strategies/kalshi.py", line 144, in event_level
+    t = trades.dropna(subset=["ret"])
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/pandas/core/frame.py", line 8727, in dropna
+    raise KeyError(np.array(subset)[check].tolist())
+KeyError: ['ret']
+
+```
 
 ## D. Kalshi daily Bitcoin contracts vs a spot + volatility model (2h before close)
 
