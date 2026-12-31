@@ -509,7 +509,7 @@ def test_paper_edges_month_end_knows_remaining_days():
         return pd.DataFrame({"open": c, "high": c, "low": c, "close": c}, index=td)
     px = {"SPY": frame(500, 0.01), "TLT": frame(90, 0.01), "^VIX": frame(20, 0.0), "^IRX": frame(4, 0.0)}
     orig = PE.R7.yahoo_ohlc
-    PE.R7.yahoo_ohlc = lambda t: px[t]
+    PE.R7.yahoo_ohlc = lambda t, **k: px[t]
     try:
         d = PE.load()
     finally:
