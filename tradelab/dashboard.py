@@ -418,6 +418,19 @@ def build_round2():
                    f"{best.per_year_2022_25:.0%} a year, but it failed the earlier-years check.")
         lessons.append({"round": 7, "date": "2026-12-31", "tried": "The best-known strategies from public GitHub repos (awesome-systematic-trading, quant-trading, freqtrade, Jesse), repo defaults, US costs",
                         "learned": learned, "next": "Round 8: volatility-selling with a VIX filter, the overnight stock effect, and volatility-managed leverage."})
+    r8f = RES / "round8" / "ideas.csv"
+    if r8f.exists():
+        r8 = pd.read_csv(r8f)
+        write("round8_ideas", [{"strategy": r["strategy"], "per_year_2022_24": _f(r["per_year_2022_24"]), "per_year_2025": _f(r["per_year_2025"]),
+                                "per_year_early": _f(r["per_year_early"]), "early_period": r["early_period"],
+                                "matched_per_year_early": _f(r["matched_per_year_early"]), "worst_drop_2022_25": _f(r["worst_drop_2022_25"]),
+                                "verdict": "Held up" if r["held_up"] else "Failed"} for r in r8.to_dict("records")])
+        best = r8.sort_values("per_year_2022_25", ascending=False).iloc[0]
+        lessons.append({"round": 8, "date": "2026-12-31", "tried": "Selling volatility in calm markets (SVXY), holding stocks overnight only, and volatility-managed leverage on SPY and QQQ: 12 versions from published papers",
+                        "learned": (f"{int(r8.held_up.sum())} held up. Best over 2022-25: {best.strategy}, {best.per_year_2022_25:.0%} a year, "
+                                    f"but in {best.early_period} it made {best.per_year_early:.0%} a year against {best.matched_per_year_early:.0%} for "
+                                    "simply holding the same fund at the same average leverage."),
+                        "next": "Round 9: long-short momentum among the coins with Coinbase US futures, the US version of the one strategy that held up."})
     write("rounds", lessons)
 
 

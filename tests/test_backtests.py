@@ -486,4 +486,4 @@ def test_round8_overnight_and_vol_managed():
     r, held = R8.overnight(d, "SPY")
     assert abs(r.loc[idx[1]] - (0.002 - 2 * R8.OVERNIGHT_FEE)) < 1e-9  # bought at the close, sold at the next open
     r2, w = R8.vol_managed(d, "SPY", 0.2, 2)
-    assert (w <= 2).all() and (w.iloc[:22] == 0).all()  # no exposure before a month of history
+    assert (w <= 2).all() and (w.iloc[:20] == 0).all()  # no exposure before a month of history

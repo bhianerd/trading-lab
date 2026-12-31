@@ -171,6 +171,17 @@
     </div>
   </section>
 
+  <section class="card" id="round8-card" data-embeddable>
+    <h2>Round 8: volatility selling, the overnight effect, managed leverage</h2>
+    <p class="muted">Rules fixed from published papers: hold the short-VIX fund SVXY only while VIX futures are calm, hold SPY or QQQ only overnight, or scale SPY and QQQ up to 2x or 3x when markets are quiet (borrowing at T-bills + 1.5%). "Same fund, same leverage" is simply holding the fund at the rule's average exposure.</p>
+    <div class="tablewrap">
+      <table data-source="round8_ideas" data-row-key="strategy">
+        <thead><tr><th data-field="strategy">Strategy</th><th class="n" data-field="per_year_2022_24">Per year, 2022 to 2024</th><th class="n" data-field="per_year_2025">2025</th><th class="n" data-field="per_year_early">Per year, earlier years</th><th class="n" data-field="matched_per_year_early">Same fund, same leverage, earlier years</th><th class="n" data-field="worst_drop_2022_25">Worst drop, 2022 to 2025</th><th data-field="verdict">Verdict</th></tr></thead>
+        <tbody data-draw="round8_ideas"></tbody>
+      </table>
+    </div>
+  </section>
+
   <section class="card" id="round7-card" data-embeddable>
     <h2>Round 7: strategies from public GitHub repos</h2>
     <p class="muted">The best-known strategies in awesome-systematic-trading, quant-trading, freqtrade-strategies and Jesse's examples, with each repo's default settings, long only, on Coinbase (0.60% a trade) or ETFs (0.05%). Earlier years are 2018-21 for crypto and 2005-21 for ETFs. Each strategy name links to its source.</p>
@@ -720,6 +731,7 @@ TL.simple('round5_families', [['family'], ['versions', 'int'], ['beat_tbills_bot
 TL.simple('round5_top', [['strategy'], ['yearly_2022_24', 'pct'], ['worst_drop_2022_24', 'dd'], ['return_2025', 'pct'], ['worst_drop_2025', 'dd']]);
 TL.simple('round5_candidates', [['strategy'], ['yearly_2022_24', 'pct'], ['worst_drop_2022_24', 'dd'], ['return_2025', 'pct'], ['return_2026', 'pct'], ['worst_drop_2026', 'dd']]);
 TL.simple('round5_switch_luck', [['check'], ['per_year_2005_21', 'pct'], ['per_year_2022_25', 'pct'], ['per_year_2026', 'pct'], ['worst_drop_2005_26', 'dd']]);
+TL.simple('round8_ideas', [['strategy'], ['per_year_2022_24', 'pct'], ['per_year_2025', 'pct'], ['per_year_early', 'pct'], ['matched_per_year_early', 'pct'], ['worst_drop_2022_25', 'dd'], ['verdict']]);
 TL.simple('round7_public', [['strategy', 'link:repo'], ['market'], ['per_year_2022_24', 'pct'], ['per_year_2025', 'pct'], ['per_year_early', 'pct'], ['worst_drop_2022_25', 'dd'], ['verdict']]);
 TL.simple('round6_ideas', [['idea'], ['days_in_market', 'share'], ['per_year_2018_21', 'pct'], ['per_year_2022_24', 'pct'], ['per_year_2025', 'pct'], ['per_year_2026', 'pct'], ['stressed_per_year_2018_26', 'pct'], ['worst_drop_stressed', 'dd'], ['verdict']]);
 TL.simple('round5_luck', [['strategy'], ['check'], ['return_2022_25', 'pct'], ['return_2026', 'pct']]);
