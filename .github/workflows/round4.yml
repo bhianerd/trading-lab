@@ -1,0 +1,51 @@
+name: round4
+# Round 4 (large evolving search over US-tradable strategies). Runs on a push to a backtest-* branch
+# when .github/run-round4 says "dev" or "final".
+#  dev   : rank on 2022-24 (three yearly folds), check on 2025; 2026 never loaded; writes the 2026 candidates
+#  final : one-time 2026 check of the candidates written by the last dev run
+on:
+  push:
+    branches: ["backtest-*"]
+    paths: ["tradelab/round4.py", "tradelab/data/coinbase.py", ".github/run-round4", ".github/workflows/round4.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+      - id: m
+        run: echo "mode=$(cat .github/run-round4 2>/dev/null | tr -d '[:space:]')" >> "$GITHUB_OUTPUT"
+      - if: steps.m.outputs.mode == 'dev' || steps.m.outputs.mode == 'final'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - if: steps.m.outputs.mode == 'dev' || steps.m.outputs.mode == 'final'
+        uses: actions/cache@v4
+        with:
+          path: data/cache
+          key: market-data-round4-${{ github.run_id }}
+          restore-keys: |
+            market-data-round4-
+            market-data-sweep-0-
+            market-data-sweep-
+            market-data-
+      - if: steps.m.outputs.mode == 'dev' || steps.m.outputs.mode == 'final'
+        run: python3 -m pip install -q -r requirements.txt
+      - if: steps.m.outputs.mode == 'dev'
+        run: python3 -m tradelab.round4
+      - if: steps.m.outputs.mode == 'final'
+        run: python3 -m tradelab.round4 --final
+      - if: steps.m.outputs.mode == 'dev' || steps.m.outputs.mode == 'final'
+        run: python3 -m tradelab.dashboard
+      - if: steps.m.outputs.mode == 'dev' || steps.m.outputs.mode == 'final'
+        name: Commit results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add results
+          git diff --cached --quiet && exit 0
+          git commit -m "Round 4 results (${{ steps.m.outputs.mode }})"
+          for i in 1 2 3 4 5; do git pull --rebase -q && git push && break; sleep $((i * 5)); done

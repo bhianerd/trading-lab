@@ -323,3 +323,65 @@ def test_round3_runs_on_synthetic_data(monkeypatch, tmp_path):
     assert abs(flat.sum() - 0.04 / 360 * len(flat)) < 1e-9
     stag = R3.leader_staggered(d)
     assert set(stag) == {"day 1", "day 8", "day 15", "day 22", "4 tranches"}
+
+
+def _round4_ctx():
+    from tradelab import round4 as R4
+    from tradelab.data import coinbase as CB
+    cb = CB.synthetic_panel(n_coins=40, start="2021-01-01", end="2025-12-31")
+    idx = cb["close"].index
+    rng = np.random.default_rng(1)
+    cols = list(cb["close"].columns[:20])
+    close = cb["close"][cols].ffill().bfill()
+    funding = pd.DataFrame(rng.normal(0.0001, 0.0003, (len(idx), len(cols))), index=idx, columns=cols)
+    F = pd.DataFrame({"dvol": 50 + 10 * np.sin(np.arange(len(idx)) / 50), "fear_greed": rng.uniform(10, 90, len(idx)),
+                      "funding_7d": rng.normal(0, 1, len(idx))}, index=idx)
+    d = {"cb": cb, "close": close, "funding": funding, "F": F, "tbill": pd.Series(4.0, index=idx),
+         "yahoo": {"IBIT": cb["close"]["BTCUSDT"][idx >= "2024-01-11"] / 1800,
+                   "BTC=F": cb["close"]["BTCUSDT"] * 1.008, "ETHA": pd.Series(dtype=float)},
+         "staking": pd.Series(3.2, index=idx), "aave": pd.Series(dtype=float)}
+    return R4, R4.Ctx(d)
+
+
+def test_round4_engine_and_families_run():
+    R4, ctx = _round4_ctx()
+    n = 0
+    for fam, p, f in R4.all_fixed_variants(ctx):
+        if n % 25 == 0 or fam in ("yield", "etf_options"):
+            r = f()
+            assert len(r) == ctx.T and np.isfinite(r).all(), (fam, p)
+        n += 1
+    assert n > 400
+    seen, hist = R4.evolve(ctx, R4.FOLDS3, pop_size=12, generations=3, seed=1)
+    assert len(seen) >= 12 and hist[-1]["evaluated"] == len(seen) or len(hist) == 3
+
+
+def test_round4_signals_have_no_lookahead():
+    R4, ctx = _round4_ctx()
+    a = ctx.sig("resid_56").copy()
+    ctx.close.iloc[1000:] *= 2.0
+    ctx._sig.clear()
+    ctx._ret = ctx.close.pct_change(fill_method=None)
+    b = ctx.sig("resid_56")
+    np.testing.assert_allclose(np.nan_to_num(a[:1000]), np.nan_to_num(b[:1000]))
+
+
+def test_round4_costs_are_charged_once_per_trade():
+    R4, ctx = _round4_ctx()
+    ctx.R[:] = 0.0
+    ctx.Rh[:] = 0.0
+    ctx.fund_h[:] = 0.0
+    ctx.cash[:] = 0.0
+    ctx.slip[:] = 0.0
+    w = np.zeros(ctx.N)
+    w[0] = 1.0
+    r = ctx.simulate({10: w, 20: w}, fee_bps=60.0)
+    assert abs(r.sum() + 0.006) < 1e-12  # bought once at 0.6%, second rebalance needs no trade
+
+
+def test_round4_cme_basis_earns_the_premium():
+    R4, ctx = _round4_ctx()
+    ctx.cash[:] = 0.0
+    r = R4.cme_basis(ctx, None, 0.0)
+    ann = S_window_mean = r[r.index >= "2022-01-01"].mean() * 365
+    assert 0.03 < ann < 0.25  # a flat 0.8% monthly premium is roughly 9-10% a year before costs
