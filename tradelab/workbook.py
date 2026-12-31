@@ -334,7 +334,7 @@ def build(out: Path):
         ws.row_dimensions[1].height = 90
 
     # --- Kalshi
-    ws = wb.create_sheet("Kalshi favorites")
+    ws = wb.create_sheet("Kalshi")
     kt = kalshi_table()
     ws.append(["Series", "Price band bought", "Bets (events)", "Average return per bet", "Win rate", "t-stat", "From", "To"])
     for rrow in kt.itertuples():
@@ -345,6 +345,54 @@ def build(out: Path):
         ws.cell(row=ws.max_row, column=6).number_format = "0.00"
     _style_header(ws)
     _widths(ws, [16, 16, 13, 18, 10, 8, 12, 12])
+    kj = RES / "results-favorites_btc.json"
+    if kj.exists():
+        j = json.loads(kj.read_text())
+        ws.append([])
+        ws.append(["Kalshi daily Bitcoin contracts vs a model price (buy when the model disagrees by more than the margin)"])
+        ws.cell(row=ws.max_row, column=1).font = Font(bold=True)
+        if "btc_model_brier" in j:
+            ws.append(["Accuracy (Brier score, lower is better)", "model (realized vol)", j["btc_model_brier"].get("model"),
+                       "Kalshi price", j["btc_model_brier"].get("kalshi_mid"), "options-implied model", j.get("btc_model_brier_iv")])
+        ws.append(["Model", "Margin (cents)", "Bets (events)", "Average return per bet", "Win rate", "t-stat", "From", "To"])
+        for c in ws[ws.max_row]:
+            c.font = Font(bold=True)
+        for key, label in (("btc_model", "Spot + realized volatility"), ("btc_model_iv", "Spot + options-implied volatility (Deribit DVOL)")):
+            for m, sm in (j.get(key, {}).get("all") or {}).items():
+                if sm.get("events", 0) < 2:
+                    continue
+                ws.append([label, float(m), sm["events"], sm["mean_ret_per_bet"], sm["win_rate"], sm["t_stat"], sm["start"], sm["end"]])
+                ws.cell(row=ws.max_row, column=4).number_format = "+0.0%;-0.0%"
+                ws.cell(row=ws.max_row, column=5).number_format = "0%"
+                ws.cell(row=ws.max_row, column=6).number_format = "0.00"
+
+    # --- Robustness of the winner: neighbours in the sweep
+    if n:
+        ws = wb.create_sheet("Winner robustness")
+        x = sweep[sweep["family"] == "xs_momentum"].copy()
+        x["p"] = x["params"].apply(json.loads)
+        for k in ("lookback", "q", "rebalance", "side", "btc_filter", "universe"):
+            x[k] = x["p"].apply(lambda d, k=k: d[k])
+        ls = x[(x["side"] == "long_short") & (x["btc_filter"]) & (x["rebalance"] == "ME")]
+        ws.append(["Monthly long-short momentum with the BTC filter: Sharpe of every neighbouring setting. "
+                   "A good strategy should look good across neighbours, not only at one setting."])
+        ws.cell(row=1, column=1).font = Font(bold=True)
+        r0 = 3
+        for title, col in (("2022-24 Sharpe", "train_sharpe"), ("2025 Sharpe", "val_sharpe")):
+            pv = ls.pivot_table(index=["universe", "q"], columns="lookback", values=col)
+            ws.cell(row=r0, column=1, value=title).font = Font(bold=True)
+            ws.cell(row=r0 + 1, column=1, value="coins in universe")
+            ws.cell(row=r0 + 1, column=2, value="share held each side")
+            for j2, lb in enumerate(pv.columns):
+                ws.cell(row=r0 + 1, column=3 + j2, value=f"{lb}-day lookback").font = Font(bold=True)
+            for i2, (idx, rowv) in enumerate(pv.iterrows()):
+                ws.cell(row=r0 + 2 + i2, column=1, value=int(idx[0]))
+                ws.cell(row=r0 + 2 + i2, column=2, value=float(idx[1])).number_format = "0%"
+                for j2, v in enumerate(rowv.values):
+                    c = ws.cell(row=r0 + 2 + i2, column=3 + j2, value=_num(v))
+                    c.number_format = "0.00"
+            r0 += len(pv) + 4
+        _widths(ws, [18, 20, 16, 16, 16, 16, 16])
 
     # --- Sources
     ws = wb.create_sheet("Sources")

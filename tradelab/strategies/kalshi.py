@@ -126,9 +126,13 @@ def model_prob(spot: float, sigma_hourly: float, hours: float, strike_type: str,
 
 
 def btc_model_trades(snap: pd.DataFrame, btc_hourly: pd.Series, hours_before: float, margin: float,
-                     vol_window: int = 24 * 7) -> pd.DataFrame:
+                     vol_window: int = 24 * 7, implied_vol: pd.Series | None = None) -> pd.DataFrame:
+    """implied_vol: optional hourly annualized implied vol in percent (e.g. Deribit DVOL) used instead of realized vol."""
     lr = np.log(btc_hourly).diff()
-    sig = lr.rolling(vol_window, min_periods=vol_window // 2).std()
+    if implied_vol is not None and len(implied_vol):
+        sig = (implied_vol / 100 / math.sqrt(24 * 365)).reindex(btc_hourly.index, method="ffill")
+    else:
+        sig = lr.rolling(vol_window, min_periods=vol_window // 2).std()
     out = []
     for _, r in snap.iterrows():
         t = r["snap_ts"]

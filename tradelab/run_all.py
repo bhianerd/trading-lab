@@ -219,6 +219,33 @@ def run_btc_model(lines, results, start, end, max_events, final=False, hours_bef
         return
     snap = snap[snap["yes_ask"] < 100]
     margins = [0.0, 2.0, 4.0, 6.0, 10.0]
+    iv = None
+    try:  # options-implied volatility (Deribit DVOL): Kalshi odds vs the options market
+        from .data import deribit
+        iv = deribit.dvol("BTC", pd.Timestamp(start + "-01", tz="UTC"), pd.Timestamp.now(tz="UTC"))
+        iv.index = iv.index + pd.Timedelta(hours=1)  # the hour's close is known at its end
+        if not final:
+            iv = iv[iv.index < HOLDOUT]
+    except Exception as e:  # noqa: BLE001
+        lines.append(f"(Options-implied volatility unavailable: {e})")
+    if iv is not None and len(iv):
+        tr_iv = kalshi.btc_model_trades(snap, btc, hours_before, margin=-1e9, implied_vol=iv)
+        if not tr_iv.empty:
+            b_iv = float(((tr_iv["model_p"] - tr_iv["y"]) ** 2).mean())
+            lines += [f"Options-implied version (Deribit DVOL): Brier score {b_iv:.4f} on {len(tr_iv)} contracts.", ""]
+            results["btc_model_brier_iv"] = b_iv
+            ev_iv = _dev_only({m: kalshi.event_level(kalshi.btc_model_trades(snap, btc, hours_before, m, implied_vol=iv))
+                               for m in margins}, final)
+            alliv = pd.concat([e for e in ev_iv.values() if len(e)])
+            if len(alliv):
+                sp = _split(alliv, final)
+                bm = _best_on_train(ev_iv, sp)
+                tst = ev_iv[bm][ev_iv[bm].index >= sp]
+                lines += [f"- **Options-implied model, test half**: margin {bm}c, {json.dumps(kalshi.summarize(tst))}"]
+                lines += [f"  - margin {m}c, whole sample: {json.dumps(kalshi.summarize(ev))}" for m, ev in ev_iv.items()]
+                results["btc_model_iv"] = {"margin": bm, "test": kalshi.summarize(tst),
+                                           "all": {str(m): kalshi.summarize(ev) for m, ev in ev_iv.items()}}
+                lines.append("")
     all_tr = kalshi.btc_model_trades(snap, btc, hours_before, margin=-1e9)
     if not all_tr.empty:
         brier_m = float(((all_tr["model_p"] - all_tr["y"]) ** 2).mean())
@@ -233,7 +260,8 @@ def run_btc_model(lines, results, start, end, max_events, final=False, hours_bef
     lines += [f"Train/test split at {str(split)[:10]}. Edge margin chosen on train: {best}c.", "",
               f"- **Test half (out-of-sample)**: {json.dumps(kalshi.summarize(test))}", "", "All margins, whole sample (reference):", ""]
     lines += [f"- margin {m}c: {json.dumps(kalshi.summarize(ev))}" for m, ev in ev_by.items()]
-    results["btc_model"] = {"margin": best, "test": kalshi.summarize(test)}
+    results["btc_model"] = {"margin": best, "test": kalshi.summarize(test),
+                            "all": {str(m): kalshi.summarize(ev) for m, ev in ev_by.items()}}
 
 
 def main():

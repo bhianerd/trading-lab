@@ -118,6 +118,9 @@ def test_end_to_end_on_synthetic_data(monkeypatch, tmp_path):
     monkeypatch.setattr(B, "funding", fake_funding)
     monkeypatch.setattr(K, "settled_markets", fake_markets)
     monkeypatch.setattr(K, "candles", fake_candles)
+    from tradelab.data import deribit
+    monkeypatch.setattr(deribit, "dvol", lambda *a, **k: pd.Series(
+        60.0, index=pd.date_range("2023-06-01", "2026-12-01", freq="h", tz="UTC")))
     monkeypatch.setattr(run_all, "OUT", tmp_path)
     monkeypatch.setattr(run_all, "FAV_SERIES", {"KXBTCD": (2.0, "17")})
     monkeypatch.setattr("sys.argv", ["run_all", "--quick"])
