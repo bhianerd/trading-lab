@@ -103,6 +103,18 @@
     <ul class="checklist" data-draw="checklist" data-source="live_checklist"></ul>
   </section>
 
+
+  <section class="card" id="luck-card" data-embeddable>
+    <h2>Is the momentum leader just luck?</h2>
+    <p class="muted">Two checks: rebalancing on other days of the month, and 500 random portfolios built the same way (random coins in place of the strongest and weakest). If the leader were luck, other days would fail and many random portfolios would beat it.</p>
+    <div class="tablewrap">
+      <table data-source="leader_checks" data-row-key="check">
+        <thead><tr><th data-field="check">Version</th><th class="n" data-field="return_2022_25">2022 to 2025, total</th><th class="n" data-field="return_2026">2026</th></tr></thead>
+        <tbody data-draw="leader_checks"></tbody>
+      </table>
+    </div>
+  </section>
+
   <section class="card" id="us-card" data-embeddable>
     <h2>The version a US resident can actually trade</h2>
     <p class="muted">Binance's futures aren't open to US residents, and US-regulated perpetuals cover only Bitcoin, Ether, Solana and XRP. So this version buys only coins listed on Coinbase and pays US fees. 2022 to 2024 and 2025 only, so it hasn't had its own sealed test yet.</p>
@@ -545,6 +557,7 @@ TL.simple('signals', [['signal'], ['verdict'], ['model_improvement', 'num3'], ['
 TL.simple('round2_families', [['family'], ['what_it_does'], ['versions', 'int'], ['share_beat_both', 'share'], ['best_2025', 'pct']]);
 TL.simple('yields', [['baseline'], ['yearly_2022_24', 'pct'], ['return_2025', 'pct']]);
 TL.simple('hedges', [['protection'], ['yearly_2022_24', 'pct'], ['worst_drop_2022_24', 'dd'], ['return_2025', 'pct'], ['worst_drop_2025', 'dd']]);
+TL.simple('leader_checks', [['check'], ['return_2022_25', 'pct'], ['return_2026', 'pct']]);
 TL.simple('lean', [['period'], ['LEAN_total_return', 'pct'], ['ours_total_return', 'pct'], ['daily_correlation', 'corr']]);
 
 dash.draw('checklist', (el) => {

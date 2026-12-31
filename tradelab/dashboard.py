@@ -309,6 +309,30 @@ def build_round2():
                                    "The US-tradable momentum version failed too: its edge came from shorting weak small coins, which US residents can't do.")
         lessons[-1]["next"] = ("Round 3 only tests what a US resident can trade: Bitcoin and Ether trend with few trades and limit orders, "
                                "long-short among the 4 US perps for larger accounts, and spot-vs-futures trades on US venues.")
+    r3 = RES / "round3" / "variants.csv"
+    if r3.exists():
+        v3 = pd.read_csv(r3)
+        both = v3[(v3.train_cagr > RF) & (v3.val_cagr > RF)]
+        btc = v3[v3.params.str.contains("BTCUSDT") & (v3.family == "us_spot_trend")]
+        nul = RES / "round3" / "random_null.json"
+        nj = json.loads(nul.read_text()) if nul.exists() else {}
+        lessons.append({"round": 3, "date": "2026-12-31", "tried": f"{len(v3)} US-tradable versions, plus luck checks on the leader",
+                        "learned": ((f"{len(both)} US-tradable versions beat" if len(both) else f"None of the {len(v3)} US-tradable versions beat") + " T-bills in both 2022-24 and 2025. Bitcoin spot trend made "
+                                    f"{btc.train_cagr.min():.0%} to {btc.train_cagr.max():.0%} a year in 2022-24 but lost in 2025; long-short among "
+                                    "the coins with US futures was weak. The Binance leader passed the luck checks: it made money from every "
+                                    "rebalance day tried" + (f", and only {nj.get('share_random_beating_leader_2026', 0):.0%} of 500 random portfolios "
+                                    "beat it in 2026" if nj else "") + "."),
+                        "next": "Keep paper trading both versions from Jan 1; look for US routes to the leader's short side as US futures listings grow."})
+        rows = []
+        st = RES / "round3" / "staggered.csv"
+        if st.exists():
+            for r in pd.read_csv(st).to_dict("records"):
+                rows.append({"check": f"Rebalance on {r['version']}" if r["version"] != "4 tranches" else "Average of the 4 rebalance days",
+                             "return_2022_25": _f(r["return_2022_25"]), "return_2026": _f(r["return_2026"])})
+        if nj:
+            rows.append({"check": "Typical random portfolio built the same way", "return_2022_25": _f(nj["random_median_2022_25"]),
+                         "return_2026": _f(nj["random_median_2026"])})
+        write("leader_checks", rows)
     write("rounds", lessons)
 
 
