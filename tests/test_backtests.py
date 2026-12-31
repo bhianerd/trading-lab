@@ -445,3 +445,17 @@ def test_paper_dual_starts_in_cash_and_follows_rule():
     assert np.allclose(eq["paper_value_usd"].loc[later].values,
                        (eq["paper_value_usd"].iloc[0] * (1 + r.loc[later]).cumprod()).values, atol=1e-3)
     assert now == holdings["held"].iloc[-1]
+
+
+def test_round6_rules_offline():
+    from tradelab import round6 as R6
+    idx = pd.date_range("2017-06-01", "2026-12-31", freq="D", tz="UTC")
+    on = pd.Series(0.0, index=idx)
+    on.loc["2020-01-10":"2020-03-01"] = 1.0
+    px = pd.Series(np.linspace(100, 200, len(idx)), index=idx)
+    d = {"idx": idx, "BTC-USD": pd.DataFrame({"close": px, "usd_volume": 1.0})}
+    r = R6.run_spot(d, "BTC-USD", on)
+    assert abs(r.loc[:"2020-01-10"].sum()) < 1e-12  # decided at a close, earns from the next day
+    assert r.loc["2020-01-11"] < 0  # entry cost charged on the first day held
+    h = R6.hysteresis(pd.Series([0, 1, 0, 0, 0], dtype=bool), pd.Series([0, 0, 0, 1, 0], dtype=bool))
+    assert list(h) == [0, 1, 1, 0, 0]

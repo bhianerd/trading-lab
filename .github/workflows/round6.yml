@@ -1,0 +1,44 @@
+name: round6
+# Round 6: Codex's ideas from PR #3, one frozen rule each. Runs on a push to a backtest-* branch when
+# .github/run-round6 says "run". Public data only; never places orders.
+on:
+  push:
+    branches: ["backtest-*"]
+    paths: ["tradelab/round6.py", ".github/run-round6", ".github/workflows/round6.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - id: m
+        run: echo "mode=$(cat .github/run-round6 2>/dev/null | tr -d '[:space:]')" >> "$GITHUB_OUTPUT"
+      - if: steps.m.outputs.mode == 'run'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - if: steps.m.outputs.mode == 'run'
+        uses: actions/cache@v4
+        with:
+          path: data/cache
+          key: market-data-round6-${{ github.run_id }}
+          restore-keys: |
+            market-data-round6-
+            market-data-round5-
+            market-data-
+      - if: steps.m.outputs.mode == 'run'
+        run: python3 -m pip install -q -r requirements.txt
+      - if: steps.m.outputs.mode == 'run'
+        run: python3 -m tradelab.round6
+      - if: steps.m.outputs.mode == 'run'
+        name: Commit results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add results
+          git diff --cached --quiet && exit 0
+          git commit -m "Round 6 results"
+          for i in 1 2 3 4 5; do git pull --rebase -q && git push && break; sleep $((i * 5)); done
