@@ -342,17 +342,18 @@ def build_round2():
         t = json.loads(tj.read_text()) if tj.exists() else {}
         learned = (f"{len(both):,} of {len(d4):,} US-tradable versions beat T-bills in both 2022-24 and 2025. "
                    f"Wide Coinbase baskets made at best {wide.train_cagr.max():.0%} a year in 2022-24 and at best {wide.val_cagr.max():+.0%} in 2025. "
-                   f"Our new strong-coins-minus-Bitcoin design made at best {nov.train_cagr.max():.0%} a year in 2022-24 and {nov.val_cagr.max():+.0%} in 2025.")
+                   f"Our new strong-coins-minus-Bitcoin design lost {-nov.train_cagr.max():.0%} a year or more in 2022-24: the coins that beat Bitcoin kept crashing afterwards.")
         if t.get("2025"):
             x = t["2025"]
-            learned += (f" Bitcoin trend broke in 2025 because it switched {x['weekly_position_changes']} times in a choppy, sideways year "
-                        f"(it switched {t['2024']['weekly_position_changes']} times in 2024).")
+            learned += (f" Bitcoin trend lost {-x['strategy_return']:.0%} in 2025 because Bitcoin moved sideways (the least straight of the four years), "
+                        f"so it was in half the time, kept buying after rises and selling after dips, and switching cost about {x['switching_cost']:.0%}.")
         ho = RES / "round4" / "holdout_2026.csv"
         nxt = "One-time 2026 check of the candidates fixed by rule, with random-pick and rebalance-day luck checks."
         if ho.exists():
             h = pd.read_csv(ho)
             learned += f" In the sealed 2026 test the {len(h)} candidates returned {h.return_2026.min():+.0%} to {h.return_2026.max():+.0%}."
-            nxt = "Paper trade anything that held up; otherwise the US routes stay closed until more US futures are listed."
+            nxt = ("None held up, so nothing new goes to paper trading. The only US results that beat T-bills over 2022-24 and again in 2025 are "
+                   "the low-risk hedged trades (staked Ether or Bitcoin with a US futures short, 5-9% a year), which still need their own 2026 check.")
         lessons.append({"round": 4, "date": "2026-12-31", "tried": f"{len(d4):,} US-tradable versions: evolved strategies, wide baskets, ETF options, yield, and a new design",
                         "learned": learned, "next": nxt})
     write("rounds", lessons)
@@ -384,8 +385,11 @@ def r4_label(fam: str, p: dict) -> str:
         parts = [coins, f"{p.get('weight', 'equal')} weight" if u and u > 2 else None, reb]
         if p.get("exposure") == "btc_scale":
             parts.append("sized by the Bitcoin trend")
+        plain = {"chop": "Bitcoin's 30-day straightness", "dvol": "Bitcoin options volatility", "taker_buy_sell": "Binance buy/sell pressure",
+                 "top_trader_ls": "Binance top traders' long/short ratio", "crowd_ls": "Binance crowd long/short ratio",
+                 "btc_trend": "Bitcoin trend share", "breadth": "share of coins in uptrends", "fear_greed": "fear and greed index"}
         for c in p.get("conds", []):
-            parts.append(f"only when {c['signal'].replace('_', ' ')} {c['op']} {c['thr']}" + ("" if c["z"] == "raw" else f" (vs its {c['z']}-day norm)"))
+            parts.append(f"only when {plain.get(c['signal'], c['signal'].replace('_', ' '))} {'above' if c['op'] == '>' else 'below'} {c['thr']}" + ("" if c["z"] == "raw" else f" (vs its {c['z']}-day norm)"))
         if p.get("hedge"):
             parts.append(f"short Bitcoin future at {p['hedge']:.0%} of the basket's beta")
         if p.get("tvol"):
