@@ -993,15 +993,38 @@ def cmd_hedged():
                  + "\n\nFunding data coverage: " + json.dumps(cover) + "\n")
 
 
+def cmd_probe():
+    """Print what Coinbase's futures endpoints return from this machine (no market data loaded)."""
+    from .data.http import get_bytes
+    urls = ["https://api.international.coinbase.com/api/v1/instruments/BTC-PERP/funding?result_limit=3",
+            "https://api.coinbase.com/api/v3/brokerage/market/products?product_type=FUTURE&contract_expiry_type=PERPETUAL",
+            "https://api.coinbase.com/api/v3/brokerage/market/products?product_type=FUTURE",
+            "https://api.exchange.coinbase.com/products/BIP-20DEC30-CDE/candles?granularity=86400"]
+    lines = ["# Coinbase futures endpoint probe", ""]
+    for u in urls:
+        try:
+            b = get_bytes(u, cache=False, retries=2) or b""
+            txt = b[:1500].decode("utf-8", "replace")
+            ids = sorted(set(__import__("re").findall(r'"product_id":"([^"]+)"', b.decode("utf-8", "replace"))))
+            lines += [f"## {u}", "", f"{len(b)} bytes; product ids: {', '.join(i for i in ids if 'CDE' in i or 'PERP' in i)[:1500]}", "",
+                      "```", txt, "```", ""]
+        except Exception as e:  # noqa: BLE001
+            lines += [f"## {u}", "", f"failed: {e}", ""]
+    (ROOT / "results" / "PROBE.md").write_text("\n".join(lines) + "\n")
+
+
 def main():
     ap = argparse.ArgumentParser()
+    ap.add_argument("--probe", action="store_true")
     ap.add_argument("--hedged", action="store_true")
     ap.add_argument("--inspect", action="store_true")
     ap.add_argument("--final", action="store_true")
     ap.add_argument("--pop", type=int, default=160)
     ap.add_argument("--gens", type=int, default=40)
     a = ap.parse_args()
-    if a.hedged:
+    if a.probe:
+        cmd_probe()
+    elif a.hedged:
         cmd_hedged()
     elif a.inspect:
         cmd_inspect()
