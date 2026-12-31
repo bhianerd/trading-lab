@@ -385,3 +385,19 @@ def test_round4_cme_basis_earns_the_premium():
     r = R4.cme_basis(ctx, None, 0.0)
     ann = S_window_mean = r[r.index >= "2022-01-01"].mean() * 365
     assert 0.03 < ann < 0.25  # a flat 0.8% monthly premium is roughly 9-10% a year before costs
+
+
+def test_round4_hedged_runs_offline(tmp_path, monkeypatch):
+    R4, ctx = _round4_ctx()
+    import pandas as pd
+    monkeypatch.setattr(R4, "load", lambda final: ctx.d)
+    monkeypatch.setattr(R4, "OUT", tmp_path)
+    monkeypatch.setattr(R4, "ROOT", tmp_path)
+    (tmp_path / "results").mkdir()
+    src = {(c, s): pd.Series(0.0003, index=ctx.idx) for c in ("BTC", "ETH") for s in ("binance", "coinbase_international", "coinbase_us")}
+    monkeypatch.setattr(R4, "funding_sources", lambda c: (src, {}))
+    R4.cmd_hedged()
+    df = pd.read_csv(tmp_path / "hedged_2026.csv")
+    assert len(df) == 1 + 24 + 4
+    btc = df[(df.trade.str.startswith("BTC")) & (df.funding_source == "binance")].iloc[0]
+    assert 0.07 < btc.return_2022_24 < 0.12  # ~11%/yr funding on 3/4 of capital plus T-bills on margin, less costs

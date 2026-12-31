@@ -635,14 +635,15 @@ def cme_basis(ctx: Ctx, min_spread: float | None, buffer: float) -> pd.Series:
     return r
 
 
-def carry_us(ctx: Ctx, asset: str, staked: bool, commission: float, only_positive: bool) -> pd.Series:
+def carry_us(ctx: Ctx, asset: str, staked: bool, commission: float, only_positive: bool,
+             funding: pd.Series | None = None) -> pd.Series:
     """Long the coin on Coinbase (optionally staked) and short the same amount of its US perpetual-style future, so the
     price cancels out. Earns the funding shorts receive (Binance's funding stands in for Coinbase's, which is set the
     same way but is not published as free history) plus staking rewards after Coinbase's commission. A third of the
     amount sits as margin earning T-bills. With only_positive, the trade is closed in months when 30-day funding was
     negative (closing and reopening costs both legs)."""
     sym = f"{asset}USDT"
-    f = ctx.d["funding"][sym].reindex(ctx.idx).fillna(0.0)
+    f = (funding if funding is not None else ctx.d["funding"][sym]).reindex(ctx.idx).fillna(0.0)
     cash = pd.Series(ctx.cash, index=ctx.idx)
     stake = pd.Series(0.0, index=ctx.idx)
     if staked:
@@ -921,14 +922,188 @@ def cmd_inspect():
     (ROOT / "results" / "ROUND4_INSPECT.md").write_text("\n".join(lines) + "\n")
 
 
+HEDGED_DECLARED = "2026-12-31"  # the hedged-trade set below was fixed on this day, before its 2026 results were seen
+
+
+def funding_sources(ctx: Ctx) -> dict:
+    """Funding each hedged trade earns, by source. Earlier dates fall back to the next source and say so."""
+    from .data import coinbase_fut as CF
+    out, cover = {}, {}
+    ids = {}
+    try:
+        ids = CF.us_perp_ids()
+    except Exception as e:  # noqa: BLE001
+        print("US perp list unavailable:", e)
+    for coin in ("BTC", "ETH"):
+        bn = ctx.d["funding"][f"{coin}USDT"].reindex(ctx.idx)
+        try:
+            intl = CF.intx_funding_daily(f"{coin}-PERP").reindex(ctx.idx)
+        except Exception as e:  # noqa: BLE001
+            print(coin, "Coinbase International funding unavailable:", e)
+            intl = pd.Series(np.nan, index=ctx.idx)
+        us = pd.Series(np.nan, index=ctx.idx)
+        if coin in ids:
+            try:
+                us = CF.us_perp_funding_estimate(coin, ids[coin], "2025-06-01", str(ctx.idx[-1].date())).reindex(ctx.idx)
+            except Exception as e:  # noqa: BLE001
+                print(coin, "US perp candles unavailable:", e)
+        out[(coin, "binance")] = bn
+        out[(coin, "coinbase_international")] = intl.combine_first(bn)
+        out[(coin, "coinbase_us")] = us.combine_first(intl).combine_first(bn)
+        cover[coin] = {"coinbase_international_from": str(intl.first_valid_index().date()) if intl.notna().any() else None,
+                       "coinbase_us_perp": ids.get(coin), "coinbase_us_from": str(us.first_valid_index().date()) if us.notna().any() else None}
+    return out, cover
+
+
+def cmd_hedged():
+    """One-time 2026 test of the hedged (price-neutral) trades, declared before their 2026 results were seen."""
+    d = load(final=True)
+    ctx = Ctx(d)
+    OUT.mkdir(parents=True, exist_ok=True)
+    srcs, cover = funding_sources(ctx)
+    tb = pd.Series(ctx.cash, index=ctx.idx)
+    periods = {"2022_24": ("2022-01-01", "2024-12-31"), "2025": ("2025-01-01", "2025-12-31"), "2026": S.HOLD}
+
+    def row(label, kind, source, r):
+        out = {"trade": label, "kind": kind, "funding_source": source}
+        for k, w in periods.items():
+            x = S.window(r, w)
+            out[f"return_{k}"] = (stats(x, 365, RF).get("cagr", np.nan) if k == "2022_24" else float((1 + x).prod() - 1)) if len(x) > 30 else np.nan
+        h = S.window(r, S.HOLD)
+        out["worst_drop_2026"] = stats(h, 365, RF).get("max_drawdown", np.nan) if len(h) > 30 else np.nan
+        return out
+
+    rows = [row("T-bills", "baseline", "-", tb)]
+    for coin, staked, com in (("BTC", False, 0.0), ("ETH", False, 0.0), ("ETH", True, 0.25), ("ETH", True, 0.35)):
+        for op in (False, True):
+            for src in ("binance", "coinbase_international", "coinbase_us"):
+                r = carry_us(ctx, coin, staked, com, op, srcs[(coin, src)])
+                label = (f"{'Staked ' if staked else ''}{coin} held, same amount shorted on a US future"
+                         + (f", {int(com * 100)}% staking commission" if staked else "") + (", paused when funding turns negative" if op else ""))
+                rows.append(row(label, "us_carry", src, r))
+    for ms in (None, 0.01):
+        for buf in (0.3, 0.5):
+            rows.append(row(f"Bitcoin ETF held, CME futures shorted, {int(buf * 100)}% cash buffer"
+                            + (", only when the premium beats T-bills by 1%+" if ms else ""), "cme_basis", "CME prices", cme_basis(ctx, ms, buf)))
+    df = pd.DataFrame(rows)
+    df.to_csv(OUT / "hedged_2026.csv", index=False)
+    (OUT / "hedged_coverage.json").write_text(json.dumps({"declared": HEDGED_DECLARED, "coverage": cover}, indent=1))
+    with open(ROOT / "results" / "ROUND4.md", "a") as fh:
+        fh.write("\n## Hedged trades: one-time 2026 test (declared " + HEDGED_DECLARED + ")\n\n" + R2.md(df, False)
+                 + "\n\nFunding data coverage: " + json.dumps(cover) + "\n")
+
+
+class _Lite:
+    """Just what carry_us needs: the calendar, T-bill cash rate, Binance funding and staking yields."""
+
+    def __init__(self, end: str):
+        from .data import universe as U
+        self.idx = pd.date_range(pd.Timestamp("2021-01-01", tz="UTC"), pd.Timestamp(end, tz="UTC"), freq="D")
+        try:
+            tb = SG.fred("DTB3")
+        except Exception as e:  # noqa: BLE001
+            print("T-bills unavailable:", e)
+            tb = pd.Series(dtype=float)
+        self.cash = ((tb.reindex(self.idx, method="ffill") / 100 / 360).fillna(RF / 365) if len(tb)
+                     else pd.Series(RF / 365, index=self.idx)).to_numpy(copy=True)
+        st = pd.Series(dtype=float)
+        try:
+            st = staking_apr()
+        except Exception as e:  # noqa: BLE001
+            print("staking APR unavailable:", e)
+        self.d = {"funding": U.funding_panel(["BTCUSDT", "ETHUSDT"], S.START, end[:7], self.idx).fillna(0.0), "staking": st}
+
+
+def cmd_hedged_us():
+    """The hedged trades again, now with Coinbase's US perpetual-style futures where they exist (from July 2025).
+    Coinbase International's funding history could not be read from the test machines, so it is left out.
+    Same trades as declared on Dec 31, 2026; the CME rows from that run are kept as they were."""
+    from .data import coinbase_fut as CF
+    end = (pd.Timestamp.now(tz="UTC") - pd.Timedelta(days=1)).strftime("%Y-%m-%d")
+    ctx = _Lite(end)
+    ids = CF.us_perp_ids()
+    print("US perps:", ids)
+    tb = pd.Series(ctx.cash, index=ctx.idx)
+    periods = {"2022_24": ("2022-01-01", "2024-12-31"), "2025": ("2025-01-01", "2025-12-31"), "2026": S.HOLD}
+    cover, src = {}, {}
+    for coin in ("BTC", "ETH"):
+        bn = ctx.d["funding"][f"{coin}USDT"]
+        us = pd.Series(dtype=float)
+        if coin in ids:
+            us = CF.us_perp_funding_estimate(coin, ids[coin], "2025-07-01", end)
+        us = us.reindex(ctx.idx)
+        src[(coin, "binance")] = bn
+        src[(coin, "coinbase_us")] = us.combine_first(bn)
+        both = pd.concat([us, bn], axis=1).dropna()
+        cover[coin] = {"coinbase_us_perp": ids.get(coin), "coinbase_us_from": str(us.first_valid_index().date()) if us.notna().any() else None,
+                       "coinbase_us_yearly_rate_2026": float(S.window(us, S.HOLD).mean() * 365) if us.notna().any() else None,
+                       "binance_yearly_rate_2026": float(S.window(bn, S.HOLD).mean() * 365),
+                       "daily_correlation_when_both": float(both.corr().iloc[0, 1]) if len(both) > 30 else None}
+
+    def row(label, kind, source, r):
+        out = {"trade": label, "kind": kind, "funding_source": source}
+        for k, w in periods.items():
+            x = S.window(r, w)
+            out[f"return_{k}"] = (stats(x, 365, RF).get("cagr", np.nan) if k == "2022_24" else float((1 + x).prod() - 1)) if len(x) > 30 else np.nan
+        h = S.window(r, S.HOLD)
+        out["worst_drop_2026"] = stats(h, 365, RF).get("max_drawdown", np.nan) if len(h) > 30 else np.nan
+        return out
+
+    rows = [row("T-bills", "baseline", "-", tb)]
+    for coin, staked, com in (("BTC", False, 0.0), ("ETH", False, 0.0), ("ETH", True, 0.25), ("ETH", True, 0.35)):
+        for op in (False, True):
+            for s_ in ("binance", "coinbase_us"):
+                r = carry_us(ctx, coin, staked, com, op, src[(coin, s_)])
+                label = (f"{'Staked ' if staked else ''}{coin} held, same amount shorted on a US future"
+                         + (f", {int(com * 100)}% staking commission" if staked else "") + (", paused when funding turns negative" if op else ""))
+                rows.append(row(label, "us_carry", s_, r))
+    old = OUT / "hedged_2026.csv"
+    cme = pd.read_csv(old)[lambda x: x.kind == "cme_basis"] if old.exists() else pd.DataFrame()
+    df = pd.concat([pd.DataFrame(rows), cme], ignore_index=True)
+    df.to_csv(OUT / "hedged_2026.csv", index=False)
+    (OUT / "hedged_coverage.json").write_text(json.dumps({"declared": HEDGED_DECLARED, "coverage": cover,
+                                                          "note": "Coinbase International funding could not be read from the test machines."}, indent=1))
+    with open(ROOT / "results" / "ROUND4.md", "a") as fh:
+        fh.write("\n## Hedged trades with Coinbase US futures data\n\n" + R2.md(df, False) + "\n\n" + json.dumps(cover) + "\n")
+
+
+def cmd_probe():
+    """Print what Coinbase's futures endpoints return from this machine (no market data loaded)."""
+    from .data.http import get_bytes
+    urls = ["https://api.international.coinbase.com/api/v1/instruments/BTC-PERP/funding?result_limit=3",
+            "https://api.coinbase.com/api/v3/brokerage/market/products?product_type=FUTURE&contract_expiry_type=PERPETUAL",
+            "https://api.coinbase.com/api/v3/brokerage/market/products?product_type=FUTURE",
+            "https://api.exchange.coinbase.com/products/BIP-20DEC30-CDE/candles?granularity=86400"]
+    lines = ["# Coinbase futures endpoint probe", ""]
+    for u in urls:
+        try:
+            b = get_bytes(u, cache=False, retries=2) or b""
+            txt = b[:1500].decode("utf-8", "replace")
+            ids = sorted(set(__import__("re").findall(r'"product_id":"([^"]+)"', b.decode("utf-8", "replace"))))
+            lines += [f"## {u}", "", f"{len(b)} bytes; product ids: {', '.join(i for i in ids if 'CDE' in i or 'PERP' in i)[:1500]}", "",
+                      "```", txt, "```", ""]
+        except Exception as e:  # noqa: BLE001
+            lines += [f"## {u}", "", f"failed: {e}", ""]
+    (ROOT / "results" / "PROBE.md").write_text("\n".join(lines) + "\n")
+
+
 def main():
     ap = argparse.ArgumentParser()
+    ap.add_argument("--probe", action="store_true")
+    ap.add_argument("--hedged-us", action="store_true")
+    ap.add_argument("--hedged", action="store_true")
     ap.add_argument("--inspect", action="store_true")
     ap.add_argument("--final", action="store_true")
     ap.add_argument("--pop", type=int, default=160)
     ap.add_argument("--gens", type=int, default=40)
     a = ap.parse_args()
-    if a.inspect:
+    if a.hedged_us:
+        cmd_hedged_us()
+    elif a.probe:
+        cmd_probe()
+    elif a.hedged:
+        cmd_hedged()
+    elif a.inspect:
         cmd_inspect()
     elif a.final:
         cmd_final()
