@@ -859,13 +859,71 @@ def cmd_final():
                  + "\n\n## Luck checks\n\n" + (R2.md(pd.DataFrame(checks), False) if checks else "None applicable.") + "\n")
 
 
+def _contributions(ctx: Ctx, targets: dict, hedges: dict, top: int = 15) -> pd.DataFrame:
+    """The biggest single-day gains and losses by coin, from the same drift logic as simulate()."""
+    w = np.zeros(ctx.N)
+    rec = []
+    for t in range(ctx.T):
+        if t:
+            c = w * ctx.R[t]
+            pr = float(c.sum())
+            for j in np.flatnonzero(np.abs(c) > 0.01):
+                rec.append((ctx.idx[t].date(), ctx.cols[j], round(float(w[j]), 3), round(float(ctx.R[t, j]), 3), round(float(c[j]), 4)))
+            g = 1.0 + pr
+            w = w * (1.0 + ctx.R[t]) / (g if g > 0.01 else 0.01)
+        if t in targets:
+            w = targets[t].copy()
+    df = pd.DataFrame(rec, columns=["date", "coin", "weight", "coin_return", "contribution"])
+    return pd.concat([df.nlargest(top, "contribution"), df.nsmallest(top, "contribution")])
+
+
+def cmd_inspect():
+    """Data-quality and sanity checks on the dev data only (2026 never loaded)."""
+    d = load(final=False)
+    ctx = Ctx(d)
+    cb = d["cb"]
+    last = cb["close"].apply(lambda c: c.last_valid_index())
+    stopped = last[last < ctx.idx[-1] - pd.Timedelta(days=5)]
+    lines = ["# Round 4 inspection (dev data, 2026 not loaded)", "",
+             f"Coins with candles: {ctx.N}. Coins whose candles stop more than 5 days before the end: {len(stopped)}, "
+             f"of which Coinbase still lists as online: {int((cb['status'].reindex(stopped.index) == 'online').sum())}.", ""]
+    st = pd.DataFrame({"last_candle": stopped.dt.date, "status": cb["status"].reindex(stopped.index)})
+    lines += ["## Coins that stop early (first 40)", "", R2.md(st.head(40)), ""]
+    ret = cb["close"].pct_change(fill_method=None)
+    big = ret.stack()
+    big = big[(big > 1.0) | (big < -0.6)]
+    lines += [f"Daily moves above +100% or below -60%: {len(big)}", ""]
+    rk = pd.DataFrame(ctx.rank, index=ctx.idx, columns=ctx.cols)
+    bt = pd.DataFrame({"move": big.round(3), "volume_rank": [rk.at[i, c] for i, c in big.index]}).sort_values("move")
+    lines += [R2.md(pd.concat([bt.head(20), bt.tail(20)])), ""]
+    v = pd.read_csv(OUT / "variants.csv")
+    picks = [r for r in v[v.family == "evolve"].sort_values("fitness3", ascending=False).head(2).itertuples()]
+    picks += [r for r in v[v.family == "novel"].sort_values("fitness3", ascending=False).head(1).itertuples()]
+    for r in picks:
+        p = json.loads(r.params)
+        if r.family == "novel":
+            tg, hg = novel_targets(ctx, p["universe"], p["lookback"], p["k"], p["hedge"], p["veto"], 0)
+        else:
+            tg, hg = program_targets(ctx, p)
+        res = ctx.simulate(tg, hg)
+        yearly = {y: float((1 + S.window(res, (f"{y}-01-01", f"{y}-12-31"))).prod() - 1) for y in (2022, 2023, 2024, 2025)}
+        held = pd.Series([int((w > 0).sum()) for w in tg.values()])
+        lines += [f"## {r.family} {r.params}", "", f"Yearly (tranche 0 only for novel): {json.dumps({k: round(x, 3) for k, x in yearly.items()})}",
+                  f"Coins held per rebalance: median {held.median():.0f}, rebalances {len(tg)}", "",
+                  R2.md(_contributions(ctx, tg, hg), False), ""]
+    (ROOT / "results" / "ROUND4_INSPECT.md").write_text("\n".join(lines) + "\n")
+
+
 def main():
     ap = argparse.ArgumentParser()
+    ap.add_argument("--inspect", action="store_true")
     ap.add_argument("--final", action="store_true")
     ap.add_argument("--pop", type=int, default=160)
     ap.add_argument("--gens", type=int, default=40)
     a = ap.parse_args()
-    if a.final:
+    if a.inspect:
+        cmd_inspect()
+    elif a.final:
         cmd_final()
     else:
         cmd_dev(a.pop, a.gens)
