@@ -204,13 +204,151 @@ def build():
 
     write("log", [{"date": d, "step": s, "finding": f} for d, s, f in LOG])
 
+    build_round2()
+    build_checklist()
+
     # Paper trading
     eq = RES / "paper" / "equity.csv"
     prow = []
     if eq.exists():
         e = pd.read_csv(eq)
+        equ = RES / "paper" / "equity_us.csv"
+        if equ.exists():
+            e = e.merge(pd.read_csv(equ), on="date", how="outer")
         prow = [{k: (_f(v) if k != "date" else str(v)) for k, v in r.items()} for r in e.to_dict("records")]
     write("paper", prow, [{"label": "Input", "value": "results/paper/equity.csv"}])
+
+
+R2_FAMILY = {
+    "signal_rule": ("One signal, one coin", "Hold Bitcoin or Ether only while one signal (sentiment, positioning, on-chain, macro) is high or low."),
+    "momentum_filter": ("Momentum, switched by a signal", "Run the momentum leader only while a signal says conditions are good."),
+    "momentum_leader": ("Momentum leader (reference)", "The strategy that passed the 2026 test, unchanged."),
+    "signal_model": ("All signals in one model", "A model retrained monthly on all signals decides when to hold Bitcoin or Ether."),
+    "evolved_rule": ("Evolved rules", "Rules of up to three signal conditions, bred and mutated over 18 generations, scored on 2022, 2023 and 2024 separately."),
+    "basis_carry": ("Spot vs futures (cash and carry)", "Buy the coin and short its quarterly future when the future trades at a premium; collect the gap at expiry."),
+    "hedge": ("Crash protection", "Momentum leader plus Bitcoin puts (priced from options volatility) or a Bitcoin futures short."),
+    "us_momentum": ("US-tradable momentum", "The momentum idea using only coins on Coinbase and US perps, at US fees."),
+}
+
+
+def build_round2():
+    r2 = RES / "round2"
+    v = r2 / "variants.csv"
+    lessons = [
+        {"round": 1, "date": "2026-12-31", "tried": "2,527 versions in 11 families, price data only",
+         "learned": "Single-coin price rules rarely survived 2025; monthly long-short momentum across coins was the only one to pass the sealed 2026 test.",
+         "next": "Add non-price signals, test them as filters on momentum, breed rules that must work in each year, and try basis trades and crash protection."},
+    ]
+    if not v.exists():
+        write("rounds", lessons)
+        return
+    df = pd.read_csv(v)
+    fam_rows = []
+    for fam, g in df.groupby("family"):
+        name, what = R2_FAMILY.get(fam, (fam, ""))
+        fam_rows.append({"family": name, "what_it_does": what, "versions": int(len(g)),
+                         "share_beat_both": _f(((g.train_cagr > RF) & (g.val_cagr > RF)).mean()),
+                         "best_yearly_2022_24": _f(g.train_cagr.max()), "median_2025": _f(g.val_cagr.median()),
+                         "best_2025": _f(g.val_cagr.max())})
+    write("round2_families", fam_rows)
+    sig = r2 / "signals.csv"
+    if sig.exists():
+        sg = pd.read_csv(sig)
+        write("signals", [{"signal": r["what"], "verdict": r["verdict"], "model_improvement": _f(r["model_improvement"]),
+                           "momentum_filter_gain": _f(r["momentum_filter_gain"]),
+                           "rules_beating_tbills_both": int(r["rules_beating_tbills_both"]), "rules": int(r["rules"]),
+                           "days_of_data": int(r["days_of_data"])} for r in sg.to_dict("records")])
+    lead = df[df.family == "momentum_leader"].iloc[0]
+    h = df[df.family.isin(["hedge", "momentum_leader"])].copy()
+    hrows = []
+    for r in h.to_dict("records"):
+        p = json.loads(r["params"])
+        if not p:
+            label = "No protection (momentum leader)"
+        elif p["hedge"] == "bitcoin_put":
+            label = f"Bitcoin puts on {int(p['size'] * 100)}% of the account, strike {int(p['strike_vs_spot'] * 100)}% of price"
+        else:
+            label = f"Bitcoin futures short, {int(p['size'] * 100)}% of the account" + (", only in downtrends" if p["only_in_downtrend"] else "")
+        hrows.append({"protection": label, "yearly_2022_24": _f(r["train_cagr"]), "worst_drop_2022_24": _f(r["train_maxdd"]),
+                      "return_2025": _f(r["val_cagr"]), "worst_drop_2025": _f(r["val_maxdd"])})
+    write("hedges", hrows)
+    urows = []
+    for r in df[df.family == "us_momentum"].to_dict("records"):
+        p = json.loads(r["params"])
+        urows.append({"version": f"{'Long only' if p['side'] == 'long_only' else 'Long + short BTC/ETH/SOL/XRP perps'}, top {p['universe']} Coinbase coins, {p['spot_fee_pct']:.2f}% per trade",
+                      "yearly_2022_24": _f(r["train_cagr"]), "worst_drop_2022_24": _f(r["train_maxdd"]),
+                      "return_2025": _f(r["val_cagr"]), "worst_drop_2025": _f(r["val_maxdd"])})
+    urows.append({"version": "Global version: top 100 Binance perps, long and short (not available to US residents)",
+                  "yearly_2022_24": _f(lead["train_cagr"]), "worst_drop_2022_24": _f(lead["train_maxdd"]),
+                  "return_2025": _f(lead["val_cagr"]), "worst_drop_2025": _f(lead["val_maxdd"])})
+    write("us_versions", urows)
+    yb = r2 / "yield_baselines.csv"
+    if yb.exists():
+        write("yields", [{"baseline": r["baseline"], "yearly_2022_24": _f(r["yearly_2022_24"]), "return_2025": _f(r["return_2025"])}
+                         for r in pd.read_csv(yb).to_dict("records")])
+    best = df[df.family != "momentum_leader"].sort_values("train_sharpe", ascending=False)
+    both = df[(df.train_cagr > RF) & (df.val_cagr > RF) & (df.family != "momentum_leader")]
+    sig_good = []
+    if sig.exists():
+        sig_good = [r["what"] for r in pd.read_csv(sig).to_dict("records") if r["verdict"] == "Adds some value"]
+    lessons.append({"round": 2, "date": "2026-12-31", "tried": f"{len(df):,} versions: 15 signals, evolved rules, basis trades, crash protection, US-tradable momentum",
+                    "learned": (f"{len(both):,} versions beat T-bills in both 2022-24 and 2025. "
+                                + (f"Signals that added some value: {', '.join(sig_good[:4])}." if sig_good else "No signal clearly added value.")
+                                + f" Best deflated probability {df['deflated_sharpe_prob'].max():.2f} after {ROUND1_TRIALS + len(df):,} total tries."),
+                    "next": "One-time 2026 check of the 3 candidates fixed by rule; then breed the next round from what passed."})
+    write("rounds", lessons)
+    lc = RES / "lean" / "comparison.csv"
+    if lc.exists():
+        write("lean", [{k: (_f(v) if k != "period" else v) for k, v in r.items()} for r in pd.read_csv(lc).to_dict("records")])
+
+
+ROUND1_TRIALS = 2527
+
+
+def build_checklist():
+    items = []
+
+    def add(step, status, detail):
+        items.append({"step": step, "status": status, "detail": detail})
+    add("Passed a sealed test on unseen data", "Done",
+        "Momentum long-short made +34% in Jan-Nov 2026 while Bitcoin fell 32% (global version).")
+    us = RES / "round2" / "variants.csv"
+    if us.exists():
+        df = pd.read_csv(us)
+        u = df[(df.family == "us_momentum") & df.params.str.contains('"spot_fee_pct": 0.6')]
+        if len(u):
+            best = u.sort_values("train_cagr", ascending=False).iloc[0]
+            ok = best.train_cagr > RF and best.val_cagr > RF
+            add("Still works with only US-tradable coins and US fees", "Done" if ok else "Not yet",
+                f"Best US version at 0.60% fees: {best.train_cagr:+.0%} a year in 2022-24, {best.val_cagr:+.0%} in 2025.")
+    else:
+        add("Still works with only US-tradable coins and US fees", "Running", "Testing Coinbase-listed coins at US fees.")
+    lc = RES / "lean" / "comparison.csv"
+    if lc.exists():
+        c = pd.read_csv(lc)
+        row = c[c.period == "2022 to date"]
+        if len(row):
+            r = row.iloc[0]
+            ok = r.daily_correlation > 0.8
+            add("A second engine (QuantConnect LEAN) gets similar results", "Done" if ok else "Not yet",
+                f"LEAN {r.LEAN_total_return:+.0%} vs ours {r.ours_total_return:+.0%} since 2022; daily correlation {r.daily_correlation:.2f}.")
+    else:
+        add("A second engine (QuantConnect LEAN) gets similar results", "Running", "LEAN run in progress on GitHub.")
+    eq = RES / "paper" / "equity_us.csv"
+    months = 0
+    if eq.exists():
+        e = pd.read_csv(eq)
+        months = len(e) / 30
+    add("At least 3 months of paper trading in line with the backtest", "Done" if months >= 3 else "Not yet",
+        f"{months:.1f} months so far; paper trading starts Jan 1, 2027.")
+    add("Daily broker-ready order list", "Done" if (RES / "paper" / "orders").exists() else "Not yet",
+        "Each day the paper run writes the orders a $100 US account would send to Coinbase.")
+    add("Stop rule if losses run past the tested worst case", "Not yet",
+        "Suggested: pause if the account falls 25% from its high (the backtest's worst was about 14-16%).")
+    add("Exchange account, API keys and funding", "Yours to do",
+        "Opening an account, creating keys and sending money stay with you; nothing here connects to an exchange.")
+    add("Tax records for every trade", "Yours to do", "Monthly rebalancing creates many taxable trades; plan for it before going live.")
+    write("live_checklist", items)
 
 
 if __name__ == "__main__":

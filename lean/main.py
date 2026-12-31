@@ -54,6 +54,7 @@ class MomentumLongShort(QCAlgorithm):
         self.SetStartDate(2021, 1, 1)
         self.SetEndDate(int(os.environ.get("LEAN_END_Y", "2026")), int(os.environ.get("LEAN_END_M", "12")), 31)
         self.SetCash(100000)
+        self.SetTimeZone(TimeZones.Utc)  # data dates are UTC days; without this, New York time shifts every date by one
         self.closes, self.qvols, self.funding, self.ranks = {}, {}, {}, {}
         slippage = RankSlippage(self)
         props = SymbolProperties("coin", "USD", 1, 1e-8, 1e-8, "")

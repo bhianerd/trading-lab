@@ -6,7 +6,7 @@ name: round2
 on:
   push:
     branches: ["backtest-*"]
-    paths-ignore: ["results/**"]
+    paths: ["tradelab/round2.py", "tradelab/data/signals.py", "tradelab/us.py", ".github/run-round2", ".github/workflows/round2.yml"]
   workflow_dispatch:
 permissions:
   contents: write

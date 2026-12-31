@@ -47,6 +47,8 @@ def compare(log_path: str):
     lean = pd.Series(eq, dtype=float)
     lean.index = pd.to_datetime(lean.index, utc=True)
     lean = lean.sort_index()
+    OUT.mkdir(parents=True, exist_ok=True)
+    lean.rename("lean_equity").to_csv(OUT / "lean_daily.csv", index_label="date")
     lean_r = lean.pct_change().dropna()
     ours = pd.read_csv(OUT / "ours_daily.csv", index_col=0, parse_dates=True)["ours"]
     ours.index = pd.to_datetime(ours.index, utc=True)
@@ -63,6 +65,9 @@ def compare(log_path: str):
                      "daily_correlation": float(x["LEAN"].corr(x["ours"]))})
     df = pd.DataFrame(rows)
     df.to_csv(OUT / "comparison.csv", index=False)
+    lags = {k: float(both["LEAN"].shift(k).corr(both["ours"])) for k in (-2, -1, 0, 1, 2)}
+    weekly = (1 + both).resample("W").prod() - 1
+    print("daily correlation by lag (LEAN shifted):", lags, "weekly correlation:", float(weekly["LEAN"].corr(weekly["ours"])))
     m = (100 * (1 + S.window(both, ("2022-01-01", "2026-12-31"))).cumprod()).resample("ME").last()
     m.to_csv(OUT / "monthly_100.csv", index_label="month")
     lines = ["# Momentum leader: LEAN engine vs our backtester", "",
