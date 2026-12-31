@@ -46,14 +46,27 @@ TICKERS = ["QQQ", "QLD", "TQQQ", "SPY", "SSO", "UPRO", "TLT", "TMF", "GLD", "BTC
 FOLDS3, FOLDS4 = R2.FOLDS, R2.FOLDS + [("2025-01-01", "2025-12-31")]
 
 
-def load(final: bool) -> dict:
+def yahoo_total_return(sym: str) -> pd.Series:
+    """Full history with dividends reinvested (Yahoo's adjusted close). The round 5 search used plain closes over 10 years,
+    which leaves out dividends (about 2-4% a year for SPY and TLT)."""
+    from .data.http import get_json
+    url = (f"https://query1.finance.yahoo.com/v8/finance/chart/{sym.replace('^', '%5E')}"
+           "?period1=0&period2=9999999999&interval=1d&events=div%7Csplit&includeAdjustedClose=true")
+    res = get_json(url, cache=False)["chart"]["result"][0]
+    ind = res["indicators"]
+    vals = (ind.get("adjclose") or [{}])[0].get("adjclose") or ind["quote"][0]["close"]
+    s = pd.Series(vals, index=pd.to_datetime(res["timestamp"], unit="s", utc=True), dtype=float)
+    return SG._daily(s.dropna())
+
+
+def load(final: bool, total_return: bool = False, start: str = "2015-01-01", tickers=None) -> dict:
     px = {}
-    for t in TICKERS:
+    for t in (tickers or TICKERS):
         try:
-            px[t] = SG._yahoo(t)
+            px[t] = yahoo_total_return(t) if total_return else SG._yahoo(t)
         except Exception as e:  # noqa: BLE001
             print(t, "unavailable:", e)
-    idx = pd.date_range(pd.Timestamp("2015-01-01", tz="UTC"), pd.Timestamp.now(tz="UTC").normalize(), freq="D")
+    idx = pd.date_range(pd.Timestamp(start, tz="UTC"), pd.Timestamp.now(tz="UTC").normalize(), freq="D")
     P = pd.DataFrame({k: v for k, v in px.items()}).reindex(idx).ffill()  # weekends carry Friday's close
     irx = P.pop("^IRX") if "^IRX" in P else pd.Series(np.nan, index=idx)
     cash = (irx / 100 / 360).fillna(RF / 365)
@@ -175,41 +188,45 @@ def _ret(r, a, b):
 
 
 def cmd_luck_dm(params=None):
-    """Luck checks for the round 5 pick that's now paper traded: monthly switching between QQQ, SPY, GLD and TLT."""
+    """Luck checks for round 5's pick: monthly switching between QQQ, SPY, GLD and TLT. Run on prices with dividends
+    reinvested, back to 2005 (history the search never saw). Lookbacks count calendar days: 126 is about 4 months."""
     params = params or {"menu": "qqq_spy_gld_tlt", "lookback": 126, "top": 1}
-    d = load(final=True)
+    names = MENUS[params["menu"]]
+    d = load(final=True, total_return=True, start="2004-01-01", tickers=names + ["^IRX"])
+    for t in TICKERS:
+        if t not in d["P"]:
+            d["P"][t] = np.nan
     OUT.mkdir(parents=True, exist_ok=True)
     base, W = dual_momentum(d, **params, weights_out=True)
-    periods = {"2016_21": ("2016-01-01", "2021-12-31"), "2022_25": ("2022-01-01", "2025-12-31"), "2026": S.HOLD}
-    yearly = {str(y): _ret(base, f"{y}-01-01", f"{y}-12-31") for y in range(2016, 2027)}
+    periods = {"2005_21": ("2005-01-01", "2021-12-31"), "2022_25": ("2022-01-01", "2025-12-31"), "2026": S.HOLD,
+               "2005_26": ("2005-01-01", "2026-12-31")}
+    years = {k: int(v[1][:4]) - int(v[0][:4]) + 1 for k, v in periods.items()}
+    yearly = {str(y): _ret(base, f"{y}-01-01", f"{y}-12-31") for y in range(2005, 2027)}
     rows = []
 
     def add(check, r):
-        row = {"check": check, **{f"return_{k}": _ret(r, *v) for k, v in periods.items()}}
+        row = {"check": check}
         for k, v in periods.items():
-            n = (v[1][:4] != v[0][:4]) and (int(v[1][:4]) - int(v[0][:4]) + 1) or 1
-            row[f"per_year_{k}"] = (1 + row[f"return_{k}"]) ** (1 / n) - 1
-        x = S.window(r, ("2016-01-01", "2026-12-31"))
-        row["worst_drop_2016_26"] = stats(x, 365, RF).get("max_drawdown")
+            tot = _ret(r, *v)
+            row[f"per_year_{k}"] = (1 + tot) ** (1 / years[k]) - 1
+        row["worst_drop_2005_26"] = stats(S.window(r, periods["2005_26"]), 365, RF).get("max_drawdown")
         rows.append(row)
 
-    add("the rule as paper traded", base)
+    add("the rule as paper traded (126 calendar days, about 4 months)", base)
     for day in (8, 15, 22):
         add(f"switch on day {day} of the month instead of day 1", dual_momentum(d, **params, day=day))
-    for lb in (63, 189, 252):
-        add(f"{lb}-day lookback instead of 126", dual_momentum(d, params["menu"], lb, params["top"]))
+    for lb in (30, 61, 91, 152, 182, 213, 243, 273, 304, 365):
+        add(f"{lb}-day lookback (about {round(lb / 30.4)} months)", dual_momentum(d, params["menu"], lb, params["top"]))
     add("hold the top 2 instead of the top 1", dual_momentum(d, params["menu"], params["lookback"], 2))
     add("no T-bill filter (always hold the best)", dual_momentum(d, **params, abs_filter=False))
     for k, r in {"QQQ buy and hold": daily_ret(d, "QQQ"), "SPY buy and hold": daily_ret(d, "SPY"),
-                 "equal mix of the four, monthly": _fixed_mix(d, {t: daily_ret(d, t) for t in MENUS[params["menu"]]},
-                                                              {t: 0.25 for t in MENUS[params["menu"]]}),
+                 "equal mix of the four, monthly": _fixed_mix(d, {t: daily_ret(d, t) for t in names}, {t: 0.25 for t in names}),
+                 "60/40 SPY/TLT, monthly": _fixed_mix(d, {"SPY": daily_ret(d, "SPY"), "TLT": daily_ret(d, "TLT")}, {"SPY": 0.6, "TLT": 0.4}),
                  "T-bills": d["cash"]}.items():
         add(f"benchmark: {k}", r)
-    # Random picks: each month hold a random one of the four, or T-bills, in the same share of months as the rule.
     rng = np.random.default_rng(11)
-    months = W.index[W.index.day == 1]
+    months = W.index[(W.index.day == 1) & (W.index >= "2005-01-01")]
     in_cash = float((W.loc[months].sum(axis=1) == 0).mean())
-    names = MENUS[params["menu"]]
     R = d["P"][names].pct_change(fill_method=None).fillna(0.0)
     null = []
     for _ in range(1000):
@@ -222,16 +239,20 @@ def cmd_luck_dm(params=None):
         rr = (held * R).sum(axis=1) + (1 - held.sum(axis=1)) * d["cash"] - Wr.diff().abs().sum(axis=1).fillna(0.0) * COST
         null.append({k: _ret(rr, *v) for k, v in periods.items()})
     null = pd.DataFrame(null)
-    beat = {f"share_random_beat_{k}": float((null[k] >= rows[0][f"return_{k}"]).mean()) for k in periods}
+    beat = {k: float((null[k] >= _ret(base, *v)).mean()) for k, v in periods.items()}
     out = pd.DataFrame(rows)
     out.to_csv(OUT / "luck_dual_momentum.csv", index=False)
     held_names = W.loc[months].idxmax(axis=1).where(W.loc[months].sum(axis=1) > 0, "T-bills")
     pd.DataFrame({"month": months.strftime("%Y-%m"), "held": held_names.values}).to_csv(OUT / "dual_momentum_holdings.csv", index=False)
-    summary = {"params": params, "yearly": yearly, "months_in_tbills": in_cash, **beat,
-               "random_null_median": {k: float(null[k].median()) for k in periods}}
+    lbs = out[out.check.str.contains("lookback")]
+    summary = {"params": params, "data": "Yahoo adjusted close (dividends reinvested), 2004 onward", "yearly": yearly,
+               "months_in_tbills": in_cash, "share_random_beat": beat,
+               "random_null_median_per_year": {k: float((1 + null[k].median()) ** (1 / years[k]) - 1) for k in periods},
+               "lookbacks_per_year_2005_26": {"min": float(lbs.per_year_2005_26.min()), "max": float(lbs.per_year_2005_26.max())}}
     (OUT / "luck_dual_momentum.json").write_text(json.dumps(summary, indent=1))
     with open(ROOT / "results" / "ROUND5.md", "a") as fh:
-        fh.write("\n## Luck checks: monthly switching between Nasdaq, S&P, gold and Treasuries\n\n" + R2.md(out, False)
+        fh.write("\n## Luck checks: monthly switching between Nasdaq, S&P, gold and Treasuries (dividends included, 2005-26)\n\n"
+                 + R2.md(out, False)
                  + "\n\nShare of 1,000 random monthly picks (same four funds, same share of months in T-bills) that did "
                  + "at least as well: " + ", ".join(f"{k} {v:.0%}" for k, v in beat.items()) + ".\n"
                  + "\nYear by year: " + ", ".join(f"{y} {v:+.1%}" for y, v in yearly.items()) + "\n")
