@@ -401,9 +401,12 @@ def build_round2():
                    "2022-24, 2025 and 2026).")
         if len(tested):
             best = tested.sort_values("stressed_per_year_2018_26", ascending=False).iloc[0]
-            learned += f" Best at taker fees: {best.idea[2:].strip()}, {best.stressed_per_year_2018_26:.0%} a year over 2018-26."
+            learned += (f" Best at taker fees: {best.idea[2:].strip()}, {best.stressed_per_year_2018_26:.0%} a year over 2018-26, "
+                        f"but with a {abs(best.worst_drop_stressed):.0%} worst drop and only {int(best.entries)} entries.")
+        nxt = ("Paper trade the ones that passed." if len(ok) else
+               "Nothing new goes to paper trading; the hedged staked Ether and momentum paper trades start Jan 1, 2027.")
         lessons.append({"round": 6, "date": "2026-12-31", "tried": "Codex's ideas, one fixed rule each, no tuning",
-                        "learned": learned, "next": "Paper trade any that passed; otherwise keep the hedged staked Ether and momentum paper trades."})
+                        "learned": learned, "next": nxt})
     write("rounds", lessons)
 
 
