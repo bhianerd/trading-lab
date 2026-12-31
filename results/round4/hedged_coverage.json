@@ -2,14 +2,19 @@
  "declared": "2026-12-31",
  "coverage": {
   "BTC": {
-   "coinbase_international_from": null,
-   "coinbase_us_perp": null,
-   "coinbase_us_from": null
+   "coinbase_us_perp": "BIP-20DEC30-CDE",
+   "coinbase_us_from": "2025-07-20",
+   "coinbase_us_yearly_rate_2026": 0.05329722638236924,
+   "binance_yearly_rate_2026": 0.03106899052197802,
+   "daily_correlation_when_both": 0.07854480149570876
   },
   "ETH": {
-   "coinbase_international_from": null,
-   "coinbase_us_perp": null,
-   "coinbase_us_from": null
+   "coinbase_us_perp": "ETP-20DEC30-CDE",
+   "coinbase_us_from": "2025-07-20",
+   "coinbase_us_yearly_rate_2026": 0.07491052882250336,
+   "binance_yearly_rate_2026": 0.020073255219780223,
+   "daily_correlation_when_both": 0.2261157163556319
   }
- }
+ },
+ "note": "Coinbase International funding could not be read from the test machines."
 }
