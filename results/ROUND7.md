@@ -29,10 +29,10 @@ Nothing here connects to an exchange or account, holds keys or places orders.
 |---|---|---|---|---|---|---|---|---|---|---|
 | Asset class trend following | ETFs: SPY, EFA, IEF, VNQ, GSG | -0.006 | 0.117 | 0.069 | 0.078 | 0.027 | 0.053 | -0.292 | 0.958 | False |
 | Asset class momentum (top 3 of 5) | ETFs: SPY, EFA, IEF, VNQ, GSG | -0.002 | 0.168 | 0.068 | 0.135 | 0.027 | 0.053 | -0.213 | 1.000 | False |
-| Sector momentum (top 3 of 10) | ETFs: VNQ, XLK, XLE, XLV, XLF, XLI, XLB, XLY, XLP, XLU | 0.153 | 0.048 | 0.081 | 0.267 | 0.065 | 0.080 | -0.162 | 1.000 | True |
+| Sector momentum (top 3 of 10) | ETFs: VNQ, XLK, XLE, XLV, XLF, XLI, XLB, XLY, XLP, XLU | 0.153 | 0.048 | 0.081 | 0.267 | 0.065 | 0.080 | -0.162 | 1.000 | False |
 | Paired switching (stocks vs bonds, quarterly) | ETFs: SPY, AGG | 0.031 | 0.074 | 0.083 | -0.065 | 0.035 | 0.057 | -0.262 | 1.000 | False |
 | Turn of the month | ETF: SPY | 0.018 | 0.035 | 0.022 | 0.156 | 0.088 | 0.057 | -0.093 | 0.199 | False |
-| January barometer | ETF: SPY | 0.150 | 0.177 | 0.046 | 0.071 | 0.088 | 0.097 | -0.188 | 0.772 | True |
+| January barometer | ETF: SPY | 0.150 | 0.177 | 0.046 | 0.071 | 0.088 | 0.097 | -0.188 | 0.772 | False |
 | Option-expiration week | ETF: OEF | -0.015 | 0.100 | 0.012 | -0.042 | 0.111 | 0.065 | -0.179 | 0.229 | False |
 | Payday (hold the 16th) | ETF: SPY | 0.024 | 0.011 | 0.015 | -0.003 | 0.088 | 0.047 | -0.049 | 0.066 | False |
 | Time-series momentum, long only (8 asset ETFs) | ETFs: SPY, EFA, EEM, IEF, TLT, GLD, DBC, VNQ | -0.049 | 0.236 | 0.063 | 0.022 | 0.008 | 0.055 | -0.319 | 0.960 | False |
@@ -77,33 +77,33 @@ Nothing here connects to an exchange or account, holds keys or places orders.
 | Awesome oscillator (daily) | Coinbase ETH-USD | -0.142 | 0.409 | 1.033 | 0.052 | -0.032 | 0.038 | -0.487 | 0.412 | False |
 | Heikin-Ashi trend (daily) | Coinbase ETH-USD | -0.271 | -0.274 | -0.037 | -0.369 | -0.032 | 0.035 | -0.776 | 0.275 | False |
 | Donchian breakout (daily) | Coinbase SOL-USD | 0.426 | -0.412 | 0.000 | 0.104 | 0.036 | 0.086 | -0.643 | 0.341 | False |
-| SMA 50/200 golden cross (daily) | Coinbase SOL-USD | 0.161 | -0.502 | -0.011 | -0.307 | 0.036 | 0.087 | -0.695 | 0.483 | False |
+| SMA 50/200 golden cross (daily) | Coinbase SOL-USD | 0.161 | -0.502 | -0.010 | -0.307 | 0.036 | 0.087 | -0.695 | 0.483 | False |
 | Connors RSI(2) (daily) | Coinbase SOL-USD | -0.167 | -0.125 | 0.000 | -0.051 | 0.036 | 0.028 | -0.513 | 0.075 | False |
-| MACD + 100 EMA (hourly) | Coinbase SOL-USD | -0.546 | -0.872 | 1.640 | -0.838 | 0.036 | 0.088 | -0.988 | 0.467 | False |
-| Bollinger breakout + Ichimoku (hourly) | Coinbase SOL-USD | -0.725 | -0.836 | 0.902 | -0.750 | 0.036 | 0.069 | -0.997 | 0.226 | False |
-| KDJ (daily) | Coinbase SOL-USD | -0.380 | -0.461 | 1.565 | -0.579 | 0.036 | 0.079 | -0.872 | 0.283 | False |
-| TradingView RSI trend (4-hour) | Coinbase SOL-USD | -0.807 | -0.717 | -0.794 | -0.689 | 0.036 | 0.089 | -0.998 | 0.443 | False |
-| Turtle rules, system 1 (daily) | Coinbase SOL-USD | 0.433 | -0.171 | 8.416 | -0.022 | 0.036 | 0.081 | -0.730 | 0.296 | False |
-| Supertrend (hourly) | Coinbase SOL-USD | -0.811 | -0.911 | -0.694 | -0.851 | 0.036 | 0.089 | -0.999 | 0.457 | False |
-| HLHB (4-hour) | Coinbase SOL-USD | -0.432 | -0.374 | -0.320 | -0.163 | 0.036 | 0.028 | -0.886 | 0.074 | False |
-| Bollinger + RSI dip buy (hourly) | Coinbase SOL-USD | -0.490 | -0.463 | -0.323 | -0.634 | 0.036 | 0.089 | -0.940 | 0.435 | False |
-| ADX momentum (hourly) | Coinbase SOL-USD | -0.947 | -0.941 | -0.972 | -0.911 | 0.036 | 0.082 | -1.000 | 0.302 | False |
-| ADX + SMA 3/6 cross (hourly) | Coinbase SOL-USD | -0.810 | -0.835 | -0.854 | -0.814 | 0.036 | 0.089 | -0.999 | 0.438 | False |
-| Awesome oscillator + MACD (hourly) | Coinbase SOL-USD | -0.312 | -0.556 | 1.804 | -0.651 | 0.036 | 0.085 | -0.870 | 0.333 | False |
-| EMA 8/21 cross (4-hour) | Coinbase SOL-USD | -0.214 | -0.630 | 0.358 | -0.613 | 0.036 | 0.089 | -0.828 | 0.421 | False |
-| Moving-average oscillator 10/21 (daily) | Coinbase SOL-USD | 0.094 | -0.502 | 7.721 | -0.046 | 0.036 | 0.089 | -0.864 | 0.449 | False |
-| Parabolic SAR (daily) | Coinbase SOL-USD | 0.377 | -0.408 | 3.143 | 0.035 | 0.036 | 0.089 | -0.587 | 0.433 | False |
+| MACD + 100 EMA (hourly) | Coinbase SOL-USD | -0.546 | -0.872 | 1.478 | -0.838 | 0.036 | 0.088 | -0.988 | 0.467 | False |
+| Bollinger breakout + Ichimoku (hourly) | Coinbase SOL-USD | -0.725 | -0.836 | 0.824 | -0.750 | 0.036 | 0.069 | -0.997 | 0.226 | False |
+| KDJ (daily) | Coinbase SOL-USD | -0.380 | -0.461 | 1.412 | -0.579 | 0.036 | 0.079 | -0.872 | 0.283 | False |
+| TradingView RSI trend (4-hour) | Coinbase SOL-USD | -0.807 | -0.717 | -0.772 | -0.689 | 0.036 | 0.089 | -0.998 | 0.443 | False |
+| Turtle rules, system 1 (daily) | Coinbase SOL-USD | 0.433 | -0.171 | 7.131 | -0.022 | 0.036 | 0.081 | -0.730 | 0.296 | False |
+| Supertrend (hourly) | Coinbase SOL-USD | -0.811 | -0.911 | -0.669 | -0.851 | 0.036 | 0.089 | -0.999 | 0.457 | False |
+| HLHB (4-hour) | Coinbase SOL-USD | -0.432 | -0.374 | -0.302 | -0.163 | 0.036 | 0.028 | -0.886 | 0.074 | False |
+| Bollinger + RSI dip buy (hourly) | Coinbase SOL-USD | -0.490 | -0.463 | -0.305 | -0.634 | 0.036 | 0.089 | -0.940 | 0.435 | False |
+| ADX momentum (hourly) | Coinbase SOL-USD | -0.947 | -0.941 | -0.965 | -0.911 | 0.036 | 0.082 | -1.000 | 0.302 | False |
+| ADX + SMA 3/6 cross (hourly) | Coinbase SOL-USD | -0.810 | -0.835 | -0.834 | -0.814 | 0.036 | 0.089 | -0.999 | 0.438 | False |
+| Awesome oscillator + MACD (hourly) | Coinbase SOL-USD | -0.312 | -0.556 | 1.621 | -0.651 | 0.036 | 0.085 | -0.870 | 0.333 | False |
+| EMA 8/21 cross (4-hour) | Coinbase SOL-USD | -0.214 | -0.630 | 0.331 | -0.613 | 0.036 | 0.089 | -0.828 | 0.421 | False |
+| Moving-average oscillator 10/21 (daily) | Coinbase SOL-USD | 0.094 | -0.502 | 6.569 | -0.046 | 0.036 | 0.089 | -0.864 | 0.449 | False |
+| Parabolic SAR (daily) | Coinbase SOL-USD | 0.377 | -0.408 | 2.775 | 0.035 | 0.036 | 0.089 | -0.587 | 0.433 | False |
 | RSI 30/70 (daily) | Coinbase SOL-USD | -0.345 | -0.085 | 0.000 | -0.450 | 0.036 | 0.089 | -0.878 | 0.393 | False |
-| Awesome oscillator (daily) | Coinbase SOL-USD | 0.500 | -0.232 | 10.191 | 0.047 | 0.036 | 0.089 | -0.815 | 0.443 | False |
-| Heikin-Ashi trend (daily) | Coinbase SOL-USD | -0.086 | -0.430 | 3.437 | -0.193 | 0.036 | 0.077 | -0.710 | 0.268 | False |
+| Awesome oscillator (daily) | Coinbase SOL-USD | 0.500 | -0.232 | 8.555 | 0.047 | 0.036 | 0.089 | -0.815 | 0.443 | False |
+| Heikin-Ashi trend (daily) | Coinbase SOL-USD | -0.086 | -0.430 | 3.025 | -0.193 | 0.036 | 0.077 | -0.710 | 0.268 | False |
 | Bitcoin 22:00-24:00 UTC seasonality | Coinbase BTC-USD | -0.986 | -0.987 | -0.987 | -0.990 | 0.264 | 0.012 | -1.000 | 0.042 | False |
-| Moving-average oscillator 10/21 (daily) | ETFs: SPY | 0.036 | 0.047 | 0.070 | 0.080 | 0.131 | 0.123 | -0.192 | 0.629 | False |
-| Parabolic SAR (daily) | ETFs: SPY | 0.026 | 0.096 | 0.003 | -0.143 | 0.131 | 0.115 | -0.190 | 0.562 | False |
-| RSI 30/70 (daily) | ETFs: SPY | 0.116 | 0.167 | 0.054 | 0.243 | 0.131 | 0.098 | -0.206 | 0.423 | True |
-| Awesome oscillator (daily) | ETFs: SPY | 0.057 | 0.240 | 0.066 | 0.016 | 0.131 | 0.126 | -0.193 | 0.655 | False |
-| Heikin-Ashi trend (daily) | ETFs: SPY | -0.068 | 0.098 | -0.013 | -0.005 | 0.131 | 0.090 | -0.273 | 0.357 | False |
-| Moving-average oscillator 10/21 (daily) | ETFs: QQQ | 0.032 | 0.359 | 0.105 | 0.115 | 0.140 | 0.138 | -0.219 | 0.626 | False |
-| Parabolic SAR (daily) | ETFs: QQQ | -0.028 | 0.100 | 0.054 | -0.129 | 0.140 | 0.127 | -0.324 | 0.544 | False |
-| RSI 30/70 (daily) | ETFs: QQQ | -0.006 | 0.146 | 0.110 | 0.254 | 0.140 | 0.095 | -0.296 | 0.327 | False |
-| Awesome oscillator (daily) | ETFs: QQQ | 0.022 | 0.168 | 0.099 | -0.006 | 0.140 | 0.139 | -0.293 | 0.636 | False |
-| Heikin-Ashi trend (daily) | ETFs: QQQ | -0.060 | 0.077 | 0.053 | 0.024 | 0.140 | 0.099 | -0.279 | 0.349 | False |
+| Moving-average oscillator 10/21 (daily) | ETFs: SPY | 0.039 | 0.045 | 0.052 | 0.077 | 0.088 | 0.088 | -0.180 | 0.628 | False |
+| Parabolic SAR (daily) | ETFs: SPY | 0.035 | 0.082 | 0.014 | -0.084 | 0.088 | 0.084 | -0.182 | 0.565 | False |
+| RSI 30/70 (daily) | ETFs: SPY | 0.106 | 0.144 | 0.044 | 0.199 | 0.088 | 0.074 | -0.206 | 0.420 | False |
+| Awesome oscillator (daily) | ETFs: SPY | 0.051 | 0.172 | 0.049 | 0.029 | 0.088 | 0.090 | -0.186 | 0.657 | False |
+| Heikin-Ashi trend (daily) | ETFs: SPY | -0.023 | 0.093 | -0.001 | 0.024 | 0.088 | 0.069 | -0.251 | 0.359 | False |
+| Moving-average oscillator 10/21 (daily) | ETFs: QQQ | 0.035 | 0.252 | 0.077 | 0.101 | 0.094 | 0.098 | -0.208 | 0.621 | False |
+| Parabolic SAR (daily) | ETFs: QQQ | -0.001 | 0.085 | 0.043 | -0.073 | 0.094 | 0.092 | -0.318 | 0.541 | False |
+| RSI 30/70 (daily) | ETFs: QQQ | 0.027 | 0.135 | 0.083 | 0.204 | 0.094 | 0.073 | -0.296 | 0.324 | False |
+| Awesome oscillator (daily) | ETFs: QQQ | 0.027 | 0.126 | 0.072 | 0.016 | 0.094 | 0.098 | -0.283 | 0.630 | False |
+| Heikin-Ashi trend (daily) | ETFs: QQQ | -0.016 | 0.078 | 0.045 | 0.045 | 0.094 | 0.075 | -0.266 | 0.341 | False |
