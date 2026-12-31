@@ -1,0 +1,66 @@
+name: backtest
+# Runs the study on GitHub's runner (free market data downloads happen there) and
+# commits results/ back to the branch that triggered it.
+#  - push to a backtest-* branch: uses the arguments in .github/run-args
+#  - manual run: uses the "args" input
+on:
+  push:
+    branches: ["backtest-*"]
+    paths-ignore: ["results/**"]
+  workflow_dispatch:
+    inputs:
+      args:
+        description: "Arguments for run_all, e.g. --quick, --final, --only trend,carry"
+        required: false
+        default: ""
+permissions:
+  contents: write
+jobs:
+  run:
+    strategy:
+      fail-fast: false
+      matrix:
+        group: ["trend,carry,multicoin", "favorites,btc"]
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/cache@v4
+        with:
+          path: data/cache
+          key: market-data-${{ strategy.job-index }}-${{ github.run_id }}
+          restore-keys: |
+            market-data-${{ strategy.job-index }}-
+            market-data-
+      - name: Run study
+        env:
+          DISPATCH_ARGS: ${{ inputs.args }}
+          EVENT: ${{ github.event_name }}
+          GROUP: ${{ matrix.group }}
+        run: |
+          # .github/run-groups (optional) lists which groups a push should run; others exit at once
+          if [ "$EVENT" != "workflow_dispatch" ] && [ -s .github/run-groups ] && ! grep -qxF "$GROUP" .github/run-groups; then
+            echo "skipping $GROUP"; exit 0; fi
+          if [ "$EVENT" = "workflow_dispatch" ]; then ARGS="$DISPATCH_ARGS"; else ARGS="$(cat .github/run-args)"; fi
+          echo "args: $ARGS --only $GROUP"
+          ./run_all.sh $ARGS --only "$GROUP"
+      - name: Commit results to the branch
+        if: always()
+        run: |
+          [ -d results ] || exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add results
+          git diff --cached --quiet && exit 0
+          git commit -m "Backtest results: ${{ matrix.group }} ($(cat .github/run-args 2>/dev/null))"
+          for i in 1 2 3 4 5; do git pull --rebase -q && git push && break; sleep $((i * 5)); done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: results-${{ strategy.job-index }}
+          path: results/

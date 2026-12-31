@@ -1,0 +1,41 @@
+name: paper-trading
+# Daily paper (forward) test of the strategy that passed the 2026 holdout. Reads public data only;
+# never places orders. The daily schedule runs once this file is on the default branch (main).
+on:
+  schedule:
+    - cron: "30 3 * * *"
+  workflow_dispatch:
+  push:
+    branches: ["backtest-*"]
+    paths: ["tradelab/paper.py", ".github/workflows/paper.yml"]
+permissions:
+  contents: write
+jobs:
+  paper:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/cache@v4
+        with:
+          path: data/cache
+          key: market-data-paper-${{ github.run_id }}
+          restore-keys: |
+            market-data-paper-
+            market-data-sweep-
+            market-data-0-
+      - run: python3 -m pip install -q -r requirements.txt
+      - run: python3 -m tradelab.paper
+      - name: Commit paper results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add results/paper
+          git diff --cached --quiet && exit 0
+          git commit -m "Paper trading update $(date -u +%F)"
+          for i in 1 2 3 4 5; do git pull --rebase -q && git push && break; sleep $((i * 5)); done

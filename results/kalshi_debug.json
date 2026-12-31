@@ -1,0 +1,938 @@
+{
+ "KXBTCD": {
+  "/markets": {
+   "keys": [
+    "cursor",
+    "markets"
+   ],
+   "cursor": true,
+   "markets_len": 3,
+   "markets_first": {
+    "can_close_early": true,
+    "close_time": "2026-12-30T23:00:00Z",
+    "created_time": "2026-12-29T10:01:05.292994Z",
+    "custom_strike": {
+     "round_digits": "2"
+    },
+    "event_ticker": "KXBTCD-26DEC3018",
+    "exchange_index": 2,
+    "expected_expiration_time": "2026-12-30T23:05:00Z",
+    "expiration_value": "49565.69",
+    "floor_strike": 57799.99,
+    "last_price_dollars": "0.0000",
+    "latest_expiration_time": "2027-01-06T23:00:00Z",
+    "market_type": "binary",
+    "no_ask_dollars": "1.0000",
+    "no_bid_dollars": "0.0000",
+    "no_sub_title": "$57,800 or above",
+    "notional_value_dollars": "1.0000",
+    "occurrence_datetime": "2026-12-30T23:05:00Z",
+    "open_interest_fp": "0.00",
+    "open_time": "2026-12-30T22:00:00Z",
+    "previous_price_dollars": "0.0000",
+    "previous_yes_ask_dollars": "0.0000",
+    "previous_yes_bid_dollars": "0.0000",
+    "price_level_structure": "linear_cent",
+    "price_ranges": [
+     {
+      "end": "1.0000",
+      "start": "0.0000",
+      "step": "0.0100"
+     }
+    ],
+    "result": "no",
+    "rules_primary": "If the simple average of the sixty seconds of CF Benchmarks' Bitcoin Real-Time Index (BRTI) before 6 PM EST is above 57799.99 at 6 PM EST on Dec 30, 2026, then the market resolves to Yes.",
+    "rules_secondary": "Not all cryptocurrency price data is the same. While checking a source like Google or Coinbase may help guide your decision, the price used to determine this market is based on CF Benchmarks' corresponding Real Time Index (RTI). At the last minute before expiration, 60 RTI prices are collected. The official and final value is the average of these prices.",
+    "settlement_bounds_type": "default",
+    "settlement_timer_seconds": 60,
+    "settlement_ts": "2026-12-30T23:02:36.920152Z",
+    "settlement_value_dollars": "0.0000",
+    "status": "finalized",
+    "strike_type": "greater",
+    "subtitle": "$57,800 or above",
+    "ticker": "KXBTCD-26DEC3018-T57799.99",
+    "title": "Bitcoin price on Dec 30, 2026?",
+    "updated_time": "2026-12-30T23:02:37.071998Z",
+    "volume_24h_fp": "0.00",
+    "volume_fp": "0.00",
+    "yes_ask_dollars": "1.0000",
+    "yes_ask_size_fp": "0.00",
+    "yes_bid_dollars": "0.0000",
+    "yes_bid_size_fp": "0.00",
+    "yes_sub_title": "$57,800 or above"
+   }
+  },
+  "/historical/markets": {
+   "keys": [
+    "cursor",
+    "markets"
+   ],
+   "cursor": true,
+   "markets_len": 3,
+   "markets_first": {
+    "can_close_early": true,
+    "close_time": "2026-11-24T23:00:00Z",
+    "created_time": "2026-11-23T10:01:13.624092Z",
+    "custom_strike": {
+     "round_digits": "2"
+    },
+    "event_ticker": "KXBTCD-26NOV2418",
+    "exchange_index": 2,
+    "expected_expiration_time": "2026-11-24T23:05:00Z",
+    "expiration_value": "59887.70",
+    "floor_strike": 70299.99,
+    "last_price_dollars": "0.0000",
+    "latest_expiration_time": "2026-12-01T23:00:00Z",
+    "market_type": "binary",
+    "no_ask_dollars": "1.0000",
+    "no_bid_dollars": "0.0000",
+    "no_sub_title": "$70,300 or above",
+    "notional_value_dollars": "1.0000",
+    "occurrence_datetime": "2026-11-24T23:05:00Z",
+    "open_interest_fp": "0.00",
+    "open_time": "2026-11-24T22:00:00Z",
+    "previous_price_dollars": "0.0000",
+    "previous_yes_ask_dollars": "1.0000",
+    "previous_yes_bid_dollars": "0.0000",
+    "price_level_structure": "linear_cent",
+    "price_ranges": [
+     {
+      "end": "1.0000",
+      "start": "0.0000",
+      "step": "0.0100"
+     }
+    ],
+    "result": "no",
+    "rules_primary": "If the simple average of the sixty seconds of CF Benchmarks' Bitcoin Real-Time Index (BRTI) before 6 PM EST is above 70299.99 at 6 PM EST on Nov 24, 2026, then the market resolves to Yes.",
+    "rules_secondary": "Not all cryptocurrency price data is the same. While checking a source like Google or Coinbase may help guide your decision, the price used to determine this market is based on CF Benchmarks' corresponding Real Time Index (RTI). At the last minute before expiration, 60 RTI prices are collected. The official and final value is the average of these prices.",
+    "settlement_bounds_type": "default",
+    "settlement_timer_seconds": 60,
+    "settlement_ts": "2026-11-24T23:02:44.1762Z",
+    "settlement_value_dollars": "0.0000",
+    "status": "finalized",
+    "strike_type": "greater",
+    "subtitle": "$70,300 or above",
+    "ticker": "KXBTCD-26NOV2418-T70299.99",
+    "title": "Bitcoin price on Nov 24, 2026?",
+    "updated_time": "2026-11-24T23:02:44.636754Z",
+    "volume_24h_fp": "0.00",
+    "volume_fp": "0.00",
+    "yes_ask_dollars": "1.0000",
+    "yes_ask_size_fp": "0.00",
+    "yes_bid_dollars": "0.0000",
+    "yes_bid_size_fp": "0.00",
+    "yes_sub_title": "$70,300 or above"
+   }
+  },
+  "/events": {
+   "keys": [
+    "cursor",
+    "events",
+    "milestones"
+   ],
+   "cursor": true,
+   "events_len": 3,
+   "events_first": {
+    "category": "Crypto",
+    "collateral_return_type": "DIRECNET",
+    "event_ticker": "KXBTCD-26DEC3018",
+    "exchange_index": 2,
+    "last_updated_ts": "2026-12-29T10:11:33.894287Z",
+    "mutually_exclusive": false,
+    "product_metadata": {
+     "cadence": "hourly"
+    },
+    "series_ticker": "KXBTCD",
+    "settlement_sources": [
+     {
+      "name": "CF Benchmarks",
+      "url": "https://www.cfbenchmarks.com/data/indices/BRTI?ref=blog.cfbenchmarks.com"
+     }
+    ],
+    "strike_date": "2026-12-30T23:00:00Z",
+    "sub_title": "On Dec 30, 2026 at 6pm EST",
+    "title": "BTC price on Dec 30, 2026 at 6pm EST?"
+   },
+   "milestones_len": 0
+  },
+  "candles_series": {
+   "keys": [
+    "candlesticks",
+    "ticker"
+   ],
+   "candlesticks_len": 1,
+   "candlesticks_first": {
+    "end_period_ts": 1798671600,
+    "open_interest_fp": "0.00",
+    "price": {},
+    "volume_fp": "0.00",
+    "yes_ask": {
+     "close_dollars": "0.0100",
+     "high_dollars": "0.0100",
+     "low_dollars": "0.0100",
+     "open_dollars": "0.0100"
+    },
+    "yes_bid": {
+     "close_dollars": "0.0000",
+     "high_dollars": "0.0000",
+     "low_dollars": "0.0000",
+     "open_dollars": "0.0000"
+    }
+   }
+  },
+  "candles_hist": {
+   "status": 404
+  }
+ },
+ "KXETHD": {
+  "/markets": {
+   "keys": [
+    "cursor",
+    "markets"
+   ],
+   "cursor": true,
+   "markets_len": 3,
+   "markets_first": {
+    "can_close_early": true,
+    "close_time": "2026-12-30T23:00:00Z",
+    "created_time": "2026-12-29T10:01:24.030437Z",
+    "custom_strike": {
+     "round_digits": "2"
+    },
+    "event_ticker": "KXETHD-26DEC3018",
+    "exchange_index": 2,
+    "expected_expiration_time": "2026-12-30T23:05:00Z",
+    "expiration_value": "1578.31",
+    "floor_strike": 999.99,
+    "last_price_dollars": "0.0000",
+    "latest_expiration_time": "2027-01-06T23:00:00Z",
+    "market_type": "binary",
+    "no_ask_dollars": "1.0000",
+    "no_bid_dollars": "0.0000",
+    "no_sub_title": "$1,000 or above",
+    "notional_value_dollars": "1.0000",
+    "occurrence_datetime": "2026-12-30T23:05:00Z",
+    "open_interest_fp": "0.00",
+    "open_time": "2026-12-30T22:00:00Z",
+    "previous_price_dollars": "0.0000",
+    "previous_yes_ask_dollars": "0.0000",
+    "previous_yes_bid_dollars": "0.0000",
+    "price_level_structure": "linear_cent",
+    "price_ranges": [
+     {
+      "end": "1.0000",
+      "start": "0.0000",
+      "step": "0.0100"
+     }
+    ],
+    "result": "yes",
+    "rules_primary": "If the simple average of the sixty seconds of CF Benchmarks' Ethereum Real-Time Index (ERTI) before 6 PM EST is above 999.99 at 6 PM EST on Dec 30, 2026, then the market resolves to Yes.",
+    "rules_secondary": "Not all cryptocurrency price data is the same. While checking a source like Google or Coinbase may help guide your decision, the price used to determine this market is based on CF Benchmarks' corresponding Real Time Index (RTI). At the last minute before expiration, 60 RTI prices are collected. The official and final value is the average of these prices.",
+    "settlement_bounds_type": "default",
+    "settlement_timer_seconds": 60,
+    "settlement_ts": "2026-12-30T23:02:31.871783Z",
+    "settlement_value_dollars": "1.0000",
+    "status": "finalized",
+    "strike_type": "greater",
+    "subtitle": "$1,000 or above",
+    "ticker": "KXETHD-26DEC3018-T999.99",
+    "title": "Ethereum price at Dec 30, 2026 at 6pm EST?",
+    "updated_time": "2026-12-30T23:02:32.063493Z",
+    "volume_24h_fp": "0.00",
+    "volume_fp": "0.00",
+    "yes_ask_dollars": "1.0000",
+    "yes_ask_size_fp": "0.00",
+    "yes_bid_dollars": "0.0000",
+    "yes_bid_size_fp": "0.00",
+    "yes_sub_title": "$1,000 or above"
+   }
+  },
+  "/historical/markets": {
+   "keys": [
+    "cursor",
+    "markets"
+   ],
+   "cursor": true,
+   "markets_len": 3,
+   "markets_first": {
+    "can_close_early": true,
+    "close_time": "2026-11-24T23:00:00Z",
+    "created_time": "2026-11-23T10:01:32.297906Z",
+    "custom_strike": {
+     "round_digits": "2"
+    },
+    "event_ticker": "KXETHD-26NOV2418",
+    "exchange_index": 2,
+    "expected_expiration_time": "2026-11-24T23:05:00Z",
+    "expiration_value": "1682.84",
+    "floor_strike": 999.99,
+    "last_price_dollars": "0.0000",
+    "latest_expiration_time": "2026-12-01T23:00:00Z",
+    "market_type": "binary",
+    "no_ask_dollars": "1.0000",
+    "no_bid_dollars": "0.0000",
+    "no_sub_title": "$1,000 or above",
+    "notional_value_dollars": "1.0000",
+    "occurrence_datetime": "2026-11-24T23:05:00Z",
+    "open_interest_fp": "0.00",
+    "open_time": "2026-11-24T22:00:00Z",
+    "previous_price_dollars": "0.0000",
+    "previous_yes_ask_dollars": "1.0000",
+    "previous_yes_bid_dollars": "0.0000",
+    "price_level_structure": "linear_cent",
+    "price_ranges": [
+     {
+      "end": "1.0000",
+      "start": "0.0000",
+      "step": "0.0100"
+     }
+    ],
+    "result": "yes",
+    "rules_primary": "If the simple average of the sixty seconds of CF Benchmarks' Ethereum Real-Time Index (ERTI) before 6 PM EST is above 999.99 at 6 PM EST on Nov 24, 2026, then the market resolves to Yes.",
+    "rules_secondary": "Not all cryptocurrency price data is the same. While checking a source like Google or Coinbase may help guide your decision, the price used to determine this market is based on CF Benchmarks' corresponding Real Time Index (RTI). At the last minute before expiration, 60 RTI prices are collected. The official and final value is the average of these prices.",
+    "settlement_bounds_type": "default",
+    "settlement_timer_seconds": 60,
+    "settlement_ts": "2026-11-24T23:02:39.160838Z",
+    "settlement_value_dollars": "1.0000",
+    "status": "finalized",
+    "strike_type": "greater",
+    "subtitle": "$1,000 or above",
+    "ticker": "KXETHD-26NOV2418-T999.99",
+    "title": "Ethereum price at Nov 24, 2026 at 6pm EST?",
+    "updated_time": "2026-11-24T23:02:39.637663Z",
+    "volume_24h_fp": "0.00",
+    "volume_fp": "0.00",
+    "yes_ask_dollars": "1.0000",
+    "yes_ask_size_fp": "0.00",
+    "yes_bid_dollars": "0.0000",
+    "yes_bid_size_fp": "0.00",
+    "yes_sub_title": "$1,000 or above"
+   }
+  },
+  "/events": {
+   "keys": [
+    "cursor",
+    "events",
+    "milestones"
+   ],
+   "cursor": true,
+   "events_len": 3,
+   "events_first": {
+    "category": "Crypto",
+    "collateral_return_type": "DIRECNET",
+    "event_ticker": "KXETHD-26DEC3018",
+    "exchange_index": 2,
+    "last_updated_ts": "2026-12-29T10:19:42.606266Z",
+    "mutually_exclusive": false,
+    "product_metadata": {
+     "cadence": "hourly"
+    },
+    "series_ticker": "KXETHD",
+    "settlement_sources": [
+     {
+      "name": "CF Benchmarks",
+      "url": "https://www.cfbenchmarks.com/data/indices/ETHUSD_RTI"
+     }
+    ],
+    "strike_date": "2026-12-30T23:00:00Z",
+    "sub_title": "On Dec 30, 2026 at 6pm EST",
+    "title": "ETH price on Dec 30, 2026 at 6pm EST?"
+   },
+   "milestones_len": 0
+  },
+  "candles_series": {
+   "keys": [
+    "candlesticks",
+    "ticker"
+   ],
+   "candlesticks_len": 1,
+   "candlesticks_first": {
+    "end_period_ts": 1798671600,
+    "open_interest_fp": "0.00",
+    "price": {},
+    "volume_fp": "0.00",
+    "yes_ask": {
+     "close_dollars": "1.0000",
+     "high_dollars": "1.0000",
+     "low_dollars": "1.0000",
+     "open_dollars": "1.0000"
+    },
+    "yes_bid": {
+     "close_dollars": "0.9900",
+     "high_dollars": "0.9900",
+     "low_dollars": "0.9900",
+     "open_dollars": "0.9900"
+    }
+   }
+  },
+  "candles_hist": {
+   "status": 404
+  }
+ },
+ "KXHIGHNY": {
+  "/markets": {
+   "keys": [
+    "cursor",
+    "markets"
+   ],
+   "cursor": true,
+   "markets_len": 3,
+   "markets_first": {
+    "can_close_early": true,
+    "close_time": "2026-12-30T04:59:00Z",
+    "created_time": "2026-12-28T10:30:45.456563Z",
+    "custom_strike": {
+     "City": "New York City",
+     "structured_city_id": "afac07e5-3006-4027-a9ac-f417ce55e0db"
+    },
+    "early_close_condition": "The Last Trading Time will be 11:59 PM local time on December 29, 2026 regardless of any data releases or events occurring. Expiration will occur on the sooner of the first 7:00 or 8:00\nAM ET following the release of the data for December 29, 2026, or one week after December 29, 2026.",
+    "event_ticker": "KXHIGHNY-26DEC29",
+    "exchange_index": 0,
+    "expected_expiration_time": "2026-12-30T20:00:00Z",
+    "expiration_value": "45.00",
+    "floor_strike": 53,
+    "last_price_dollars": "0.0100",
+    "latest_expiration_time": "2027-01-05T15:00:00Z",
+    "market_type": "binary",
+    "no_ask_dollars": "1.0000",
+    "no_bid_dollars": "0.0000",
+    "no_sub_title": "54\u00b0 or above",
+    "notional_value_dollars": "1.0000",
+    "occurrence_datetime": "2026-12-30T15:00:00Z",
+    "open_interest_fp": "1057.53",
+    "open_time": "2026-12-28T15:00:00Z",
+    "previous_price_dollars": "0.0100",
+    "previous_yes_ask_dollars": "0.0100",
+    "previous_yes_bid_dollars": "0.0000",
+    "price_level_structure": "linear_cent",
+    "price_ranges": [
+     {
+      "end": "1.0000",
+      "start": "0.0000",
+      "step": "0.0100"
+     }
+    ],
+    "result": "no",
+    "rules_primary": "If the maximum temperature recorded at New York City (CLINYC) for Dec 29, 2026, is greater than 53\u00b0 fahrenheit according to The Weather Company, then the market resolves to Yes.",
+    "rules_secondary": "Not all weather data is the same. While checking a source like AccuWeather or Google Weather may help guide your decision, the official and final value used to determine this market is the maximum/minimum temperature as reported by the Weather Company.\n\nReading weather data\nPreliminary Weather Company data may be subject to rounding and conversion differences from the final reported value.\nUse caution when interpreting preliminary Weather Company readings.\n\nIf it is determined in the sole discretion of the Exchange that there is a material error in the initial non-preliminary publication, Expiration may be held until the publication of a non-materially-erroneous data revision or until the Expiration Date, whichever comes first. If no data is available at the end of this period, all markets will resolve to the last fair price determined by Kalshi. Please note, a status of \"Final\" on weather.com/kalshi is provided for convenience only, and does not guarantee data to be error-free and thus exempt from the above.",
+    "settlement_bounds_type": "default",
+    "settlement_timer_seconds": 300,
+    "settlement_ts": "2026-12-30T13:08:36.818541Z",
+    "settlement_value_dollars": "0.0000",
+    "status": "finalized",
+    "strike_type": "greater",
+    "ticker": "KXHIGHNY-26DEC29-T53",
+    "title": "Will the maximum temperature be >53\u00b0 on Dec 29, 2026?",
+    "updated_time": "2026-12-30T13:08:37.059162Z",
+    "volume_24h_fp": "0.00",
+    "volume_fp": "1057.53",
+    "yes_ask_dollars": "1.0000",
+    "yes_ask_size_fp": "0.00",
+    "yes_bid_dollars": "0.0000",
+    "yes_bid_size_fp": "0.00",
+    "yes_sub_title": "54\u00b0 or above"
+   }
+  },
+  "/historical/markets": {
+   "keys": [
+    "cursor",
+    "markets"
+   ],
+   "cursor": true,
+   "markets_len": 3,
+   "markets_first": {
+    "can_close_early": true,
+    "close_time": "2026-11-24T06:00:00Z",
+    "created_time": "2026-11-22T10:31:05.79617Z",
+    "custom_strike": {
+     "City": "New York City",
+     "structured_city_id": "afac07e5-3006-4027-a9ac-f417ce55e0db"
+    },
+    "early_close_condition": "The Last Trading Time will be 11:59 PM local time on November 23, 2026 regardless of any data releases or events occurring. Expiration will occur on the sooner of the first 7:00 or 8:00\nAM ET following the release of the data for November 23, 2026, or one week after November 23, 2026.",
+    "event_ticker": "KXHIGHNY-26NOV23",
+    "exchange_index": 0,
+    "expected_expiration_time": "2026-11-24T20:00:00Z",
+    "expiration_value": "69.00",
+    "floor_strike": 71,
+    "last_price_dollars": "0.0100",
+    "latest_expiration_time": "2026-11-30T15:00:00Z",
+    "market_type": "binary",
+    "no_ask_dollars": "1.0000",
+    "no_bid_dollars": "0.0000",
+    "no_sub_title": "72\u00b0 or above",
+    "notional_value_dollars": "1.0000",
+    "occurrence_datetime": "2026-11-24T15:00:00Z",
+    "open_interest_fp": "0.00",
+    "open_time": "2026-11-22T15:00:00Z",
+    "previous_price_dollars": "0.0100",
+    "previous_yes_ask_dollars": "1.0000",
+    "previous_yes_bid_dollars": "0.0000",
+    "price_level_structure": "linear_cent",
+    "price_ranges": [
+     {
+      "end": "1.0000",
+      "start": "0.0000",
+      "step": "0.0100"
+     }
+    ],
+    "result": "no",
+    "rules_primary": "If the maximum temperature recorded at New York City (CLINYC) for Nov 23, 2026, is greater than 71\u00b0 fahrenheit according to The Weather Company, then the market resolves to Yes.",
+    "rules_secondary": "Not all weather data is the same. While checking a source like AccuWeather or Google Weather may help guide your decision, the official and final value used to determine this market is the maximum/minimum temperature as reported by the Weather Company.\n\nReading weather data\nPreliminary Weather Company data may be subject to rounding and conversion differences from the final reported value.\nUse caution when interpreting preliminary Weather Company readings.\n\nIf it is determined in the sole discretion of the Exchange that there is a material error in the initial non-preliminary publication, Expiration may be held until the publication of a non-materially-erroneous data revision or until the Expiration Date, whichever comes first. If no data is available at the end of this period, all markets will resolve to the last fair price determined by Kalshi. Please note, a status of \"Final\" on weather.com/kalshi is provided for convenience only, and does not guarantee data to be error-free and thus exempt from the above.",
+    "settlement_bounds_type": "default",
+    "settlement_timer_seconds": 300,
+    "settlement_ts": "2026-11-24T12:07:34.108692Z",
+    "settlement_value_dollars": "0.0000",
+    "status": "finalized",
+    "strike_type": "greater",
+    "ticker": "KXHIGHNY-26NOV23-T71",
+    "title": "Will the maximum temperature be >71\u00b0 on Nov 23, 2026?",
+    "updated_time": "2026-11-24T12:07:34.128041Z",
+    "volume_24h_fp": "0.00",
+    "volume_fp": "2902.17",
+    "yes_ask_dollars": "1.0000",
+    "yes_ask_size_fp": "0.00",
+    "yes_bid_dollars": "0.0000",
+    "yes_bid_size_fp": "0.00",
+    "yes_sub_title": "72\u00b0 or above"
+   }
+  },
+  "/events": {
+   "keys": [
+    "cursor",
+    "events",
+    "milestones"
+   ],
+   "cursor": true,
+   "events_len": 3,
+   "events_first": {
+    "category": "Climate and Weather",
+    "collateral_return_type": "MECNET",
+    "event_ticker": "KXHIGHNY-26DEC29",
+    "exchange_index": 0,
+    "last_updated_ts": "2026-12-28T10:41:15.819688Z",
+    "mutually_exclusive": true,
+    "product_metadata": {
+     "competition": "High Temperature"
+    },
+    "series_ticker": "KXHIGHNY",
+    "settlement_sources": [
+     {
+      "name": "The Weather Company",
+      "url": "https://weather.com/kalshi"
+     }
+    ],
+    "strike_date": "2026-12-30T04:59:00Z",
+    "sub_title": "On Dec 29, 2026",
+    "title": "Highest temperature in New York City on Dec 29, 2026?"
+   },
+   "milestones_len": 0
+  },
+  "candles_series": {
+   "keys": [
+    "candlesticks",
+    "ticker"
+   ],
+   "candlesticks_len": 6,
+   "candlesticks_first": {
+    "end_period_ts": 1798585200,
+    "open_interest_fp": "1057.53",
+    "price": {
+     "previous_dollars": "0.0100"
+    },
+    "volume_fp": "0.00",
+    "yes_ask": {
+     "close_dollars": "0.0100",
+     "high_dollars": "0.0100",
+     "low_dollars": "0.0100",
+     "open_dollars": "0.0100"
+    },
+    "yes_bid": {
+     "close_dollars": "0.0000",
+     "high_dollars": "0.0000",
+     "low_dollars": "0.0000",
+     "open_dollars": "0.0000"
+    }
+   }
+  },
+  "candles_hist": {
+   "status": 404
+  }
+ },
+ "KXINXU": {
+  "/markets": {
+   "keys": [
+    "cursor",
+    "markets"
+   ],
+   "cursor": true,
+   "markets_len": 3,
+   "markets_first": {
+    "can_close_early": true,
+    "close_time": "2026-12-30T21:00:00Z",
+    "created_time": "2026-12-30T16:45:06.943071Z",
+    "custom_strike": {
+     "Index": "S&P 500"
+    },
+    "event_ticker": "KXINXU-26DEC30H1600",
+    "exchange_index": 0,
+    "expected_expiration_time": "2026-12-31T00:00:00Z",
+    "expiration_value": "7331.4400",
+    "floor_strike": 7200,
+    "last_price_dollars": "0.0000",
+    "latest_expiration_time": "2027-01-07T00:00:00Z",
+    "market_type": "binary",
+    "no_ask_dollars": "1.0000",
+    "no_bid_dollars": "0.0000",
+    "no_sub_title": "7,200 or above",
+    "notional_value_dollars": "1.0000",
+    "occurrence_datetime": "2026-12-30T21:00:00Z",
+    "open_interest_fp": "0.00",
+    "open_time": "2026-12-30T16:54:00Z",
+    "previous_price_dollars": "0.0000",
+    "previous_yes_ask_dollars": "0.0000",
+    "previous_yes_bid_dollars": "0.0000",
+    "price_level_structure": "linear_cent",
+    "price_ranges": [
+     {
+      "end": "1.0000",
+      "start": "0.0000",
+      "step": "0.0100"
+     }
+    ],
+    "result": "yes",
+    "rules_primary": "If the end-of-day S&P 500 index value on December 30, 2026 is above 7199.9999, then the market resolves to Yes.",
+    "rules_secondary": "The market will close on December 30, 2026. The market will expire at the sooner of the first release of the data, or one week after December 30, 2026.\n\nPursuant to the Kalshi Rulebook, the Exchange has modified the Source Agency and Underlying for indices markets. See the rules for more information.",
+    "settlement_bounds_type": "default",
+    "settlement_timer_seconds": 60,
+    "settlement_ts": "2026-12-30T21:41:57.022568Z",
+    "settlement_value_dollars": "1.0000",
+    "status": "finalized",
+    "strike_type": "greater_or_equal",
+    "subtitle": "7,200.0099 or above",
+    "ticker": "KXINXU-26DEC30H1600-T7199.9999",
+    "title": "Will the S&P 500 be above 7199.9999 on Dec 30, 2026 at 4pm EST?",
+    "updated_time": "2026-12-30T21:41:57.067287Z",
+    "volume_24h_fp": "0.00",
+    "volume_fp": "0.00",
+    "yes_ask_dollars": "1.0000",
+    "yes_ask_size_fp": "0.00",
+    "yes_bid_dollars": "0.0000",
+    "yes_bid_size_fp": "0.00",
+    "yes_sub_title": "7,200 or above"
+   }
+  },
+  "/historical/markets": {
+   "keys": [
+    "cursor",
+    "markets"
+   ],
+   "cursor": true,
+   "markets_len": 3,
+   "markets_first": {
+    "can_close_early": true,
+    "close_time": "2026-11-24T20:00:00Z",
+    "created_time": "2026-11-24T01:46:09.175828Z",
+    "custom_strike": {
+     "Index": "S&P 500"
+    },
+    "event_ticker": "KXINXU-26NOV24H1500",
+    "exchange_index": 0,
+    "expected_expiration_time": "2026-11-24T20:00:00Z",
+    "expiration_value": "7176.7300",
+    "floor_strike": 7345,
+    "last_price_dollars": "0.0000",
+    "latest_expiration_time": "2026-12-01T23:00:00Z",
+    "market_type": "binary",
+    "no_ask_dollars": "1.0000",
+    "no_bid_dollars": "0.0000",
+    "no_sub_title": "7,345 or above",
+    "notional_value_dollars": "1.0000",
+    "occurrence_datetime": "2026-11-24T20:00:00Z",
+    "open_interest_fp": "0.00",
+    "open_time": "2026-11-24T01:55:00Z",
+    "previous_price_dollars": "0.0000",
+    "previous_yes_ask_dollars": "1.0000",
+    "previous_yes_bid_dollars": "0.0000",
+    "price_level_structure": "linear_cent",
+    "price_ranges": [
+     {
+      "end": "1.0000",
+      "start": "0.0000",
+      "step": "0.0100"
+     }
+    ],
+    "result": "no",
+    "rules_primary": "If the S&P 500 index value on Nov 24, 2026 at 3pm EST is above 7344.9999, then the market resolves to Yes.",
+    "rules_secondary": "The market will close on November 24, 2026. The market will expire at the sooner of the first release of the data, or one week after November 24, 2026.\n\nPursuant to the Kalshi Rulebook, the Exchange has modified the Source Agency and Underlying for indices markets. See the rules for more information.",
+    "settlement_bounds_type": "default",
+    "settlement_timer_seconds": 60,
+    "settlement_ts": "2026-11-24T20:02:19.107249Z",
+    "settlement_value_dollars": "0.0000",
+    "status": "finalized",
+    "strike_type": "greater_or_equal",
+    "subtitle": "7,345.0099 or above",
+    "ticker": "KXINXU-26NOV24H1500-T7344.9999",
+    "title": "Will the S&P 500 be above 7344.9999 on Nov 24, 2026 at 3pm EST?",
+    "updated_time": "2026-11-24T20:02:19.131482Z",
+    "volume_24h_fp": "0.00",
+    "volume_fp": "0.00",
+    "yes_ask_dollars": "1.0000",
+    "yes_ask_size_fp": "0.00",
+    "yes_bid_dollars": "0.0000",
+    "yes_bid_size_fp": "0.00",
+    "yes_sub_title": "7,345 or above"
+   }
+  },
+  "/events": {
+   "keys": [
+    "cursor",
+    "events",
+    "milestones"
+   ],
+   "cursor": true,
+   "events_len": 3,
+   "events_first": {
+    "category": "Financials",
+    "collateral_return_type": "DIRECNET",
+    "event_ticker": "KXINXU-26DEC30H1600",
+    "exchange_index": 0,
+    "last_updated_ts": "2026-12-30T16:45:12.003557Z",
+    "mutually_exclusive": false,
+    "series_ticker": "KXINXU",
+    "settlement_sources": [
+     {
+      "name": "S&P Dow Jones Indices - S&P 500",
+      "url": "https://www.spglobal.com/spdji/en/indices/equity/sp-500/#overview"
+     }
+    ],
+    "strike_date": "2026-12-30T21:00:00Z",
+    "sub_title": "On Dec 30, 2026 at 4pm EST",
+    "title": "S&P price on Dec 30, 2026 at 4pm EST?"
+   },
+   "milestones_len": 0
+  },
+  "candles_series": {
+   "keys": [
+    "candlesticks",
+    "ticker"
+   ],
+   "candlesticks_len": 3,
+   "candlesticks_first": {
+    "end_period_ts": 1798650000,
+    "open_interest_fp": "0.00",
+    "price": {},
+    "volume_fp": "0.00",
+    "yes_ask": {
+     "close_dollars": "1.0000",
+     "high_dollars": "1.0000",
+     "low_dollars": "1.0000",
+     "open_dollars": "1.0000"
+    },
+    "yes_bid": {
+     "close_dollars": "0.9900",
+     "high_dollars": "0.9900",
+     "low_dollars": "0.9700",
+     "open_dollars": "0.9700"
+    }
+   }
+  },
+  "candles_hist": {
+   "status": 404
+  }
+ },
+ "KXNASDAQ100U": {
+  "/markets": {
+   "keys": [
+    "cursor",
+    "markets"
+   ],
+   "cursor": true,
+   "markets_len": 3,
+   "markets_first": {
+    "can_close_early": true,
+    "close_time": "2026-12-30T21:00:00Z",
+    "created_time": "2026-12-29T06:00:49.962415Z",
+    "custom_strike": {
+     "Index": "Nasdaq-100"
+    },
+    "event_ticker": "KXNASDAQ100U-26DEC30H1600",
+    "exchange_index": 0,
+    "expected_expiration_time": "2026-12-31T00:00:00Z",
+    "expiration_value": "27555.1833",
+    "floor_strike": 29890,
+    "last_price_dollars": "0.0000",
+    "latest_expiration_time": "2027-01-07T00:00:00Z",
+    "market_type": "binary",
+    "no_ask_dollars": "1.0000",
+    "no_bid_dollars": "0.0000",
+    "no_sub_title": "29,890 or above",
+    "notional_value_dollars": "1.0000",
+    "occurrence_datetime": "2026-12-30T21:00:00Z",
+    "open_interest_fp": "0.00",
+    "open_time": "2026-12-29T21:00:00Z",
+    "previous_price_dollars": "0.0000",
+    "previous_yes_ask_dollars": "0.0100",
+    "previous_yes_bid_dollars": "0.0000",
+    "price_level_structure": "linear_cent",
+    "price_ranges": [
+     {
+      "end": "1.0000",
+      "start": "0.0000",
+      "step": "0.0100"
+     }
+    ],
+    "result": "no",
+    "rules_primary": "If the end-of-day Nasdaq 100 index value on December 30, 2026 is above 29889.99, then the market resolves to Yes.",
+    "rules_secondary": "The market will close on December 30, 2026. The market will expire at the sooner of the first release of the data, or one week after December 30, 2026.\n\nPursuant to the Kalshi Rulebook, the Exchange has modified the Source Agency and Underlying for indices markets. See the rules for more information.",
+    "settlement_bounds_type": "default",
+    "settlement_timer_seconds": 60,
+    "settlement_ts": "2026-12-30T21:03:11.968952Z",
+    "settlement_value_dollars": "0.0000",
+    "status": "finalized",
+    "strike_type": "greater_or_equal",
+    "subtitle": "29,890 or above",
+    "ticker": "KXNASDAQ100U-26DEC30H1600-T29889.99",
+    "title": "Will the Nasdaq-100 be above 29889.99 at the end of Dec 30, 2026 at 4pm EST?",
+    "updated_time": "2026-12-30T21:03:12.059709Z",
+    "volume_24h_fp": "0.00",
+    "volume_fp": "0.00",
+    "yes_ask_dollars": "1.0000",
+    "yes_ask_size_fp": "0.00",
+    "yes_bid_dollars": "0.0000",
+    "yes_bid_size_fp": "0.00",
+    "yes_sub_title": "29,890 or above"
+   }
+  },
+  "/historical/markets": {
+   "keys": [
+    "cursor",
+    "markets"
+   ],
+   "cursor": true,
+   "markets_len": 3,
+   "markets_first": {
+    "can_close_early": true,
+    "close_time": "2026-11-24T21:00:00Z",
+    "created_time": "2026-11-24T01:17:40.288952Z",
+    "custom_strike": {
+     "Index": "Nasdaq-100"
+    },
+    "event_ticker": "KXNASDAQ100U-26NOV24H1600",
+    "exchange_index": 0,
+    "expected_expiration_time": "2026-11-25T00:00:00Z",
+    "expiration_value": "26214.1679",
+    "floor_strike": 27190,
+    "last_price_dollars": "0.0000",
+    "latest_expiration_time": "2026-12-02T00:00:00Z",
+    "market_type": "binary",
+    "no_ask_dollars": "1.0000",
+    "no_bid_dollars": "0.0000",
+    "no_sub_title": "27,190 or above",
+    "notional_value_dollars": "1.0000",
+    "occurrence_datetime": "2026-11-24T21:00:00Z",
+    "open_interest_fp": "0.00",
+    "open_time": "2026-11-24T01:25:00Z",
+    "previous_price_dollars": "0.0000",
+    "previous_yes_ask_dollars": "1.0000",
+    "previous_yes_bid_dollars": "0.0000",
+    "price_level_structure": "linear_cent",
+    "price_ranges": [
+     {
+      "end": "1.0000",
+      "start": "0.0000",
+      "step": "0.0100"
+     }
+    ],
+    "result": "no",
+    "rules_primary": "If the end-of-day Nasdaq 100 index value on November 24, 2026 is above 27189.99, then the market resolves to Yes.",
+    "rules_secondary": "The market will close on November 24, 2026. The market will expire at the sooner of the first release of the data, or one week after November 24, 2026.\n\nPursuant to the Kalshi Rulebook, the Exchange has modified the Source Agency and Underlying for indices markets. See the rules for more information.",
+    "settlement_bounds_type": "default",
+    "settlement_timer_seconds": 60,
+    "settlement_ts": "2026-11-24T21:01:59.175045Z",
+    "settlement_value_dollars": "0.0000",
+    "status": "finalized",
+    "strike_type": "greater_or_equal",
+    "subtitle": "27,190 or above",
+    "ticker": "KXNASDAQ100U-26NOV24H1600-T27189.99",
+    "title": "Will the Nasdaq-100 be above 27189.99 at the end of Nov 24, 2026 at 4pm EST?",
+    "updated_time": "2026-11-24T21:01:59.635866Z",
+    "volume_24h_fp": "0.00",
+    "volume_fp": "0.00",
+    "yes_ask_dollars": "1.0000",
+    "yes_ask_size_fp": "0.00",
+    "yes_bid_dollars": "0.0000",
+    "yes_bid_size_fp": "0.00",
+    "yes_sub_title": "27,190 or above"
+   }
+  },
+  "/events": {
+   "keys": [
+    "cursor",
+    "events",
+    "milestones"
+   ],
+   "cursor": true,
+   "events_len": 3,
+   "events_first": {
+    "category": "Financials",
+    "collateral_return_type": "DIRECNET",
+    "event_ticker": "KXNASDAQ100U-26DEC30H1600",
+    "exchange_index": 0,
+    "last_updated_ts": "2026-12-29T06:18:14.47306Z",
+    "mutually_exclusive": false,
+    "series_ticker": "KXNASDAQ100U",
+    "settlement_sources": [
+     {
+      "name": "For example, Google Finance",
+      "url": "https://www.google.com/finance/quote/NDX:INDEXNASDAQ?hl=en"
+     }
+    ],
+    "strike_date": "2026-12-30T21:00:00Z",
+    "sub_title": "On Dec 30, 2026 at 4pm EST",
+    "title": "Nasdaq-100 price on Dec 30, 2026 at 4pm EST?"
+   },
+   "milestones_len": 0
+  },
+  "candles_series": {
+   "keys": [
+    "candlesticks",
+    "ticker"
+   ],
+   "candlesticks_len": 3,
+   "candlesticks_first": {
+    "end_period_ts": 1798653600,
+    "open_interest_fp": "0.00",
+    "price": {},
+    "volume_fp": "0.00",
+    "yes_ask": {
+     "close_dollars": "0.0100",
+     "high_dollars": "0.0100",
+     "low_dollars": "0.0100",
+     "open_dollars": "0.0100"
+    },
+    "yes_bid": {
+     "close_dollars": "0.0000",
+     "high_dollars": "0.0000",
+     "low_dollars": "0.0000",
+     "open_dollars": "0.0000"
+    }
+   }
+  },
+  "candles_hist": {
+   "status": 404
+  }
+ },
+ "/historical/cutoff": {
+  "keys": [
+   "market_positions_last_updated_ts",
+   "market_settled_ts",
+   "orders_updated_ts",
+   "trades_created_ts"
+  ]
+ },
+ "/series/KXBTCD": {
+  "keys": [
+   "series"
+  ]
+ }
+}

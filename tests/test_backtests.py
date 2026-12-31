@@ -1,0 +1,228 @@
+"""Offline tests on synthetic data: fee math, no lookahead, and sanity of each engine."""
+import numpy as np
+import pandas as pd
+
+from tradelab.data.kalshi import taker_fee_cents
+from tradelab.metrics import stats
+from tradelab.strategies import carry, kalshi, trend
+
+
+def _days(n, seed=0, drift=0.0, vol=0.03):
+    rng = np.random.default_rng(seed)
+    idx = pd.date_range("2020-01-01", periods=n, freq="D", tz="UTC")
+    return pd.Series(100 * np.exp(np.cumsum(rng.normal(drift, vol, n))), index=idx)
+
+
+def test_kalshi_fee_matches_published_formula():
+    assert taker_fee_cents(50) == 2      # 0.07*0.5*0.5 = $0.0175 -> 2c
+    assert taker_fee_cents(95) == 1      # $0.003325 -> 1c
+    assert taker_fee_cents(5) == 1
+
+
+def test_trend_has_no_lookahead():
+    c = _days(800)
+    base = trend.positions(c, 50)
+    c2 = c.copy()
+    c2.iloc[600:] *= 3.0  # change the future
+    alt = trend.positions(c2, 50)
+    pd.testing.assert_series_equal(base.iloc[:600], alt.iloc[:600])
+
+
+def test_trend_on_random_walk_does_not_print_money():
+    sharpes = []
+    for seed in range(20):
+        c = pd.DataFrame({"X": _days(1500, seed)})
+        sharpes.append(stats(trend.net_returns(c, 50, 15.0))["sharpe"])
+    assert np.mean(sharpes) < 0.3  # costs should push a no-edge market below zero on average
+
+
+def test_carry_collects_funding_minus_costs():
+    idx = pd.date_range("2021-01-01", periods=400, freq="D", tz="UTC")
+    px = pd.Series(100.0, index=idx)
+    f_idx = pd.date_range("2021-01-01", periods=400 * 3, freq="8h", tz="UTC")
+    f = pd.Series(0.0003, index=f_idx)   # 0.03% every 8h = ~33%/yr
+    r = carry.sleeve(px, px, f, entry=0.10, perp_leverage=3.0)
+    ann = r.mean() * 365
+    expected = 0.0009 * 365 / (1 + 1 / 3)  # ~24.6%/yr on capital
+    assert abs(ann - expected) < 0.01
+
+
+def test_carry_off_when_funding_low():
+    idx = pd.date_range("2021-01-01", periods=100, freq="D", tz="UTC")
+    px = _days(100)
+    f = pd.Series(0.00001, index=pd.date_range("2021-01-01", periods=300, freq="8h", tz="UTC"))
+    r = carry.sleeve(px.set_axis(idx), px.set_axis(idx), f, entry=0.10)
+    assert (r == 0).all()
+
+
+def test_model_prob_atm_is_about_half():
+    p = kalshi.model_prob(100_000, 0.005, 2.0, "greater", 100_000, None)
+    assert abs(p - 0.5) < 0.01
+    assert kalshi.model_prob(100_000, 0.005, 2.0, "greater", 90_000, None) > 0.99
+
+
+def test_favorites_settlement_math():
+    snap = pd.DataFrame([{"event_ticker": "E1", "ticker": "T1", "close_time": pd.Timestamp("2025-01-01", tz="UTC"),
+                          "yes_bid": 89, "yes_ask": 90, "result": "yes"},
+                         {"event_ticker": "E2", "ticker": "T2", "close_time": pd.Timestamp("2025-01-02", tz="UTC"),
+                          "yes_bid": 8, "yes_ask": 10, "result": "yes"}])
+    t = kalshi.favorites_trades(snap, 85, 95)
+    assert list(t["side"]) == ["yes", "no"]
+    fee = taker_fee_cents(90)
+    assert abs(t["ret"].iloc[0] - (100 - 90 - fee) / (90 + fee)) < 1e-12
+    assert t["ret"].iloc[1] == -1.0  # bought NO at 92c, YES won
+
+
+def test_end_to_end_on_synthetic_data(monkeypatch, tmp_path):
+    """Runs the whole pipeline with fake data sources, to catch wiring bugs offline."""
+    from tradelab import run_all
+    from tradelab.data import binance as B
+    from tradelab.data import kalshi as K
+
+    def fake_klines(symbol, interval, start, end, market="spot"):
+        freq = "h" if interval == "1h" else "D"
+        idx = pd.date_range("2020-01-01", "2026-11-30", freq=freq, tz="UTC")
+        rng = np.random.default_rng(abs(hash((symbol, interval))) % 2**32)
+        vol = 0.03 if freq == "D" else 0.006
+        c = 30000 * np.exp(np.cumsum(rng.normal(0, vol, len(idx))))
+        if market == "um":
+            c = c * 1.0005
+        qv = rng.uniform(1e6, 1e8, len(idx))
+        return pd.DataFrame({"close": c, "quote_volume": qv}, index=idx)
+
+    def fake_funding(symbol, start, end):
+        idx = pd.date_range("2020-01-01", "2026-11-30", freq="8h", tz="UTC")
+        rng = np.random.default_rng(1)
+        return pd.Series(np.abs(rng.normal(0.0001, 0.0002, len(idx))), index=idx)
+
+    def fake_markets(series, min_close=None, max_close=None, max_pages=200):
+        rows = []
+        for d in pd.date_range("2025-06-01", periods=300, freq="D", tz="UTC"):
+            for j, k in enumerate([29000, 30000, 31000]):
+                rows.append({"ticker": f"{series}-{d:%y%m%d}-{j}", "event_ticker": f"{series}-{d:%y%m%d}17",
+                             "open_time": d, "close_time": d + pd.Timedelta(hours=21), "result": "yes" if j % 2 else "no",
+                             "strike_type": "greater", "floor_strike": float(k), "cap_strike": np.nan, "volume": 100})
+        df = pd.DataFrame(rows)
+        if max_close is not None:
+            df = df[df["close_time"] < max_close]
+        return df
+
+    def fake_candles(series, ticker, start, end, interval_min=60):
+        idx = pd.date_range(start, end, freq="h")
+        h = abs(hash(ticker)) % 90 + 5
+        return pd.DataFrame({"yes_bid": float(h), "yes_ask": float(h + 2), "last": float(h + 1), "volume": 1}, index=idx)
+
+    from tradelab.data import universe as U
+    monkeypatch.setattr(U, "list_um_symbols", lambda: ["BTCUSDT"] + [f"C{i}USDT" for i in range(40)])
+    monkeypatch.setattr(B, "klines", fake_klines)
+    monkeypatch.setattr(B, "funding", fake_funding)
+    monkeypatch.setattr(K, "settled_markets", fake_markets)
+    monkeypatch.setattr(K, "candles", fake_candles)
+    from tradelab.data import deribit
+    monkeypatch.setattr(deribit, "dvol", lambda *a, **k: pd.Series(
+        60.0, index=pd.date_range("2023-06-01", "2026-12-01", freq="h", tz="UTC")))
+    monkeypatch.setattr(run_all, "OUT", tmp_path)
+    monkeypatch.setattr(run_all, "FAV_SERIES", {"KXBTCD": (2.0, "17")})
+    monkeypatch.setattr("sys.argv", ["run_all", "--quick"])
+    run_all.main()
+    report = (tmp_path / "REPORT.md").read_text()
+    assert "failed" not in report, report
+    assert "Walk-forward" in report and "Test half" in report
+
+
+def test_multicoin_weights_have_no_lookahead():
+    from tradelab.strategies import multicoin
+    rng = np.random.default_rng(3)
+    idx = pd.date_range("2021-01-01", periods=400, freq="D", tz="UTC")
+    cols = ["BTCUSDT"] + [f"C{i}USDT" for i in range(40)]
+    close = pd.DataFrame(100 * np.exp(np.cumsum(rng.normal(0, 0.04, (400, 41)), axis=0)), index=idx, columns=cols)
+    qv = pd.DataFrame(rng.uniform(1e6, 1e8, (400, 41)), index=idx, columns=cols)
+    fund = pd.DataFrame(0.0001, index=idx, columns=cols)
+    for kind in ("E1", "E3", "E4", "E5"):
+        W1, _ = multicoin.target_weights(close, qv, fund, kind, rebalance="D" if kind == "E5" else "W-MON")
+        c2 = close.copy()
+        c2.iloc[300:] *= rng.uniform(0.5, 2.0, (100, 41))
+        W2, _ = multicoin.target_weights(c2, qv, fund, kind, rebalance="D" if kind == "E5" else "W-MON")
+        cut = W1.index[W1.index < idx[300]]
+        pd.testing.assert_frame_equal(W1.loc[cut], W2.loc[cut])
+        assert np.allclose(W1.sum(axis=1)[W1.abs().sum(axis=1) > 0], 1.0 if kind == "E1" else 0.0)
+
+
+def test_ml_ranker_only_trains_on_finished_weeks():
+    from tradelab.strategies import multicoin
+    rng = np.random.default_rng(5)
+    idx = pd.date_range("2021-01-01", periods=700, freq="D", tz="UTC")
+    cols = ["BTCUSDT"] + [f"C{i}USDT" for i in range(40)]
+    close = pd.DataFrame(100 * np.exp(np.cumsum(rng.normal(0, 0.04, (700, 41)), axis=0)), index=idx, columns=cols)
+    qv = pd.DataFrame(rng.uniform(1e6, 1e8, (700, 41)), index=idx, columns=cols)
+    fund = pd.DataFrame(0.0001, index=idx, columns=cols)
+    W1, _ = multicoin.ml_weights(close, qv, fund)
+    c2 = close.copy()
+    c2.iloc[600:] *= rng.uniform(0.5, 2.0, (100, 41))  # change only the future
+    W2, _ = multicoin.ml_weights(c2, qv, fund)
+    cut = W1.index[W1.index < idx[600] - pd.Timedelta(days=40)]
+    assert len(cut) > 10
+    pd.testing.assert_frame_equal(W1.loc[cut], W2.loc[cut])
+
+
+def _fake_sweep_data(n_days=1900, n_coins=60, seed=7):
+    rng = np.random.default_rng(seed)
+    idx = pd.date_range("2021-01-01", periods=n_days, freq="D", tz="UTC")
+    cols = ["BTCUSDT", "ETHUSDT", "SOLUSDT", "BNBUSDT", "XRPUSDT", "DOGEUSDT", "ADAUSDT", "LTCUSDT", "LINKUSDT", "AVAXUSDT"]
+    cols += [f"C{i}USDT" for i in range(n_coins - len(cols))]
+    close = pd.DataFrame(100 * np.exp(np.cumsum(rng.normal(0, 0.04, (n_days, len(cols))), axis=0)), index=idx, columns=cols)
+    close.iloc[:400, -10:] = np.nan  # some coins list later
+    qv = pd.DataFrame(rng.uniform(1e6, 1e8, close.shape), index=idx, columns=cols).where(close.notna())
+    fund = pd.DataFrame(rng.normal(0.0004, 0.0004, close.shape), index=idx, columns=cols)
+    hidx = pd.date_range("2021-01-01", periods=n_days * 24, freq="h", tz="UTC")
+    hourly = {s: pd.Series(100 * np.exp(np.cumsum(rng.normal(0, 0.008, len(hidx)))), index=hidx) for s in ("BTCUSDT", "ETHUSDT")}
+    spot = {s: close[s] * 0.999 for s in ("BTCUSDT", "ETHUSDT", "SOLUSDT", "BNBUSDT", "XRPUSDT", "DOGEUSDT")}
+    return {"close": close, "qvol": qv, "funding": fund, "hourly": hourly, "spot": spot,
+            "first_day": close.apply(lambda c: c.first_valid_index())}
+
+
+def test_every_sweep_family_runs_on_synthetic_data():
+    from tradelab import sweep
+    d = _fake_sweep_data()
+    seen = {}
+    for fam, p, f in sweep.all_variants(d):
+        if seen.get(fam, 0) >= 1 or fam == "ml_ranker":
+            continue
+        r = f()
+        m = sweep.metrics(r)
+        assert np.isfinite(m["train_sharpe"]), (fam, p)
+        assert (r > -1.0000001).all(), (fam, p)
+        seen[fam] = seen.get(fam, 0) + 1
+    assert len(seen) == len(sweep.FAMILIES) - 1
+
+
+def test_sweep_size_and_deflated_sharpe():
+    from tradelab import sweep
+    n = sum(1 for _ in sweep.all_variants(_fake_sweep_data(n_days=50, n_coins=12)))
+    assert 2000 < n < 4000
+    # a lone strong result survives one trial but not thousands of trials
+    one = sweep.deflated_sharpe(0.08, 1 + 1, 0.0004, 1000, 0.0, 3.0)
+    many = sweep.deflated_sharpe(0.08, 3000, 0.0004, 1000, 0.0, 3.0)
+    assert one > 0.95 and many < one
+
+
+def test_kalshi_dollar_prices_are_converted_to_cents():
+    df = pd.DataFrame({"yes_bid": [0.36, 0.01], "yes_ask": [0.38, 0.03]})
+    out = kalshi.normalize_cents(df)
+    assert list(out["yes_ask"]) == [38.0, 3.0]
+    assert list(kalshi.normalize_cents(out)["yes_ask"]) == [38.0, 3.0]
+
+
+def test_paper_trading_starts_flat_on_paper_start():
+    from tradelab import paper
+    rng = np.random.default_rng(11)
+    idx = pd.date_range("2026-01-01", "2027-03-15", freq="D", tz="UTC")
+    cols = ["BTCUSDT"] + [f"C{i}USDT" for i in range(120)]
+    close = pd.DataFrame(100 * np.exp(np.cumsum(rng.normal(0.001, 0.04, (len(idx), len(cols))), axis=0)), index=idx, columns=cols)
+    qv = pd.DataFrame(rng.uniform(1e6, 1e8, close.shape), index=idx, columns=cols)
+    d = {"close": close, "qvol": qv, "funding": pd.DataFrame(0.0, index=idx, columns=cols)}
+    W, eq = paper.run(d)
+    assert eq.index[0] == paper.PAPER_START
+    assert W.index[0] >= paper.PAPER_START - pd.Timedelta(days=1)
+    assert (W.abs().sum(axis=1) <= 1.0 + 1e-9).all()
+    assert np.isfinite(eq).all()
