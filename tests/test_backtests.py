@@ -1,3 +1,4 @@
+import pytest
 """Offline tests on synthetic data: fee math, no lookahead, and sanity of each engine."""
 import numpy as np
 import pandas as pd
@@ -257,6 +258,8 @@ def test_round2_runs_on_synthetic_data(monkeypatch, tmp_path):
         dte = (e - s.index).days
         futs[f"BTCUSDT_{exp}"] = s * (1 + 0.10 * dte / 365)
     monkeypatch.setattr(SG, "quarterly_futures", lambda base, *a: futs if base == "BTC" else {})
+    from tradelab import us as USM
+    monkeypatch.setattr(USM, "coinbase_spot_symbols", lambda: set(d["close"].columns[:30]))
     monkeypatch.setattr(R2, "OUT", tmp_path / "round2")
     monkeypatch.setattr(R2, "CAND", tmp_path / "cands.json")
     monkeypatch.setattr(R2, "ROOT", tmp_path)
@@ -265,7 +268,7 @@ def test_round2_runs_on_synthetic_data(monkeypatch, tmp_path):
     monkeypatch.setattr(R2, "evolve", lambda d: orig_evolve(d, pop_size=8, generations=2))
     R2.cmd_dev()
     v = pd.read_csv(tmp_path / "round2" / "variants.csv")
-    assert set(v.family) >= {"signal_rule", "momentum_filter", "momentum_leader", "signal_model", "basis_carry", "evolved_rule", "hedge"}
+    assert set(v.family) >= {"signal_rule", "momentum_filter", "momentum_leader", "signal_model", "basis_carry", "evolved_rule", "hedge", "us_momentum"}
     assert (tmp_path / "cands.json").exists()
     assert (tmp_path / "results" / "ROUND2.md").exists()
     # basis carry with a steady 10% premium should earn roughly that, less fees, while held
@@ -283,3 +286,15 @@ def test_evolve_counts_every_rule_it_tries():
     out, hist = R2.evolve(d, pop_size=10, generations=3)
     assert len(out) == hist[-1]["evaluated"] or len(out) >= hist[-1]["evaluated"]
     assert all(1 <= len(p["conds"]) <= 3 for p, _, _ in out)
+
+
+def test_us_orders_respect_whole_contracts():
+    from tradelab import us as USM
+    prices = pd.Series({"BTCUSDT": 90000.0, "SOLUSDT": 150.0, "LINKUSDT": 20.0})
+    new = pd.Series({"BTCUSDT": -0.25, "SOLUSDT": 0.0, "LINKUSDT": 0.5})
+    o = USM.order_list(pd.Series(dtype=float), new, 100.0, prices, "2027-01-31")
+    btc = o[o.product_id == "BIP"].iloc[0]
+    assert btc.quantity == 0 and "skipped" in btc.note       # $25 short is far below one 0.01 BTC contract
+    link = o[o.product_id == "LINK-USD"].iloc[0]
+    assert link.side == "BUY" and abs(link.notional_usd - 50.0) < 1e-6
+    assert USM.min_account_for_shorts(new, prices) == pytest.approx(0.01 * 90000 / 0.25)

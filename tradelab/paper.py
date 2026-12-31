@@ -26,9 +26,13 @@ from .data import binance as B
 from .data import universe as U
 from .data.http import get_bytes
 from .strategies import multicoin
+from . import us as US
 
 PAPER_START = pd.Timestamp("2027-01-01", tz="UTC")
 RULES = {"lookback": 56, "q": 0.1, "rebalance": "ME", "side": "long_short", "btc_filter": True, "universe": 100}
+# The version a US resident can run with $100: long-only on Coinbase-listed coins (no US way to short most coins, and
+# a $100 account is too small for even one US perp contract), at 0.60% per trade plus slippage.
+US_RULES = {"side": "long_only", "universe": 100, "spot_fee_pct": 0.60}
 OUT = Path(__file__).resolve().parents[1] / "results" / "paper"
 
 
@@ -102,10 +106,46 @@ def run(d: dict):
     return W, equity
 
 
+def run_us(d: dict, spot: set[str]):
+    close = d["close"]
+    W, R = US.us_weights(close, d["qvol"], d["funding"], spot, US_RULES["side"], US_RULES["universe"])
+    W = W[W.index >= PAPER_START - pd.Timedelta(days=1)]
+    if not len(W):
+        return W, pd.Series(dtype=float)
+    net = US.us_returns(d, W, R, US_RULES["spot_fee_pct"] * 100)
+    net = net[close.index >= PAPER_START]
+    return W, 100 * (1 + net).cumprod()
+
+
+def write_orders(d: dict, W: pd.DataFrame, eq: pd.Series):
+    """One broker-ready order file per day: the orders a $100 US paper account would send at that day's close."""
+    od = OUT / "orders"
+    od.mkdir(parents=True, exist_ok=True)
+    today = str(d["close"].index[-1])[:10]
+    cols = ["date", "venue", "product_id", "side", "order_type", "limit_price", "quantity", "unit", "notional_usd", "note"]
+    orders = pd.DataFrame(columns=cols)
+    if len(W) and str(W.index[-1])[:10] == today:
+        prev = W.iloc[-2] if len(W) > 1 else pd.Series(0.0, index=W.columns)
+        value = float(eq.iloc[-1]) if len(eq) else 100.0
+        orders = US.order_list(prev, W.iloc[-1], value, d["close"].loc[W.index[-1]], today)
+    orders.to_csv(od / f"{today}.csv", index=False)
+    orders.to_csv(od / "latest.csv", index=False)
+    return orders
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     d = load()
     W, eq = run(d)
+    try:
+        spot = US.coinbase_spot_symbols()
+    except Exception as e:  # noqa: BLE001
+        print("Coinbase product list unavailable:", e)
+        spot = set()
+    Wu, equ = run_us(d, spot) if spot else (pd.DataFrame(), pd.Series(dtype=float))
+    orders = write_orders(d, Wu, equ) if spot else pd.DataFrame()
+    if len(equ):
+        equ.round(4).to_csv(OUT / "equity_us.csv", header=["us_paper_value_usd"], index_label="date")
     if len(W):
         last = W.iloc[-1]
         pos = last[last != 0].sort_values(ascending=False)
@@ -129,7 +169,16 @@ def main():
                   f"- BTC over the same days: {btc_ret * 100:+.1f}%"]
     else:
         lines.append("- No paper results yet: the first positions are set at the Dec 31 2026 close and earn from Jan 1 2027.")
-    lines += ["", "Funding for the current month is counted once Binance publishes the month's funding file."]
+    lines += ["", "## US version (what a US resident could run with $100)", "",
+              f"Rules: {US_RULES}. Buys only coins listed for USD on Coinbase; no shorts at this account size.", ""]
+    if len(equ):
+        lines += [f"- US paper account: ${equ.iloc[-1]:.2f} ({(equ.iloc[-1] / 100 - 1) * 100:+.1f}%)"]
+    else:
+        lines.append("- No US paper results yet (starts Jan 1 2027)." if spot else "- Coinbase's product list could not be read today.")
+    lines.append(f"- Orders today: {len(orders)} (results/paper/orders/latest.csv)")
+    lines += ["", "The global version trades Binance perpetuals, which are not available to US residents; it is kept as a",
+              "research comparison only.", "",
+              "Funding for the current month is counted once Binance publishes the month's funding file."]
     (OUT / "SUMMARY.md").write_text("\n".join(lines) + "\n")
     print("\n".join(lines))
 

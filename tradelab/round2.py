@@ -32,6 +32,7 @@ from .data import deribit
 from .data import signals as SG
 from .metrics import stats
 from .strategies import multicoin
+from . import us as US
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "results" / "round2"
@@ -136,6 +137,11 @@ def load(final: bool) -> dict:
     except Exception as e:  # noqa: BLE001
         print("Aave yield unavailable:", e)
         d["aave"] = pd.Series(dtype=float)
+    try:
+        d["us_spot"] = US.coinbase_spot_symbols()
+    except Exception as e:  # noqa: BLE001
+        print("Coinbase product list unavailable:", e)
+        d["us_spot"] = set()
     d["quarterly"] = {}
     for base in ("BTC", "ETH"):
         try:
@@ -423,6 +429,23 @@ def short_hedge(d, size: float, only_in_downtrend: bool) -> pd.Series:
     return S._single(pos, close, d["funding"]["BTCUSDT"], COST)
 
 
+def us_variants(d):
+    """The momentum strategy as a US resident could run it (see tradelab/us.py)."""
+    if not d.get("us_spot"):
+        return
+    for side in ("long_only", "long_short"):
+        for uni in (50, 100):
+            cache = {}
+            for fee in (25.0, 60.0, 90.0):
+                p = {"side": side, "universe": uni, "spot_fee_pct": fee / 100}
+
+                def f(side=side, uni=uni, fee=fee, cache=cache):
+                    if "w" not in cache:
+                        cache["w"] = US.us_weights(d["close"], d["qvol"], d["funding"], d["us_spot"], side, uni)
+                    return US.us_returns(d, *cache["w"], fee)
+                yield "us_momentum", p, f
+
+
 def hedge_variants(d, WR):
     W, R = WR
     base = S._run_weights(d, W, R)
@@ -454,7 +477,7 @@ def cmd_dev():
     OUT.mkdir(parents=True, exist_ok=True)
     rows, series = [], {}
     WR = leader_weights(d)
-    gens = [rule_variants(d), filter_variants(d, WR), model_variants(d), basis_variants(d), hedge_variants(d, WR)]
+    gens = [rule_variants(d), filter_variants(d, WR), model_variants(d), basis_variants(d), hedge_variants(d, WR), us_variants(d)]
     for g in gens:
         for fam, p, f in g:
             try:
@@ -563,7 +586,7 @@ def cmd_final():
     d = load(final=True)
     WR = leader_weights(d)
     lookup = {}
-    for g in (rule_variants(d), filter_variants(d, WR), model_variants(d), basis_variants(d), hedge_variants(d, WR)):
+    for g in (rule_variants(d), filter_variants(d, WR), model_variants(d), basis_variants(d), hedge_variants(d, WR), us_variants(d)):
         for fam, p, f in g:
             lookup[(fam, json.dumps(p, sort_keys=True))] = f
     rows = []
