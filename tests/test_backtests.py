@@ -143,3 +143,20 @@ def test_multicoin_weights_have_no_lookahead():
         cut = W1.index[W1.index < idx[300]]
         pd.testing.assert_frame_equal(W1.loc[cut], W2.loc[cut])
         assert np.allclose(W1.sum(axis=1)[W1.abs().sum(axis=1) > 0], 1.0 if kind == "E1" else 0.0)
+
+
+def test_ml_ranker_only_trains_on_finished_weeks():
+    from tradelab.strategies import multicoin
+    rng = np.random.default_rng(5)
+    idx = pd.date_range("2021-01-01", periods=700, freq="D", tz="UTC")
+    cols = ["BTCUSDT"] + [f"C{i}USDT" for i in range(40)]
+    close = pd.DataFrame(100 * np.exp(np.cumsum(rng.normal(0, 0.04, (700, 41)), axis=0)), index=idx, columns=cols)
+    qv = pd.DataFrame(rng.uniform(1e6, 1e8, (700, 41)), index=idx, columns=cols)
+    fund = pd.DataFrame(0.0001, index=idx, columns=cols)
+    W1, _ = multicoin.ml_weights(close, qv, fund)
+    c2 = close.copy()
+    c2.iloc[600:] *= rng.uniform(0.5, 2.0, (100, 41))  # change only the future
+    W2, _ = multicoin.ml_weights(c2, qv, fund)
+    cut = W1.index[W1.index < idx[600] - pd.Timedelta(days=40)]
+    assert len(cut) > 10
+    pd.testing.assert_frame_equal(W1.loc[cut], W2.loc[cut])

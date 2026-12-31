@@ -87,9 +87,12 @@ def btc_trend_scale(btc_close: pd.Series) -> pd.Series:
 
 def backtest(close: pd.DataFrame, qvol: pd.DataFrame, funding: pd.DataFrame, kind: str,
              capital_usd: float = 100_000.0) -> tuple[pd.Series, dict]:
-    reb = "D" if kind == "E5" else "W-MON"
-    W, R = target_weights(close, qvol, funding, "E1" if kind == "E2" else kind, rebalance=reb)
-    if kind == "E2":
+    if kind in ("E6", "E7"):
+        W, R = ml_weights(close, qvol, funding, long_only=(kind == "E7"))
+    else:
+        reb = "D" if kind == "E5" else "W-MON"
+        W, R = target_weights(close, qvol, funding, "E1" if kind == "E2" else kind, rebalance=reb)
+    if kind in ("E2", "E7"):
         W = W.mul(btc_trend_scale(close["BTCUSDT"]).reindex(W.index).fillna(0.0), axis=0)
     # hold target weights from the day after each decision until the next one
     held = W.reindex(close.index).ffill().fillna(0.0)
@@ -112,3 +115,78 @@ def backtest(close: pd.DataFrame, qvol: pd.DataFrame, funding: pd.DataFrame, kin
         "delisted_coins_ever_held": int(((W != 0).any() & close.iloc[-30:].isna().all()).sum()),
     }
     return net, info
+
+
+# ---------------------------------------------------------------------------
+# E6 / E7: a small machine-learning ranker (gradient-boosted trees), walk-forward.
+#
+# Every week, each coin in the universe gets features computed from data up to that close.
+# The target is the coin's next-week return relative to the median coin that week.
+# At the start of each month the model is retrained on every past week whose target had
+# fully finished before that month began, then it scores the coins for the month's weeks.
+# Hyperparameters are fixed in advance and deliberately small to limit memorizing noise.
+# E6: long the top 20% by score, short the bottom 20%. E7: long the top 20% only, with the BTC trend filter.
+# ---------------------------------------------------------------------------
+
+FEATURES = ["mom7", "mom14", "mom28", "mom56", "mom90", "vol28", "fund7", "logdv30", "dvchg", "rel_btc7", "dist_hi90"]
+
+
+def _feature_frames(close, qvol, funding):
+    ret = close.pct_change(fill_method=None)
+    dv30 = qvol.rolling(30, min_periods=20).mean()
+    btc = close["BTCUSDT"] if "BTCUSDT" in close else close.iloc[:, 0]
+    f = {f"mom{n}": close / close.shift(n) - 1 for n in (7, 14, 28, 56, 90)}
+    f["vol28"] = ret.rolling(28, min_periods=20).std()
+    f["fund7"] = funding.rolling(7, min_periods=3).mean()
+    f["logdv30"] = np.log(dv30)
+    f["dvchg"] = np.log(qvol.rolling(7, min_periods=5).mean() / dv30)
+    f["rel_btc7"] = f["mom7"].sub(btc / btc.shift(7) - 1, axis=0)
+    f["dist_hi90"] = close / close.rolling(90, min_periods=60).max() - 1
+    return f
+
+
+def ml_weights(close, qvol, funding, long_only: bool = False, q: float = 0.2, min_train_weeks: int = 52):
+    from sklearn.ensemble import HistGradientBoostingRegressor
+
+    feats = _feature_frames(close, qvol, funding)
+    dv30 = qvol.rolling(30, min_periods=20).mean()
+    hist = close.notna().cumsum()
+    fwd = close.shift(-7) / close - 1  # target only; used for training rows whose week has ended
+    dates = close.resample("W-MON").last().index.intersection(close.index)
+    rows = []
+    for d in dates:
+        live = close.loc[d].notna() & (hist.loc[d] >= 90) & dv30.loc[d].notna()
+        uni = dv30.loc[d][live].sort_values(ascending=False).iloc[:TOP_N]
+        if len(uni) < 30:
+            continue
+        X = pd.DataFrame({k: v.loc[d, uni.index] for k, v in feats.items()})
+        X = X.rank(pct=True)  # cross-sectional ranks: scale-free and robust to outliers
+        y = fwd.loc[d, uni.index]
+        X["date"], X["sym"], X["rank"] = d, uni.index, np.arange(1, len(uni) + 1)
+        X["y"] = (y - y.median()).clip(-0.5, 0.5).values
+        rows.append(X)
+    panel = pd.concat(rows, ignore_index=True)
+    W, R = {}, {}
+    months = sorted(set(panel["date"].dt.to_period("M")))
+    for m in months:
+        mstart = m.start_time.tz_localize(close.index.tz)
+        train = panel[(panel["date"] + pd.Timedelta(days=8) <= mstart) & panel["y"].notna()]
+        if train["date"].nunique() < min_train_weeks:
+            continue
+        model = HistGradientBoostingRegressor(max_iter=150, learning_rate=0.05, max_leaf_nodes=15,
+                                              min_samples_leaf=200, l2_regularization=1.0, random_state=0)
+        model.fit(train[FEATURES], train["y"])
+        test = panel[panel["date"].dt.to_period("M") == m]
+        for d, g in test.groupby("date"):
+            score = pd.Series(model.predict(g[FEATURES]), index=g["sym"].values).sort_values()
+            k = max(int(len(score) * q), 1)
+            w = pd.Series(0.0, index=score.index)
+            if long_only:
+                w[score.index[-k:]] = 1.0 / k
+            else:
+                w[score.index[-k:]] = 0.5 / k
+                w[score.index[:k]] = -0.5 / k
+            W[d], R[d] = w, pd.Series(g["rank"].values, index=g["sym"].values, dtype=float)
+    W = pd.DataFrame(W).T.reindex(columns=close.columns).fillna(0.0)
+    R = pd.DataFrame(R).T.reindex(columns=close.columns)
+    return W, R

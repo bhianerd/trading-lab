@@ -69,3 +69,4 @@ Every variant tried is listed here, so the final result can be judged against ho
 | 3 | Dec 30 2026 | A2 trend ensemble, nothing tuned | 17.4%/yr 2022-25, worst drop -19% |
 | 4-5 | Dec 30 2026 | C Kalshi favorites, D Kalshi BTC model | first runs had no data (rate limits, wrong windows); fixed |
 | 6-10 | Dec 31 2026 | E1-E5 multi-coin strategies (top 150 perps) | pending |
+| 11-12 | Dec 31 2026 | E6-E7 gradient-boosted tree ranker, retrained monthly on past weeks only | pending |
