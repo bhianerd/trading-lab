@@ -13,50 +13,30 @@ Data window 2020-01 to 2025-12 (development run, 2026 holdout excluded). Every n
 - KXHIGHMIA (14h before close): 200 events, 1200 market snapshots
 - KXHIGHAUS (14h before close): 200 events, 1200 market snapshots
 
-**favorites failed:**
-```
-ab/run_all.py", line 264, in main
-    job()
-  File "/home/runner/work/trading-lab/trading-lab/tradelab/run_all.py", line 257, in <lambda>
-    ("favorites", lambda: run_favorites(lines, results, max_events, a.final)),
-                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/runner/work/trading-lab/trading-lab/tradelab/run_all.py", line 187, in run_favorites
-    ev_by = _dev_only({b: kalshi.event_level(kalshi.favorites_trades(snap, *b)) for b in bands}, final)
-            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/runner/work/trading-lab/trading-lab/tradelab/run_all.py", line 157, in _dev_only
-    return ev_by if final else {k: v[v.index < HOLDOUT] for k, v in ev_by.items()}
-                                     ^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/pandas/core/ops/common.py", line 140, in new_method
-    return method(self, other)
-           ^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/pandas/core/arraylike.py", line 53, in __lt__
-    return self._cmp_method(other, operator.lt)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/pandas/core/indexes/range.py", line 1468, in _cmp_method
-    return super()._cmp_method(other, op)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/pandas/core/indexes/base.py", line 7782, in _cmp_method
-    result = ops.comparison_op(self._values, other, op)
-             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/pandas/core/ops/array_ops.py", line 344, in comparison_op
-    res_values = op(lvalues, rvalues)
-                 ^^^^^^^^^^^^^^^^^^^^
-TypeError: '<' not supported between instances of 'numpy.ndarray' and 'Timestamp'
+Train/test split at 2025-09-17. Band chosen on train: 90-97c.
 
-```
+- **Test half (out-of-sample)**: {"events": 366, "mean_ret_per_bet": -0.01754623173999292, "win_rate": 0.9234972677595629, "t_stat": -1.3779276403940466, "worst_bet": -1.0, "start": "2025-09-17", "end": "2025-12-31"}
+
+All bands, whole sample (reference):
+
+- 70-85c: {"events": 646, "mean_ret_per_bet": -0.1333480345979281, "win_rate": 0.5959752321981424, "t_stat": -6.44648979399875, "worst_bet": -1.0, "start": "2025-03-14", "end": "2025-12-31"}
+- 80-92c: {"events": 721, "mean_ret_per_bet": -0.030712693176181725, "win_rate": 0.8210818307905686, "t_stat": -2.1668306802304786, "worst_bet": -1.0, "start": "2025-03-14", "end": "2025-12-31"}
+- 85-95c: {"events": 753, "mean_ret_per_bet": -0.008534277929679177, "win_rate": 0.8924302788844621, "t_stat": -0.7824602890591995, "worst_bet": -1.0, "start": "2025-03-14", "end": "2025-12-31"}
+- 90-97c: {"events": 732, "mean_ret_per_bet": -0.013653430103304082, "win_rate": 0.9289617486338798, "t_stat": -1.5245000131808342, "worst_bet": -1.0, "start": "2025-03-14", "end": "2025-12-31"}
+- 93-98c: {"events": 747, "mean_ret_per_bet": -0.015876207424719877, "win_rate": 0.9477911646586346, "t_stat": -2.119424805991241, "worst_bet": -1.0, "start": "2025-03-14", "end": "2025-12-31"}
 
 ## D. Kalshi daily Bitcoin contracts vs a spot + volatility model (2h before close)
 
-Calibration on 1600 contracts (lower is better): Brier score model 0.0772 vs Kalshi mid price 0.4981.
+Calibration on 1332 contracts (lower is better): Brier score model 0.0903 vs Kalshi mid price 0.0909.
 
-Train/test split at 2025-09-22. Edge margin chosen on train: 10.0c.
+Train/test split at 2025-10-03. Edge margin chosen on train: 0.0c.
 
-- **Test half (out-of-sample)**: {"events": 100, "mean_ret_per_bet": 37.291099437628674, "win_rate": 0.97, "t_stat": 25.444225514983884, "worst_bet": -1.0, "start": "2025-09-22", "end": "2025-12-31"}
+- **Test half (out-of-sample)**: {"events": 75, "mean_ret_per_bet": -0.24009523084885753, "win_rate": 0.36, "t_stat": -2.590556397098504, "worst_bet": -1.0, "start": "2025-10-03", "end": "2025-12-31"}
 
 All margins, whole sample (reference):
 
-- margin 0.0c: {"events": 199, "mean_ret_per_bet": 32.41692819987197, "win_rate": 0.9748743718592965, "t_stat": 36.19741485730242, "worst_bet": -1.0, "start": "2025-06-15", "end": "2025-12-31"}
-- margin 2.0c: {"events": 199, "mean_ret_per_bet": 34.61808486254407, "win_rate": 0.9748743718592965, "t_stat": 38.04225497382721, "worst_bet": -1.0, "start": "2025-06-15", "end": "2025-12-31"}
-- margin 4.0c: {"events": 199, "mean_ret_per_bet": 36.201876374727746, "win_rate": 0.9748743718592965, "t_stat": 38.96112314271415, "worst_bet": -1.0, "start": "2025-06-15", "end": "2025-12-31"}
-- margin 6.0c: {"events": 199, "mean_ret_per_bet": 37.128623952610525, "win_rate": 0.9748743718592965, "t_stat": 39.49068360237723, "worst_bet": -1.0, "start": "2025-06-15", "end": "2025-12-31"}
-- margin 10.0c: {"events": 199, "mean_ret_per_bet": 39.09638518849424, "win_rate": 0.9748743718592965, "t_stat": 41.4379578774841, "worst_bet": -1.0, "start": "2025-06-15", "end": "2025-12-31"}
+- margin 0.0c: {"events": 154, "mean_ret_per_bet": -0.24971065400651613, "win_rate": 0.4155844155844156, "t_stat": -3.860325798156785, "worst_bet": -1.0, "start": "2025-06-15", "end": "2025-12-31"}
+- margin 2.0c: {"events": 105, "mean_ret_per_bet": -0.3579352046264911, "win_rate": 0.3523809523809524, "t_stat": -4.48417898518013, "worst_bet": -1.0, "start": "2025-06-15", "end": "2025-12-31"}
+- margin 4.0c: {"events": 71, "mean_ret_per_bet": -0.4750418376533464, "win_rate": 0.29577464788732394, "t_stat": -5.120173579820193, "worst_bet": -1.0, "start": "2025-06-21", "end": "2025-12-31"}
+- margin 6.0c: {"events": 35, "mean_ret_per_bet": -0.5097983740136751, "win_rate": 0.2857142857142857, "t_stat": -3.778716773999746, "worst_bet": -1.0, "start": "2025-06-25", "end": "2025-12-31"}
+- margin 10.0c: {"events": 15, "mean_ret_per_bet": -0.8431155407899593, "win_rate": 0.13333333333333333, "t_stat": -7.886418743392034, "worst_bet": -1.0, "start": "2025-06-28", "end": "2025-12-27"}
