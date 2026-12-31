@@ -298,3 +298,28 @@ def test_us_orders_respect_whole_contracts():
     link = o[o.product_id == "LINK-USD"].iloc[0]
     assert link.side == "BUY" and abs(link.notional_usd - 50.0) < 1e-6
     assert USM.min_account_for_shorts(new, prices) == pytest.approx(0.01 * 90000 / 0.25)
+
+
+def test_round3_runs_on_synthetic_data(monkeypatch, tmp_path):
+    from tradelab import round3 as R3
+    from tradelab import sweep
+    from tradelab.data import signals as SG
+    d = _fake_sweep_data(n_days=1900, n_coins=40)
+    for b in ("HBARUSDT", "SUIUSDT"):
+        d["close"][b] = d["close"]["ADAUSDT"] * 1.01
+        d["qvol"][b] = d["qvol"]["ADAUSDT"]
+        d["funding"][b] = 0.0
+    monkeypatch.setattr(sweep, "load", lambda final=False: d)
+    monkeypatch.setattr(SG, "fred", lambda sid: pd.Series(4.0, index=d["close"].index))
+    monkeypatch.setattr(R3, "OUT", tmp_path / "r3")
+    monkeypatch.setattr(R3, "CAND", tmp_path / "c3.json")
+    monkeypatch.setattr(R3, "ROOT", tmp_path)
+    (tmp_path / "results").mkdir()
+    R3.cmd_dev()
+    v = pd.read_csv(tmp_path / "r3" / "variants.csv")
+    assert set(v.family) == {"us_futures_momentum", "us_spot_trend"}
+    # flat spot trend still earns the T-bill rate on cash
+    flat = R3.with_cash(pd.Series(0.0, index=d["close"].index), pd.Series(0.0, index=d["close"].index), {"close": d["close"], "tbill": pd.Series(4.0, index=d["close"].index)})
+    assert abs(flat.sum() - 0.04 / 360 * len(flat)) < 1e-9
+    stag = R3.leader_staggered(d)
+    assert set(stag) == {"day 1", "day 8", "day 15", "day 22", "4 tranches"}
