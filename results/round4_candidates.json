@@ -1,0 +1,147 @@
+[
+ {
+  "family": "evolve",
+  "params": {
+   "buffer": true,
+   "conds": [
+    {
+     "op": "<",
+     "signal": "taker_buy_sell",
+     "thr": 1.0,
+     "z": 365
+    },
+    {
+     "op": ">",
+     "signal": "dvol",
+     "thr": -0.5,
+     "z": 365
+    }
+   ],
+   "exposure": "binary",
+   "hedge": 0.0,
+   "rebalance": "2W",
+   "signal": "vtrend_60",
+   "top": 0.1,
+   "tvol": 0.4,
+   "universe": 10,
+   "weight": "signal"
+  },
+  "stream": "A"
+ },
+ {
+  "family": "evolve",
+  "params": {
+   "buffer": true,
+   "conds": [
+    {
+     "op": ">",
+     "signal": "chop",
+     "thr": 0.3,
+     "z": "raw"
+    },
+    {
+     "op": ">",
+     "signal": "dvol",
+     "thr": -0.5,
+     "z": 365
+    }
+   ],
+   "exposure": "binary",
+   "hedge": 0.0,
+   "rebalance": "2W",
+   "signal": "vtrend_60",
+   "top": 0.2,
+   "tvol": 0.4,
+   "universe": 20,
+   "weight": "equal"
+  },
+  "stream": "A"
+ },
+ {
+  "family": "evolve",
+  "params": {
+   "buffer": true,
+   "conds": [
+    {
+     "op": ">",
+     "signal": "chop",
+     "thr": 0.3,
+     "z": "raw"
+    },
+    {
+     "op": ">",
+     "signal": "top_trader_ls",
+     "thr": 0.0,
+     "z": 90
+    }
+   ],
+   "exposure": "binary",
+   "hedge": 0.0,
+   "rebalance": "W",
+   "signal": "lowvol_90",
+   "top": 0.2,
+   "tvol": 0.4,
+   "universe": 100,
+   "weight": "equal"
+  },
+  "stream": "A"
+ },
+ {
+  "family": "evolve_4fold",
+  "params": {
+   "buffer": false,
+   "conds": [
+    {
+     "op": "<",
+     "signal": "btc_trend",
+     "thr": 0.2,
+     "z": "raw"
+    },
+    {
+     "op": "<",
+     "signal": "crowd_ls",
+     "thr": 2.0,
+     "z": 365
+    }
+   ],
+   "exposure": "binary",
+   "hedge": 0.0,
+   "rebalance": "2W",
+   "signal": "resid_56",
+   "top": 0.5,
+   "tvol": null,
+   "universe": 5,
+   "weight": "volume"
+  },
+  "stream": "B"
+ },
+ {
+  "family": "evolve_4fold",
+  "params": {
+   "buffer": true,
+   "conds": [
+    {
+     "op": "<",
+     "signal": "btc_trend",
+     "thr": 0.2,
+     "z": "raw"
+    },
+    {
+     "op": "<",
+     "signal": "crowd_ls",
+     "thr": 2.0,
+     "z": 365
+    }
+   ],
+   "exposure": "binary",
+   "hedge": 0.0,
+   "rebalance": "2W",
+   "signal": "vtrend_60",
+   "top": 0.5,
+   "tvol": null,
+   "universe": 5,
+   "weight": "volume"
+  },
+  "stream": "B"
+ }
+]

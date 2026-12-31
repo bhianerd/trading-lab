@@ -1,0 +1,34 @@
+{
+ "2022": {
+  "strategy_return": -0.25324964629328306,
+  "bitcoin_return": -0.6536944862332332,
+  "weekly_position_changes": 20,
+  "average_exposure": 0.12307692307692308,
+  "average_choppiness": 0.1890502807172628,
+  "switching_cost": 0.03528
+ },
+ "2023": {
+  "strategy_return": 0.5233680912507004,
+  "bitcoin_return": 1.545697639839196,
+  "weekly_position_changes": 23,
+  "average_exposure": 0.7283018867924527,
+  "average_choppiness": 0.2588935289552443,
+  "switching_cost": 0.04787999999999999
+ },
+ "2024": {
+  "strategy_return": 0.3802956947002476,
+  "bitcoin_return": 1.1110939246209588,
+  "weekly_position_changes": 26,
+  "average_exposure": 0.7230769230769231,
+  "average_choppiness": 0.20565301058970725,
+  "switching_cost": 0.06299999999999999
+ },
+ "2025": {
+  "strategy_return": -0.1200944002697375,
+  "bitcoin_return": -0.07295388954796056,
+  "weekly_position_changes": 23,
+  "average_exposure": 0.5423076923076924,
+  "average_choppiness": 0.17362245051145955,
+  "switching_cost": 0.05165999999999999
+ }
+}
