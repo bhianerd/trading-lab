@@ -403,6 +403,23 @@ def test_round4_hedged_runs_offline(tmp_path, monkeypatch):
     assert 0.07 < btc.return_2022_24 < 0.12  # ~11%/yr funding on 3/4 of capital plus T-bills on margin, less costs
 
 
+def test_round5_families_run_offline():
+    from tradelab import round5 as R5
+    rng = np.random.default_rng(5)
+    idx = pd.date_range("2015-01-01", "2025-12-31", freq="D", tz="UTC")
+    P = pd.DataFrame({t: 100 * np.exp(np.cumsum(rng.normal(0.0004, 0.02, len(idx)))) for t in R5.TICKERS if t != "^IRX"}, index=idx)
+    P.loc[P.index < "2024-01-11", ["IBIT", "BITX"]] = np.nan
+    d = {"P": P, "cash": pd.Series(0.04 / 360, index=idx), "stake": pd.Series(3.0, index=idx)}
+    out = R5.all_variants(d)
+    assert len(out) > 120
+    fams = {f for f, _, _ in out}
+    assert {"stock_trend", "btc_lev_trend", "dual_momentum", "hfea", "blend"} <= fams
+    for f, p, r in out:
+        assert np.isfinite(r).all(), (f, p)
+    m = R5.metrics(out[0][2])
+    assert "fitness3" in m and "return_2025" in m
+
+
 def test_paper_hedged_accrues_from_start():
     from tradelab import paper_hedged as PH
     log = pd.DataFrame({"date": ["2026-12-31", "2027-01-01", "2027-01-02"], "premium": [0.0002, 0.0002, 0.0002],

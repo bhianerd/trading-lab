@@ -132,6 +132,37 @@
     <div data-draw="rounds" data-source="rounds"></div>
   </section>
 
+  <section class="card" id="round5-card" data-embeddable>
+    <h2>Round 5: aiming for 20% a year</h2>
+    <p class="muted">Things a US resident can buy at an ordinary broker or on Coinbase: Nasdaq and S&amp;P ETFs at 1x to 3x with a trend rule, Bitcoin through an ETF at 1x to 2x, monthly switching between Bitcoin, stocks, gold and Treasuries (dual momentum), the 3x Nasdaq + 3x Treasuries mix, and blends. Worst drops are shown beside returns because 20% a year usually comes with deep ones.</p>
+    <div class="tablewrap">
+      <table data-source="round5_families" data-row-key="family">
+        <thead><tr><th data-field="family">Kind</th><th class="n" data-field="versions">Versions</th><th class="n" data-field="beat_tbills_both">Beat T-bills in both periods</th><th class="n" data-field="hit_20pct_both">20%+ in both periods</th><th class="n" data-field="best_yearly_2022_24">Best per year, 2022 to 2024</th><th class="n" data-field="best_2025">Best 2025</th></tr></thead>
+        <tbody data-draw="round5_families"></tbody>
+      </table>
+    </div>
+    <h3>The 20 best on 2022 to 2024</h3>
+    <div class="tablewrap">
+      <table data-source="round5_top" data-row-key="strategy">
+        <thead><tr><th data-field="strategy">Strategy</th><th class="n" data-field="yearly_2022_24">Per year, 2022 to 2024</th><th class="n" data-field="worst_drop_2022_24">Worst drop</th><th class="n" data-field="return_2025">2025</th><th class="n" data-field="worst_drop_2025">Worst drop, 2025</th></tr></thead>
+        <tbody data-draw="round5_top"></tbody>
+      </table>
+    </div>
+    <h3>Sealed 2026 test</h3>
+    <div class="tablewrap">
+      <table data-source="round5_candidates" data-row-key="strategy">
+        <thead><tr><th data-field="strategy">Strategy</th><th class="n" data-field="yearly_2022_24">Per year, 2022 to 2024</th><th class="n" data-field="worst_drop_2022_24">Worst drop</th><th class="n" data-field="return_2025">2025</th><th class="n" data-field="return_2026">2026</th><th class="n" data-field="worst_drop_2026">Worst drop, 2026</th></tr></thead>
+        <tbody data-draw="round5_candidates"></tbody>
+      </table>
+    </div>
+    <div class="tablewrap">
+      <table data-source="round5_luck" data-row-key="check">
+        <thead><tr><th data-field="strategy">Strategy</th><th data-field="check">Check</th><th class="n" data-field="return_2022_25">2022 to 2025</th><th class="n" data-field="return_2026">2026</th></tr></thead>
+        <tbody data-draw="round5_luck"></tbody>
+      </table>
+    </div>
+  </section>
+
   <section class="card" id="round4-card" data-embeddable>
     <h2>Round 4: thousands of strategies a US resident can trade</h2>
     <p class="muted">Only Coinbase spot coins (bought, never shorted), Coinbase's US Bitcoin future (as a hedge), the Bitcoin ETF and its options, and CME futures. Prices are Coinbase's own, including coins it later delisted, each counted only from the day it listed. Ranked on 2022 to 2024, checked on 2025; 2026 stays sealed until the candidates are fixed.</p>
@@ -645,6 +676,10 @@ TL.simple('round4_evolution', [['search'], ['generation', 'int'], ['best_score',
 TL.simple('round4_candidates', [['strategy'], ['chosen_by'], ['yearly_2022_24', 'pct'], ['return_2025', 'pct'], ['return_2026', 'pct'], ['worst_drop_2026', 'dd']]);
 TL.simple('round4_luck', [['strategy'], ['check'], ['return_2022_25', 'pct'], ['return_2026', 'pct']]);
 TL.simple('hedged_2026', [['trade'], ['funding'], ['yearly_2022_24', 'pct'], ['return_2025', 'pct'], ['return_2026', 'pct'], ['worst_drop_2026', 'dd']]);
+TL.simple('round5_families', [['family'], ['versions', 'int'], ['beat_tbills_both', 'int'], ['hit_20pct_both', 'int'], ['best_yearly_2022_24', 'pct'], ['best_2025', 'pct']]);
+TL.simple('round5_top', [['strategy'], ['yearly_2022_24', 'pct'], ['worst_drop_2022_24', 'dd'], ['return_2025', 'pct'], ['worst_drop_2025', 'dd']]);
+TL.simple('round5_candidates', [['strategy'], ['yearly_2022_24', 'pct'], ['worst_drop_2022_24', 'dd'], ['return_2025', 'pct'], ['return_2026', 'pct'], ['worst_drop_2026', 'dd']]);
+TL.simple('round5_luck', [['strategy'], ['check'], ['return_2022_25', 'pct'], ['return_2026', 'pct']]);
 TL.simple('lean', [['period'], ['LEAN_total_return', 'pct'], ['ours_total_return', 'pct'], ['daily_correlation', 'corr']]);
 
 dash.draw('checklist', (el) => {

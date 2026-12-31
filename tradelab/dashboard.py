@@ -367,6 +367,21 @@ def build_round2():
                        "paper trading the staked-Ether version would show it.")
         lessons.append({"round": 4, "date": "2026-12-31", "tried": f"{len(d4):,} US-tradable versions: evolved strategies, wide baskets, ETF options, yield, and a new design",
                         "learned": learned, "next": nxt})
+    r5 = build_round5()
+    if r5 is not None:
+        d5, h5 = r5
+        hit = d5[(d5.train_cagr >= 0.2) & (d5.val_cagr >= 0.2)]
+        learned = (f"{len(hit)} of {len(d5)} versions made 20%+ a year in both 2022-24 and 2025, all of them monthly switching between "
+                   "assets that included Bitcoin. Leveraged stock trend made at most "
+                   f"{d5[d5.family == 'stock_trend'].train_cagr.max():.0%} a year in 2022-24; leveraged Bitcoin trend lost in 2025.")
+        nxt = "One-time 2026 check of the 5 candidates fixed by rule, with random-timing and neighbouring-setting checks."
+        if len(h5):
+            c = h5[h5.family != "benchmark"]
+            learned += (f" In the sealed 2026 test the {len(c)} candidates returned {c.return_2026.min():+.0%} to {c.return_2026.max():+.0%}: "
+                        "the versions with Bitcoin lost as Bitcoin fell, and the best was monthly switching between Nasdaq, S&P, gold and Treasuries.")
+            nxt = "Paper trade the stock, gold and Treasury switching from Jan 1, if you want it, beside the others."
+        lessons.append({"round": 5, "date": "2026-12-31", "tried": f"{len(d5)} versions aimed at 20% a year: stock ETF trend at 1-3x, Bitcoin at 1-2x, monthly switching, mixes",
+                        "learned": learned, "next": nxt})
     write("rounds", lessons)
 
 
@@ -425,6 +440,84 @@ def r4_label(fam: str, p: dict) -> str:
                 + (f", {int(p['commission'] * 100)}% staking commission" if p["staked"] else "")
                 + (", off when funding turns negative" if p["only_positive"] else ""))
     return json.dumps(p)
+
+
+R5_FAMILY = {"stock_trend": "Stock ETF trend (1x-3x)", "btc_lev_trend": "Bitcoin trend at 1-2x", "dual_momentum": "Monthly switching (dual momentum)",
+             "hfea": "3x Nasdaq + 3x Treasuries", "blend": "Mixes", "benchmark": "Benchmark"}
+MENU_NAMES = {"btc_qqq": "Bitcoin or Nasdaq", "btc_qqq_gld": "Bitcoin, Nasdaq or gold", "btc_qqq_spy_gld_tlt": "Bitcoin, Nasdaq, S&P, gold or Treasuries",
+              "qqq_spy_gld_tlt": "Nasdaq, S&P, gold or Treasuries", "tqqq_btc": "3x Nasdaq or Bitcoin"}
+
+
+def r5_label(fam: str, p: dict) -> str:
+    if fam == "stock_trend":
+        fund = {("nasdaq", 1): "QQQ", ("nasdaq", 2): "QLD (2x Nasdaq)", ("nasdaq", 3): "TQQQ (3x Nasdaq)",
+                ("sp500", 1): "SPY", ("sp500", 2): "SSO (2x S&P)", ("sp500", 3): "UPRO (3x S&P)"}[(p["index"], p["L"])]
+        if p["check"] == "buy_and_hold":
+            return f"{fund}, always held"
+        return (f"{fund} while the index is above its {p['n']}-day average, checked {'weekly' if p['check'] == 'W' else 'daily'}"
+                + (", 2% band" if p["band"] else ""))
+    if fam == "btc_lev_trend":
+        rule = {"scaled": "sized by the Bitcoin trend", "binary": "on/off with the Bitcoin trend",
+                "binary_straight": "on/off with the Bitcoin trend, only in straight-line markets"}[p["rule"]]
+        return f"Bitcoin ETF at {p['L']:g}x, {rule}"
+    if fam == "dual_momentum":
+        months = {63: 3, 126: 6, 252: 12}[p["lookback"]]
+        return f"Each month, hold the best {p['top']} of {MENU_NAMES[p['menu']]} by {months}-month return, if it beat T-bills"
+    if fam == "hfea":
+        return "55% TQQQ / 45% TMF, rebalanced quarterly" + (", each only above its 200-day average" if p["trend"] else "")
+    if fam == "blend":
+        return "Mix: " + p["mix"].replace("btc", "Bitcoin trend ").replace("stock", "stock trend ").replace("dual", "switching ").replace(
+            "eth", "hedged Ether ").replace("_", ", ").strip()
+    return str(p)
+
+
+def build_round5():
+    r5 = RES / "round5"
+    v = r5 / "variants.csv"
+    if not v.exists():
+        return None
+    df = pd.read_csv(v)
+    rows = []
+    for fam, g in df.groupby("family"):
+        rows.append({"family": R5_FAMILY.get(fam, fam), "versions": int(len(g)),
+                     "beat_tbills_both": int(((g.train_cagr > RF) & (g.val_cagr > RF)).sum()),
+                     "hit_20pct_both": int(((g.train_cagr >= 0.2) & (g.val_cagr >= 0.2)).sum()),
+                     "best_yearly_2022_24": _f(g.train_cagr.max()), "best_2025": _f(g.val_cagr.max())})
+    write("round5_families", rows)
+    top = df.sort_values("fitness3", ascending=False).head(20)
+    write("round5_top", [{"strategy": r5_label(r["family"], json.loads(r["params"])), "yearly_2022_24": _f(r["train_cagr"]),
+                          "worst_drop_2022_24": _f(r["train_maxdd"]), "return_2025": _f(r["val_cagr"]),
+                          "worst_drop_2025": _f(r["val_maxdd"])} for r in top.to_dict("records")])
+    ho = r5 / "holdout_2026.csv"
+    cands = json.loads((RES / "round5_candidates.json").read_text()) if (RES / "round5_candidates.json").exists() else []
+    h = pd.read_csv(ho) if ho.exists() else pd.DataFrame()
+    crow = []
+    for c in cands:
+        key = json.dumps(c["params"], sort_keys=True)
+        m = df[(df.family == c["family"]) & (df.params == key)]
+        hh = h[(h.family == c["family"]) & (h.params == key)] if len(h) else h
+        crow.append({"strategy": r5_label(c["family"], c["params"]),
+                     "yearly_2022_24": _f(m.train_cagr.iloc[0]) if len(m) else None, "worst_drop_2022_24": _f(m.train_maxdd.iloc[0]) if len(m) else None,
+                     "return_2025": _f(m.val_cagr.iloc[0]) if len(m) else None,
+                     "return_2026": _f(hh.return_2026.iloc[0]) if len(hh) else None, "worst_drop_2026": _f(hh.worst_drop_2026.iloc[0]) if len(hh) else None})
+    if len(h):
+        for r in h[h.family == "benchmark"].to_dict("records"):
+            crow.append({"strategy": r["params"], "yearly_2022_24": None, "worst_drop_2022_24": None, "return_2025": None,
+                         "return_2026": _f(r["return_2026"]), "worst_drop_2026": _f(r["worst_drop_2026"])})
+    write("round5_candidates", crow)
+    lc = r5 / "luck_checks.csv"
+    if lc.exists():
+        names = {f"{c['family']} {json.dumps(c['params'], sort_keys=True)}": r5_label(c["family"], c["params"]) for c in cands}
+        out = []
+        for r in pd.read_csv(lc).to_dict("records"):
+            nm = names.get(r["candidate"], r["candidate"])
+            if r["check"].startswith("share"):
+                out.append({"strategy": nm, "check": f"Random timing that beat it: {r['return_2022_25']:.0%} in 2022-25, {r['return_2026']:.0%} in 2026",
+                            "return_2022_25": None, "return_2026": None})
+            else:
+                out.append({"strategy": nm, "check": r["check"].capitalize(), "return_2022_25": _f(r["return_2022_25"]), "return_2026": _f(r["return_2026"])})
+        write("round5_luck", out)
+    return df, h
 
 
 def build_round4():
