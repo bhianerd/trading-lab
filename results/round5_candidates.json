@@ -1,0 +1,51 @@
+[
+ {
+  "family": "dual_momentum",
+  "params": {
+   "lookback": 126,
+   "menu": "btc_qqq_gld",
+   "top": 2
+  },
+  "stream": "A"
+ },
+ {
+  "family": "stock_trend",
+  "params": {
+   "L": 3,
+   "band": 0.0,
+   "check": "W",
+   "index": "sp500",
+   "n": 50
+  },
+  "stream": "A"
+ },
+ {
+  "family": "stock_trend",
+  "params": {
+   "L": 3,
+   "band": 0.0,
+   "check": "buy_and_hold",
+   "index": "sp500",
+   "n": 0
+  },
+  "stream": "A"
+ },
+ {
+  "family": "dual_momentum",
+  "params": {
+   "lookback": 126,
+   "menu": "qqq_spy_gld_tlt",
+   "top": 1
+  },
+  "stream": "B"
+ },
+ {
+  "family": "dual_momentum",
+  "params": {
+   "lookback": 252,
+   "menu": "btc_qqq_gld",
+   "top": 2
+  },
+  "stream": "B"
+ }
+]
