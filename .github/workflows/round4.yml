@@ -18,11 +18,11 @@ jobs:
       - uses: actions/checkout@v4
       - id: m
         run: echo "mode=$(cat .github/run-round4 2>/dev/null | tr -d '[:space:]')" >> "$GITHUB_OUTPUT"
-      - if: steps.m.outputs.mode == 'dev' || steps.m.outputs.mode == 'final' || steps.m.outputs.mode == 'inspect' || steps.m.outputs.mode == 'hedged' || steps.m.outputs.mode == 'probe'
+      - if: steps.m.outputs.mode == 'dev' || steps.m.outputs.mode == 'final' || steps.m.outputs.mode == 'inspect' || steps.m.outputs.mode == 'hedged' || steps.m.outputs.mode == 'probe' || steps.m.outputs.mode == 'hedged_us'
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - if: steps.m.outputs.mode == 'dev' || steps.m.outputs.mode == 'final' || steps.m.outputs.mode == 'inspect' || steps.m.outputs.mode == 'hedged' || steps.m.outputs.mode == 'probe'
+      - if: steps.m.outputs.mode == 'dev' || steps.m.outputs.mode == 'final' || steps.m.outputs.mode == 'inspect' || steps.m.outputs.mode == 'hedged' || steps.m.outputs.mode == 'probe' || steps.m.outputs.mode == 'hedged_us'
         uses: actions/cache@v4
         with:
           path: data/cache
@@ -32,7 +32,7 @@ jobs:
             market-data-sweep-0-
             market-data-sweep-
             market-data-
-      - if: steps.m.outputs.mode == 'dev' || steps.m.outputs.mode == 'final' || steps.m.outputs.mode == 'inspect' || steps.m.outputs.mode == 'hedged' || steps.m.outputs.mode == 'probe'
+      - if: steps.m.outputs.mode == 'dev' || steps.m.outputs.mode == 'final' || steps.m.outputs.mode == 'inspect' || steps.m.outputs.mode == 'hedged' || steps.m.outputs.mode == 'probe' || steps.m.outputs.mode == 'hedged_us'
         run: python3 -m pip install -q -r requirements.txt
       - if: steps.m.outputs.mode == 'dev'
         run: python3 -m tradelab.round4
@@ -44,9 +44,11 @@ jobs:
         run: python3 -m tradelab.round4 --hedged
       - if: steps.m.outputs.mode == 'probe'
         run: python3 -m tradelab.round4 --probe
-      - if: steps.m.outputs.mode == 'dev' || steps.m.outputs.mode == 'final' || steps.m.outputs.mode == 'inspect' || steps.m.outputs.mode == 'hedged' || steps.m.outputs.mode == 'probe'
+      - if: steps.m.outputs.mode == 'hedged_us'
+        run: python3 -m tradelab.round4 --hedged-us
+      - if: steps.m.outputs.mode == 'dev' || steps.m.outputs.mode == 'final' || steps.m.outputs.mode == 'inspect' || steps.m.outputs.mode == 'hedged' || steps.m.outputs.mode == 'probe' || steps.m.outputs.mode == 'hedged_us'
         run: python3 -m tradelab.dashboard
-      - if: steps.m.outputs.mode == 'dev' || steps.m.outputs.mode == 'final' || steps.m.outputs.mode == 'inspect' || steps.m.outputs.mode == 'hedged' || steps.m.outputs.mode == 'probe'
+      - if: steps.m.outputs.mode == 'dev' || steps.m.outputs.mode == 'final' || steps.m.outputs.mode == 'inspect' || steps.m.outputs.mode == 'hedged' || steps.m.outputs.mode == 'probe' || steps.m.outputs.mode == 'hedged_us'
         name: Commit results
         run: |
           git config user.name "github-actions[bot]"

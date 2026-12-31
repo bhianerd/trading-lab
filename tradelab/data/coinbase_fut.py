@@ -44,14 +44,14 @@ def intx_funding_daily(instrument: str, since: str = "2022-01-01") -> pd.Series:
 
 def us_perp_ids() -> dict[str, str]:
     """Product ids of Coinbase's US perpetual-style futures, by coin (e.g. {'BTC': 'BIP-20DEC30-CDE'})."""
-    js = get_json(f"{ADV}/products?product_type=FUTURE&contract_expiry_type=PERPETUAL", cache=False) or {}
+    js = get_json(f"{ADV}/products?product_type=FUTURE", cache=False) or {}
     out = {}
     for p in js.get("products", []):
         pid = str(p.get("product_id", ""))
         det = p.get("future_product_details") or {}
         root = str(det.get("contract_root_unit") or det.get("group_description") or p.get("display_name") or "").upper()
         for coin, code in (("BTC", "BIP"), ("ETH", "ETP")):
-            if coin not in out and (pid.startswith(code + "-") or (coin in root and "PERP" in root)):
+            if coin not in out and pid.startswith(code + "-"):
                 out[coin] = pid
     return out
 
@@ -75,8 +75,9 @@ def candles_daily(product_id: str, start: str, end: str) -> pd.Series:
 
 def us_perp_funding_estimate(coin: str, perp_id: str, start: str, end: str) -> pd.Series:
     """Daily funding estimated from the US perp's premium over Coinbase spot (7-day average of daily close premiums)."""
+    from .coinbase import candles as spot_candles
     perp = candles_daily(perp_id, start, end)
-    spot = candles_daily(f"{coin}-USD", start, end)
+    spot = spot_candles(f"{coin}-USD", start, end)["close"]
     if perp.empty or spot.empty:
         return pd.Series(dtype=float)
     prem = (perp / spot.reindex(perp.index) - 1).dropna()
