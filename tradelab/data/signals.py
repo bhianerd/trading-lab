@@ -69,6 +69,15 @@ def fear_greed() -> pd.Series:
 
 
 STOOQ = {"SP500": "^spx", "VIXCLS": "^vix", "DTWEXBGS": "dx.f"}
+YAHOO = {"SP500": "^GSPC", "VIXCLS": "^VIX", "DTWEXBGS": "DX-Y.NYB"}
+
+
+def _yahoo(sym: str) -> pd.Series:
+    url = f"https://query1.finance.yahoo.com/v8/finance/chart/{urllib.parse.quote(sym)}?range=10y&interval=1d"
+    js = get_json(url, cache=False)
+    res = js["chart"]["result"][0]
+    s = pd.Series(res["indicators"]["quote"][0]["close"], index=pd.to_datetime(res["timestamp"], unit="s", utc=True), dtype=float)
+    return _daily(s.dropna())
 TREASURY = {"DTB3": ("daily_treasury_bill_rates", "13 WEEKS BANK DISCOUNT"), "DGS10": ("daily_treasury_yield_curve", "10 Yr")}
 
 
@@ -109,7 +118,13 @@ def fred(series_id: str) -> pd.Series:
     except Exception as e:  # noqa: BLE001
         print(f"FRED {series_id} unavailable ({e}); trying a backup source")
     if series_id in STOOQ:
-        return _stooq(STOOQ[series_id])
+        for fn, key in ((_stooq, STOOQ), (_yahoo, YAHOO)):
+            try:
+                out = fn(key[series_id])
+                if len(out) > 100:
+                    return out
+            except Exception as e:  # noqa: BLE001
+                print(f"backup for {series_id} failed: {e}")
     if series_id in TREASURY:
         return _treasury(*TREASURY[series_id])
     raise RuntimeError(f"no source for {series_id}")

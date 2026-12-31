@@ -109,7 +109,7 @@ def build_features(d: dict, end: str) -> pd.DataFrame:
     attempt("dollar_30d", lambda: SG.fred("DTWEXBGS").pct_change(21, fill_method=None), lag=1)
     attempt("yield10_30d", lambda: SG.fred("DGS10").diff(21), lag=1)
     put("btc_vol_30d", btc.pct_change(fill_method=None).rolling(30, min_periods=20).std() * math.sqrt(365))
-    F = pd.DataFrame(f)
+    F = pd.DataFrame(f).replace([np.inf, -np.inf], np.nan)
     cut = pd.Timestamp(end, tz="UTC") + pd.Timedelta(days=1)
     F = F[F.index < cut]
     print("signals loaded:", {c: int(F[c].notna().sum()) for c in F.columns})
@@ -126,7 +126,7 @@ def load(final: bool) -> dict:
     d = S.load(final)
     end = (pd.Timestamp.today(tz="UTC") - pd.Timedelta(days=1)).strftime("%Y-%m-%d") if final else "2025-12-31"
     d["F"] = build_features(d, end)
-    d["Z"] = {n: d["F"].apply(lambda c: zs(c, n)) for n in (90, 365)}
+    d["Z"] = {n: d["F"].apply(lambda c: zs(c, n)).replace([np.inf, -np.inf], np.nan).clip(-10, 10) for n in (90, 365)}
     try:
         d["tbill"] = SG.fred("DTB3")
     except Exception as e:  # noqa: BLE001
