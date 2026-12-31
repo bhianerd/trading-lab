@@ -57,32 +57,49 @@ Share of variants with positive train Sharpe (vs T-bills): 54%. Median train Sha
 | 29 | trend | `{"asset": "BTCUSDT", "signal": "sma", "a": 150, "b": null, "long_short": true, "vol_target": 0.6, "leverage": 2}` | 63% | 0.94 | -70% | -48% | -0.42 | 0.00 |
 | 30 | trend | `{"asset": "BTCUSDT", "signal": "sma", "a": 150, "b": null, "long_short": true, "vol_target": null, "leverage": 2}` | 61% | 0.94 | -70% | -49% | -0.43 | 0.00 |
 
-## Final picks
+Protocol pick (top 30, positive 2025): xs_momentum {"lookback": 56, "q": 0.1, "rebalance": "ME", "side": "long_short", "btc_filter": true, "universe": 100}
 
-- **xs_momentum {"lookback": 56, "q": 0.1, "rebalance": "ME", "side": "long_short", "btc_filter": true, "universe": 100}**: train 23%/yr (worst drop -14%), 2025 5%, deflated Sharpe 0.00
+## Candidates for the 2026 check (declared before 2026 was loaded)
 
-## $100 invested Jan 2022, value at the end of each quarter (after costs)
+- **Trend ensemble, 5 coins, 0.15% per trade**: 2022-24 22%/yr (worst drop -19%), 2025 5%
+  - **2026 holdout**: -1.2%, worst drop -15%
+- **Trend ensemble, 5 coins, 0.70% per trade**: 2022-24 11%/yr (worst drop -30%), 2025 -4%
+  - **2026 holdout**: -8.1%, worst drop -16%
+- **xs_momentum {"lookback": 56, "q": 0.1, "rebalance": "ME", "side": "long_short", "btc_filter": true, "universe": 100}**: 2022-24 23%/yr (worst drop -14%), 2025 5%
+  - **2026 holdout**: 34.1%, worst drop -11%
+- **trend {"asset": "BTCUSDT", "signal": "sma", "a": 200, "b": null, "long_short": false, "vol_target": null, "leverage": 1}**: 2022-24 43%/yr (worst drop -29%), 2025 -20%
+  - **2026 holdout**: 1.4%, worst drop -18%
+- **vol_regime {"asset": "BTCUSDT", "ewma_lambda": 0.97, "vol_quantile": 0.7, "with_trend": true}**: 2022-24 35%/yr (worst drop -30%), 2025 1%
+  - **2026 holdout**: -1.2%, worst drop -14%
+- **factor {"factors": "low_funding", "q": 0.1, "side": "long_short"}**: 2022-24 19%/yr (worst drop -33%), 2025 -4%
+  - **2026 holdout**: -59.2%, worst drop -68%
+- BTC buy and hold, 2026: -32.0%, worst drop -40%
 
-Columns: BTC = BTC buy and hold; Pick 1 = xs_momentum {"lookback": 56, "q": 0.1, "rebalance": "ME", "side": "long_short", "btc_filter": true, "universe": 100}
+## $100 invested Jan 2022, value at the end of each quarter (after costs) — 2026 is the holdout
+
+Columns: BTC = BTC buy and hold; S1 = Trend ensemble, 5 coins, 0.15% per trade; S2 = Trend ensemble, 5 coins, 0.70% per trade; S3 = xs_momentum {"lookback": 56, "q": 0.1, "rebalance": "ME", "side": "long_short", "btc_filter": true, "universe": 100}; S4 = trend {"asset": "BTCUSDT", "signal": "sma", "a": 200, "b": null, "long_short": false, "vol_target": null, "leverage": 1}; S5 = vol_regime {"asset": "BTCUSDT", "ewma_lambda": 0.97, "vol_quantile": 0.7, "with_trend": true}; S6 = factor {"factors": "low_funding", "q": 0.1, "side": "long_short"}
 Every month is in results/sweep_100_dollars_monthly.csv.
 
-| month | BTC | Pick 1 |
-|---|---|---|
-| 2022-03 | $98 | $97 |
-| 2022-06 | $43 | $101 |
-| 2022-09 | $42 | $97 |
-| 2022-12 | $36 | $100 |
-| 2023-03 | $62 | $94 |
-| 2023-06 | $66 | $111 |
-| 2023-09 | $58 | $118 |
-| 2023-12 | $92 | $131 |
-| 2024-03 | $154 | $146 |
-| 2024-06 | $136 | $164 |
-| 2024-09 | $137 | $173 |
-| 2024-12 | $202 | $186 |
-| 2025-03 | $179 | $178 |
-| 2025-06 | $232 | $165 |
-| 2025-09 | $247 | $169 |
-| 2025-12 | $190 | $195 |
+| month | BTC | S1 | S2 | S3 | S4 | S5 | S6 |
+|---|---|---|---|---|---|---|---|
+| 2022-03 | $98 | $98 | $97 | $97 | $100 | $107 | $108 |
+| 2022-06 | $43 | $91 | $88 | $101 | $100 | $90 | $113 |
+| 2022-09 | $42 | $88 | $84 | $97 | $100 | $81 | $101 |
+| 2022-12 | $36 | $81 | $76 | $100 | $100 | $79 | $102 |
+| 2023-03 | $62 | $91 | $84 | $94 | $140 | $123 | $103 |
+| 2023-06 | $66 | $86 | $77 | $111 | $148 | $110 | $100 |
+| 2023-09 | $58 | $84 | $72 | $118 | $125 | $95 | $123 |
+| 2023-12 | $92 | $114 | $96 | $131 | $181 | $135 | $119 |
+| 2024-03 | $154 | $163 | $134 | $146 | $289 | $214 | $127 |
+| 2024-06 | $136 | $150 | $120 | $164 | $248 | $203 | $120 |
+| 2024-09 | $137 | $143 | $111 | $173 | $214 | $188 | $107 |
+| 2024-12 | $202 | $181 | $137 | $186 | $293 | $244 | $170 |
+| 2025-03 | $179 | $167 | $124 | $178 | $225 | $235 | $179 |
+| 2025-06 | $232 | $169 | $123 | $165 | $256 | $264 | $244 |
+| 2025-09 | $247 | $206 | $146 | $169 | $268 | $249 | $172 |
+| 2025-12 | $190 | $190 | $132 | $195 | $235 | $246 | $163 |
+| 2026-03 | $148 | $184 | $126 | $195 | $235 | $246 | $147 |
+| 2026-06 | $127 | $178 | $118 | $223 | $235 | $222 | $109 |
+| 2026-09 | $181 | $215 | $140 | $244 | $281 | $269 | $111 |
 
-Best and worst month: BTC: best +44%, worst -37%; Pick 1: best +19%, worst -16%
+Best and worst month: BTC: best +44%, worst -37%; S1: best +32%, worst -9%; S2: best +31%, worst -10%; S3: best +19%, worst -16%; S4: best +42%, worst -18%; S5: best +43%, worst -16%; S6: best +36%, worst -40%
