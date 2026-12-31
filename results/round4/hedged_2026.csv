@@ -1,0 +1,30 @@
+trade,kind,funding_source,return_2022_24,return_2025,return_2026,worst_drop_2026
+T-bills,baseline,-,0.04156212099859258,0.042063855263632544,0.03905464983428386,0.0
+"BTC held, same amount shorted on a US future",us_carry,binance,0.07259492401536471,0.04995286452568637,0.03335754849728012,-0.001499459715535889
+"BTC held, same amount shorted on a US future",us_carry,coinbase_international,0.07259492401536471,0.04995286452568637,0.03335754849728012,-0.001499459715535889
+"BTC held, same amount shorted on a US future",us_carry,coinbase_us,0.07259492401536471,0.04995286452568637,0.03335754849728012,-0.001499459715535889
+"BTC held, same amount shorted on a US future, paused when funding turns negative",us_carry,binance,0.06825657261826712,0.04995286452568637,0.028682424858629263,-0.005903063332072689
+"BTC held, same amount shorted on a US future, paused when funding turns negative",us_carry,coinbase_international,0.06825657261826712,0.04995286452568637,0.028682424858629263,-0.005903063332072689
+"BTC held, same amount shorted on a US future, paused when funding turns negative",us_carry,coinbase_us,0.06825657261826712,0.04995286452568637,0.028682424858629263,-0.005903063332072689
+"ETH held, same amount shorted on a US future",us_carry,binance,0.06739374624938654,0.04839720638932721,0.024894212832025087,-0.002023812004346537
+"ETH held, same amount shorted on a US future",us_carry,coinbase_international,0.06739374624938654,0.04839720638932721,0.024894212832025087,-0.002023812004346537
+"ETH held, same amount shorted on a US future",us_carry,coinbase_us,0.06739374624938654,0.04839720638932721,0.024894212832025087,-0.002023812004346537
+"ETH held, same amount shorted on a US future, paused when funding turns negative",us_carry,binance,0.058892885700847275,0.04839720638932721,0.01950311075164146,-0.0075251683050185925
+"ETH held, same amount shorted on a US future, paused when funding turns negative",us_carry,coinbase_international,0.058892885700847275,0.04839720638932721,0.01950311075164146,-0.0075251683050185925
+"ETH held, same amount shorted on a US future, paused when funding turns negative",us_carry,coinbase_us,0.058892885700847275,0.04839720638932721,0.01950311075164146,-0.0075251683050185925
+"Staked ETH held, same amount shorted on a US future, 25% staking commission",us_carry,binance,0.09065416293712691,0.06512847456904125,0.03901588274785017,-0.0007312366743502663
+"Staked ETH held, same amount shorted on a US future, 25% staking commission",us_carry,coinbase_international,0.09065416293712691,0.06512847456904125,0.03901588274785017,-0.0007312366743502663
+"Staked ETH held, same amount shorted on a US future, 25% staking commission",us_carry,coinbase_us,0.09065416293712691,0.06512847456904125,0.03901588274785017,-0.0007312366743502663
+"Staked ETH held, same amount shorted on a US future, 25% staking commission, paused when funding turns negative",us_carry,binance,0.0802524839714478,0.06512847456904125,0.02991868033575118,-0.006431631511396585
+"Staked ETH held, same amount shorted on a US future, 25% staking commission, paused when funding turns negative",us_carry,coinbase_international,0.0802524839714478,0.06512847456904125,0.02991868033575118,-0.006431631511396585
+"Staked ETH held, same amount shorted on a US future, 25% staking commission, paused when funding turns negative",us_carry,coinbase_us,0.0802524839714478,0.06512847456904125,0.02991868033575118,-0.006431631511396585
+"Staked ETH held, same amount shorted on a US future, 35% staking commission",us_carry,binance,0.08752381070906501,0.0628823478941003,0.03712184348833403,-0.0008437227575249784
+"Staked ETH held, same amount shorted on a US future, 35% staking commission",us_carry,coinbase_international,0.08752381070906501,0.0628823478941003,0.03712184348833403,-0.0008437227575249784
+"Staked ETH held, same amount shorted on a US future, 35% staking commission",us_carry,coinbase_us,0.08752381070906501,0.0628823478941003,0.03712184348833403,-0.0008437227575249784
+"Staked ETH held, same amount shorted on a US future, 35% staking commission, paused when funding turns negative",us_carry,binance,0.07737990781732917,0.0628823478941003,0.028523839125532913,-0.006577503553169106
+"Staked ETH held, same amount shorted on a US future, 35% staking commission, paused when funding turns negative",us_carry,coinbase_international,0.07737990781732917,0.0628823478941003,0.028523839125532913,-0.006577503553169106
+"Staked ETH held, same amount shorted on a US future, 35% staking commission, paused when funding turns negative",us_carry,coinbase_us,0.07737990781732917,0.0628823478941003,0.028523839125532913,-0.006577503553169106
+"Bitcoin ETF held, CME futures shorted, 30% cash buffer",cme_basis,CME prices,-0.0004771465654844764,-0.006241735099506207,-0.009743876312961697,-0.01032096350615297
+"Bitcoin ETF held, CME futures shorted, 50% cash buffer",cme_basis,CME prices,0.0050298055565420885,6.867944569455275e-05,-0.0033710411235906568,-0.005276046992086725
+"Bitcoin ETF held, CME futures shorted, 30% cash buffer, only when the premium beats T-bills by 1%+",cme_basis,CME prices,0.044923040771303935,0.04619769663863016,0.039551325744583865,-0.0009325249261141755
+"Bitcoin ETF held, CME futures shorted, 50% cash buffer, only when the premium beats T-bills by 1%+",cme_basis,CME prices,0.04447446134199007,0.045645727542805714,0.0394851567063248,-0.0007948549359656498

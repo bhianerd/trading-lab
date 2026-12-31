@@ -1,0 +1,15 @@
+{
+ "declared": "2026-12-31",
+ "coverage": {
+  "BTC": {
+   "coinbase_international_from": null,
+   "coinbase_us_perp": null,
+   "coinbase_us_from": null
+  },
+  "ETH": {
+   "coinbase_international_from": null,
+   "coinbase_us_perp": null,
+   "coinbase_us_from": null
+  }
+ }
+}

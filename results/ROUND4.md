@@ -63,3 +63,39 @@ Variants this round: 8,502; all variants since round 1: 12,270. Best deflated pr
 | evolve {"buffer": true, "conds": [{"op": ">", "signal": "chop", "thr": 0.3, "z": "raw"}, {"op": ">", "signal": "top_trader_ls", "thr": 0.0, "z": 90}], "exposure": "binary", "hedge": 0.0, "rebalance": "W", "signal": "lowvol_90", "top": 0.2, "tvol": 0.4, "universe": 100, "weight": "equal"} | share of 200 random picks that beat it | 0.150 | 0.495 |
 | evolve_4fold {"buffer": false, "conds": [{"op": "<", "signal": "btc_trend", "thr": 0.2, "z": "raw"}, {"op": "<", "signal": "crowd_ls", "thr": 2.0, "z": 365}], "exposure": "binary", "hedge": 0.0, "rebalance": "2W", "signal": "resid_56", "top": 0.5, "tvol": null, "universe": 5, "weight": "volume"} | share of 200 random picks that beat it | 0.390 | 0.570 |
 | evolve_4fold {"buffer": true, "conds": [{"op": "<", "signal": "btc_trend", "thr": 0.2, "z": "raw"}, {"op": "<", "signal": "crowd_ls", "thr": 2.0, "z": 365}], "exposure": "binary", "hedge": 0.0, "rebalance": "2W", "signal": "vtrend_60", "top": 0.5, "tvol": null, "universe": 5, "weight": "volume"} | share of 200 random picks that beat it | 0.290 | 0.250 |
+
+## Hedged trades: one-time 2026 test (declared 2026-12-31)
+
+| trade | kind | funding_source | return_2022_24 | return_2025 | return_2026 | worst_drop_2026 |
+|---|---|---|---|---|---|---|
+| T-bills | baseline | - | 0.042 | 0.042 | 0.039 | 0.000 |
+| BTC held, same amount shorted on a US future | us_carry | binance | 0.073 | 0.050 | 0.033 | -0.001 |
+| BTC held, same amount shorted on a US future | us_carry | coinbase_international | 0.073 | 0.050 | 0.033 | -0.001 |
+| BTC held, same amount shorted on a US future | us_carry | coinbase_us | 0.073 | 0.050 | 0.033 | -0.001 |
+| BTC held, same amount shorted on a US future, paused when funding turns negative | us_carry | binance | 0.068 | 0.050 | 0.029 | -0.006 |
+| BTC held, same amount shorted on a US future, paused when funding turns negative | us_carry | coinbase_international | 0.068 | 0.050 | 0.029 | -0.006 |
+| BTC held, same amount shorted on a US future, paused when funding turns negative | us_carry | coinbase_us | 0.068 | 0.050 | 0.029 | -0.006 |
+| ETH held, same amount shorted on a US future | us_carry | binance | 0.067 | 0.048 | 0.025 | -0.002 |
+| ETH held, same amount shorted on a US future | us_carry | coinbase_international | 0.067 | 0.048 | 0.025 | -0.002 |
+| ETH held, same amount shorted on a US future | us_carry | coinbase_us | 0.067 | 0.048 | 0.025 | -0.002 |
+| ETH held, same amount shorted on a US future, paused when funding turns negative | us_carry | binance | 0.059 | 0.048 | 0.020 | -0.008 |
+| ETH held, same amount shorted on a US future, paused when funding turns negative | us_carry | coinbase_international | 0.059 | 0.048 | 0.020 | -0.008 |
+| ETH held, same amount shorted on a US future, paused when funding turns negative | us_carry | coinbase_us | 0.059 | 0.048 | 0.020 | -0.008 |
+| Staked ETH held, same amount shorted on a US future, 25% staking commission | us_carry | binance | 0.091 | 0.065 | 0.039 | -0.001 |
+| Staked ETH held, same amount shorted on a US future, 25% staking commission | us_carry | coinbase_international | 0.091 | 0.065 | 0.039 | -0.001 |
+| Staked ETH held, same amount shorted on a US future, 25% staking commission | us_carry | coinbase_us | 0.091 | 0.065 | 0.039 | -0.001 |
+| Staked ETH held, same amount shorted on a US future, 25% staking commission, paused when funding turns negative | us_carry | binance | 0.080 | 0.065 | 0.030 | -0.006 |
+| Staked ETH held, same amount shorted on a US future, 25% staking commission, paused when funding turns negative | us_carry | coinbase_international | 0.080 | 0.065 | 0.030 | -0.006 |
+| Staked ETH held, same amount shorted on a US future, 25% staking commission, paused when funding turns negative | us_carry | coinbase_us | 0.080 | 0.065 | 0.030 | -0.006 |
+| Staked ETH held, same amount shorted on a US future, 35% staking commission | us_carry | binance | 0.088 | 0.063 | 0.037 | -0.001 |
+| Staked ETH held, same amount shorted on a US future, 35% staking commission | us_carry | coinbase_international | 0.088 | 0.063 | 0.037 | -0.001 |
+| Staked ETH held, same amount shorted on a US future, 35% staking commission | us_carry | coinbase_us | 0.088 | 0.063 | 0.037 | -0.001 |
+| Staked ETH held, same amount shorted on a US future, 35% staking commission, paused when funding turns negative | us_carry | binance | 0.077 | 0.063 | 0.029 | -0.007 |
+| Staked ETH held, same amount shorted on a US future, 35% staking commission, paused when funding turns negative | us_carry | coinbase_international | 0.077 | 0.063 | 0.029 | -0.007 |
+| Staked ETH held, same amount shorted on a US future, 35% staking commission, paused when funding turns negative | us_carry | coinbase_us | 0.077 | 0.063 | 0.029 | -0.007 |
+| Bitcoin ETF held, CME futures shorted, 30% cash buffer | cme_basis | CME prices | -0.000 | -0.006 | -0.010 | -0.010 |
+| Bitcoin ETF held, CME futures shorted, 50% cash buffer | cme_basis | CME prices | 0.005 | 0.000 | -0.003 | -0.005 |
+| Bitcoin ETF held, CME futures shorted, 30% cash buffer, only when the premium beats T-bills by 1%+ | cme_basis | CME prices | 0.045 | 0.046 | 0.040 | -0.001 |
+| Bitcoin ETF held, CME futures shorted, 50% cash buffer, only when the premium beats T-bills by 1%+ | cme_basis | CME prices | 0.044 | 0.046 | 0.039 | -0.001 |
+
+Funding data coverage: {"BTC": {"coinbase_international_from": null, "coinbase_us_perp": null, "coinbase_us_from": null}, "ETH": {"coinbase_international_from": null, "coinbase_us_perp": null, "coinbase_us_from": null}}
