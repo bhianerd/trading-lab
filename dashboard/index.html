@@ -171,6 +171,17 @@
     </div>
   </section>
 
+  <section class="card" id="round7-card" data-embeddable>
+    <h2>Round 7: strategies from public GitHub repos</h2>
+    <p class="muted">The best-known strategies in awesome-systematic-trading, quant-trading, freqtrade-strategies and Jesse's examples, with each repo's default settings, long only, on Coinbase (0.60% a trade) or ETFs (0.05%). Earlier years are 2018-21 for crypto and 2005-21 for ETFs. Each strategy name links to its source.</p>
+    <div class="tablewrap">
+      <table data-source="round7_public" data-row-key="strategy">
+        <thead><tr><th data-field="strategy">Strategy</th><th data-field="market">Market</th><th class="n" data-field="per_year_2022_24">Per year, 2022 to 2024</th><th class="n" data-field="per_year_2025">2025</th><th class="n" data-field="per_year_early">Per year, earlier years</th><th class="n" data-field="worst_drop_2022_25">Worst drop, 2022 to 2025</th><th data-field="verdict">Verdict</th></tr></thead>
+        <tbody data-draw="round7_public"></tbody>
+      </table>
+    </div>
+  </section>
+
   <section class="card" id="round6-card" data-embeddable>
     <h2>Round 6: Codex's ideas</h2>
     <p class="muted">A second model, Codex, read the earlier rounds and proposed these. Each was written down as one fixed rule before any return was computed, then run once on Coinbase prices (0.60% a trade; the last two use stock ETFs). "At taker fees" means 1.20% a trade.</p>
@@ -676,6 +687,16 @@ TL.simple = (id, cols) => dash.draw(id, (tb) => {
       else if (kind === 'num3') TL.pctCell(tr, v, d3.format('+.3f'));
       else if (kind === 'int') TL.cell(tr, v == null ? '—' : d3.format(',')(v), 'n');
       else if (kind === 'corr') TL.cell(tr, v == null ? '—' : d3.format('.2f')(v), 'n');
+      else if (kind && kind.startsWith('link:')) {
+        const td = document.createElement('td');
+        const url = String(r[kind.slice(5)] || '');
+        if (url.startsWith('https://github.com/')) {
+          const a = document.createElement('a');
+          a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = v == null ? '' : String(v);
+          td.append(a);
+        } else td.textContent = v == null ? '' : String(v);
+        tr.append(td);
+      }
       else TL.cell(tr, v == null ? '' : String(v));
     });
     tb.append(tr);
@@ -699,6 +720,7 @@ TL.simple('round5_families', [['family'], ['versions', 'int'], ['beat_tbills_bot
 TL.simple('round5_top', [['strategy'], ['yearly_2022_24', 'pct'], ['worst_drop_2022_24', 'dd'], ['return_2025', 'pct'], ['worst_drop_2025', 'dd']]);
 TL.simple('round5_candidates', [['strategy'], ['yearly_2022_24', 'pct'], ['worst_drop_2022_24', 'dd'], ['return_2025', 'pct'], ['return_2026', 'pct'], ['worst_drop_2026', 'dd']]);
 TL.simple('round5_switch_luck', [['check'], ['per_year_2005_21', 'pct'], ['per_year_2022_25', 'pct'], ['per_year_2026', 'pct'], ['worst_drop_2005_26', 'dd']]);
+TL.simple('round7_public', [['strategy', 'link:repo'], ['market'], ['per_year_2022_24', 'pct'], ['per_year_2025', 'pct'], ['per_year_early', 'pct'], ['worst_drop_2022_25', 'dd'], ['verdict']]);
 TL.simple('round6_ideas', [['idea'], ['days_in_market', 'share'], ['per_year_2018_21', 'pct'], ['per_year_2022_24', 'pct'], ['per_year_2025', 'pct'], ['per_year_2026', 'pct'], ['stressed_per_year_2018_26', 'pct'], ['worst_drop_stressed', 'dd'], ['verdict']]);
 TL.simple('round5_luck', [['strategy'], ['check'], ['return_2022_25', 'pct'], ['return_2026', 'pct']]);
 TL.simple('lean', [['period'], ['LEAN_total_return', 'pct'], ['ours_total_return', 'pct'], ['daily_correlation', 'corr']]);
