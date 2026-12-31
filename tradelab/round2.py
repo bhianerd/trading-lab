@@ -165,10 +165,12 @@ def cond_series(d, c) -> pd.Series:
     return s & z.notna()
 
 
-def run_long_flat(d, asset, on: pd.Series) -> pd.Series:
+def run_long_flat(d, asset, on: pd.Series, cost_bps: float = COST, spot: bool = False) -> pd.Series:
+    """Hold `asset` while `on`, else cash. Perpetual by default (pays funding); spot=True holds the coin itself."""
     close = d["close"][asset]
     pos = on.reindex(close.index).fillna(False).astype(float)
-    return S._single(pos, close, d["funding"][asset], COST)
+    fund = d["funding"][asset] * (0.0 if spot else 1.0)
+    return S._single(pos, close, fund, cost_bps)
 
 
 def rule_variants(d):
@@ -282,7 +284,8 @@ def evolve(d, pop_size=60, generations=18, seed=7):
     seen = {}
 
     def key(p):
-        return json.dumps(p, sort_keys=True)
+        q = {"asset": p["asset"], "conds": sorted(p["conds"], key=lambda c: json.dumps(c, sort_keys=True))}
+        return json.dumps(q, sort_keys=True)
 
     def evaluate(p):
         k = key(p)
@@ -534,8 +537,14 @@ def cmd_dev():
 
     # candidates for the one-time 2026 check, chosen by a rule fixed here, before any 2026 data is loaded:
     # the 3 best round-2 variants by 2022-24 risk-adjusted return that also beat T-bills in 2022-24 and in 2025
-    pool = df[(df.family != "momentum_leader") & (df.train_cagr > RF) & (df.val_cagr > RF)]
-    cands = pool.sort_values("train_sharpe", ascending=False).head(3)
+    def canon(r):
+        p = json.loads(r.params)
+        if "conds" in p:
+            p["conds"] = sorted(p["conds"], key=lambda c: json.dumps(c, sort_keys=True))
+        return r.family + json.dumps(p, sort_keys=True)
+    pool = df[(df.family != "momentum_leader") & (df.train_cagr > RF) & (df.val_cagr > RF)].copy()
+    pool["key"] = pool.apply(canon, axis=1)
+    cands = pool.drop_duplicates("key").sort_values("train_sharpe", ascending=False).head(3)
     CAND.write_text(json.dumps([{"family": r.family, "params": json.loads(r.params)} for r in cands.itertuples()], indent=1))
 
     # $100 month by month for the leader, the top candidates and the yield baselines
@@ -593,15 +602,29 @@ def cmd_final():
     rows = []
     for c in cands:
         k = (c["family"], json.dumps(c["params"], sort_keys=True))
+        us = None
         if c["family"] == "evolved_rule":
             p = c["params"]
-            r = run_long_flat(d, p["asset"], pd.concat([cond_series(d, x) for x in p["conds"]], axis=1).all(axis=1))
+            on = pd.concat([cond_series(d, x) for x in p["conds"]], axis=1).all(axis=1)
+            r = run_long_flat(d, p["asset"], on)
+            us = run_long_flat(d, p["asset"], on, cost_bps=60.0, spot=True)  # the same rule on Coinbase spot at 0.60%
         else:
             r = lookup[k]()
         h = S.window(r, S.HOLD)
         s = stats(h, 365, RF) if len(h) > 30 else {}
-        rows.append({"family": c["family"], "params": json.dumps(c["params"]), "return_2026": float((1 + h).prod() - 1),
-                     "worst_drop_2026": s.get("max_drawdown", np.nan)})
+        row = {"family": c["family"], "params": json.dumps(c["params"]), "return_2026": float((1 + h).prod() - 1),
+               "worst_drop_2026": s.get("max_drawdown", np.nan), "days_in_market_2026": int((S.window(r, S.HOLD) != 0).sum())}
+        if us is not None:
+            hu = S.window(us, S.HOLD)
+            row["return_2026_us_spot_0.60pct"] = float((1 + hu).prod() - 1)
+            for name, w in (("2022_24", S.TRAIN), ("2025", S.VAL)):
+                x = S.window(us, w)
+                row[f"us_spot_{name}"] = float((1 + x).prod() ** (365 / max(len(x), 1)) - 1) if name == "2022_24" else float((1 + x).prod() - 1)
+        rows.append(row)
+    btc = S.window(d["close"]["BTCUSDT"].pct_change(fill_method=None).fillna(0.0), S.HOLD)
+    eth = S.window(d["close"]["ETHUSDT"].pct_change(fill_method=None).fillna(0.0), S.HOLD)
+    rows.append({"family": "benchmark", "params": "ETH buy and hold", "return_2026": float((1 + eth).prod() - 1)})
+    rows.append({"family": "benchmark", "params": "BTC buy and hold", "return_2026": float((1 + btc).prod() - 1)})
     pd.DataFrame(rows).to_csv(OUT / "holdout_2026.csv", index=False)
     with open(ROOT / "results" / "ROUND2.md", "a") as fh:
         fh.write("\n## 2026 holdout (run once)\n\n" + md(pd.DataFrame(rows), False) + "\n")

@@ -31,32 +31,6 @@
    "asset": "ETHUSDT",
    "conds": [
     {
-     "op": "<",
-     "signal": "oi_change_7d",
-     "thr": 0.0,
-     "z": 365
-    },
-    {
-     "op": "<",
-     "signal": "taker_buy_sell",
-     "thr": 1.0,
-     "z": 90
-    },
-    {
-     "op": "<",
-     "signal": "crowd_ls",
-     "thr": 0.0,
-     "z": 365
-    }
-   ]
-  }
- },
- {
-  "family": "evolved_rule",
-  "params": {
-   "asset": "ETHUSDT",
-   "conds": [
-    {
      "op": ">",
      "signal": "active_addresses_30d",
      "thr": -1.5,
@@ -71,6 +45,32 @@
     {
      "op": "<",
      "signal": "taker_buy_sell",
+     "thr": 1.0,
+     "z": 90
+    }
+   ]
+  }
+ },
+ {
+  "family": "evolved_rule",
+  "params": {
+   "asset": "ETHUSDT",
+   "conds": [
+    {
+     "op": "<",
+     "signal": "crowd_ls",
+     "thr": 0.0,
+     "z": 365
+    },
+    {
+     "op": "<",
+     "signal": "taker_buy_sell",
+     "thr": 1.0,
+     "z": 90
+    },
+    {
+     "op": "<",
+     "signal": "active_addresses_30d",
      "thr": 1.0,
      "z": 90
     }
