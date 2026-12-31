@@ -80,8 +80,8 @@ def snapshot() -> dict:
         row["future_price"] = float(p.get("price") or "nan")
         fund = {k: v for k, v in det.items() if "funding" in k.lower()}
         row["published_funding_fields"] = json.dumps(fund, sort_keys=True)
-        rate = next((v for k, v in fund.items() if k.lower().endswith("funding_rate")), None)
-        interval = next((v for k, v in fund.items() if "interval" in k.lower()), None)
+        rate = next((v for k, v in fund.items() if k.lower().endswith("funding_rate") and v not in (None, "")), None)
+        interval = next((v for k, v in fund.items() if "interval" in k.lower() and v not in (None, "")), None)
         try:
             rate = float(rate) if rate not in (None, "") else None
         except (TypeError, ValueError):
