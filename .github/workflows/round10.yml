@@ -1,0 +1,70 @@
+name: round10
+# Round 10: rechecks of rounds 1-9 and new ideas. Runs on a push to a backtest-* branch when .github/run-round10 lists the
+# parts to run (trend bots cross intraday multi stack). Public data only; never places orders.
+on:
+  push:
+    branches: ["backtest-*"]
+    paths: [".github/run-round10"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [trend, bots, cross, intraday, multi]
+    steps:
+      - uses: actions/checkout@v4
+      - id: m
+        run: |
+          if grep -qw "${{ matrix.part }}" .github/run-round10; then echo "go=yes" >> "$GITHUB_OUTPUT"; fi
+      - if: steps.m.outputs.go == 'yes'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - if: steps.m.outputs.go == 'yes'
+        uses: actions/cache@v4
+        with:
+          path: data/cache
+          key: market-data-round10-${{ matrix.part }}-${{ github.run_id }}
+          restore-keys: |
+            market-data-round10-${{ matrix.part }}-
+            market-data-
+      - if: steps.m.outputs.go == 'yes'
+        run: python3 -m pip install -q -r requirements.txt
+      - if: steps.m.outputs.go == 'yes'
+        run: rm -rf results/round10 && python3 -m tradelab.round10 --part ${{ matrix.part }}
+      - if: steps.m.outputs.go == 'yes'
+        uses: actions/upload-artifact@v4
+        with:
+          name: round10-${{ matrix.part }}
+          path: results/round10
+  finish:
+    needs: run
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: round10-*
+          path: results/round10
+          merge-multiple: true
+      - run: python3 -m pip install -q -r requirements.txt
+      - continue-on-error: true
+        run: if grep -qw stack .github/run-round10; then python3 -m tradelab.round10 --part stack; fi
+      - name: Commit results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add results
+          git diff --cached --quiet && exit 0
+          git commit -m "Round 10 results"
+          for i in 1 2 3 4 5; do git pull --rebase -q && git push && break; sleep $((i * 5)); done
