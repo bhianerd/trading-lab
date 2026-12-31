@@ -4,7 +4,7 @@ name: round9
 on:
   push:
     branches: ["backtest-*"]
-    paths: ["tradelab/round9.py", ".github/run-round9", ".github/workflows/round9.yml"]
+    paths: ["tradelab/round9.py", "tradelab/friend.py", ".github/run-round9", ".github/workflows/round9.yml"]
   workflow_dispatch:
 permissions:
   contents: write

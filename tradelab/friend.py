@@ -10,6 +10,8 @@ What a US account can do, and what's tested here:
      weekly or daily rebalancing; filters: none, Bitcoin above its 50/100/200-day average, or more than half the coins
      above their 50-day average. 0.60% a trade (Coinbase Advanced maker) plus slippage by liquidity; a coin whose
      candles stop is marked down 30%.
+  C. Trend with shorts on the coins with Coinbase US futures: long above an n-day average, short below (or dollars
+     above, short below), weekly; spot prices as the stand-in for the futures before Jul 2025; funding not counted.
   B. Long-short and short-only on Coinbase's US perpetual-style futures, using their real prices since they launched
      (Jul 2025): long the strongest third and short the weakest third, or hold dollars and short only the weakest third.
      0.08% a side; funding not counted (unknown before Coinbase published it).
@@ -176,6 +178,36 @@ def main():
                          "return_2026": ret(r, "2026-01-01", "2026-12-31"),
                          "worst_drop_2026": stats(x26, 365, 0).get("max_drawdown") if len(x26) > 30 else np.nan,
                          "return_2025_h2": ret(r, "2025-07-01", "2025-12-31")})
+            curves[name] = r
+    # C. Trend with shorts on the coins that have Coinbase US futures: long above the n-day average, short below.
+    # Signals and returns come from Coinbase spot prices (the futures track spot; they only exist since Jul 2025).
+    perp_cols = [f"{c}USDT" for c in (perps or {"BTC": 0, "ETH": 0, "SOL": 0}) if f"{c}USDT" in close]
+    for coins, label in ((["BTCUSDT"], "Bitcoin"), (["BTCUSDT", "ETHUSDT"], "Bitcoin and Ether"), (perp_cols, f"the {len(perp_cols)} futures coins")):
+        coins = [c for c in coins if c in close]
+        if not coins:
+            continue
+        C = close[coins]
+        for n, side in itertools.product((20, 50, 100, 200), ("long_short", "short_only")):
+            sma = C.rolling(n, min_periods=n).mean()
+            sig = np.sign(C - sma).shift(1)  # decided at yesterday's close
+            if side == "short_only":
+                sig = sig.clip(upper=0)
+            days = [i for i, t in enumerate(C.index) if t.weekday() == 0]
+            tg = {}
+            for i in days:
+                s_ = sig.iloc[i]
+                live = s_.notna() & C.iloc[i].notna()
+                w = np.zeros(len(coins))
+                if live.sum():
+                    w[live.to_numpy()] = s_[live].to_numpy() / live.sum()
+                tg[i] = w
+            r = simulate(C, tg, PERP_FEE)
+            name = f"{label}: {'long above, short below' if side == 'long_short' else 'short below, dollars above'} the {n}-day average, weekly"
+            x26 = S.window(r, ("2026-01-01", "2026-12-31"))
+            rows.append({"family": "C trend with shorts on Coinbase US futures", "strategy": name, "lookback": n,
+                         "return_2026": ret(r, "2026-01-01", "2026-12-31"),
+                         "worst_drop_2026": stats(x26, 365, 0).get("max_drawdown") if len(x26) > 30 else np.nan,
+                         "per_year_2022_24": per_year(r, "2022-01-01", "2024-12-31"), "return_2025": ret(r, "2025-01-01", "2025-12-31")})
             curves[name] = r
     df = pd.DataFrame(rows).sort_values("return_2026", ascending=False)
     df.to_csv(OUT / "friend.csv", index=False)
