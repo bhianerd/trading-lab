@@ -36,16 +36,18 @@ def _zs(x: pd.Series) -> pd.Series:
 
 
 def target_weights(close: pd.DataFrame, qvol: pd.DataFrame, funding: pd.DataFrame, kind: str,
-                   rebalance: str = "W-MON", q: float = 0.2):
+                   rebalance: str = "W-MON", q: float = 0.2, mom_lookback: int = 28, rev_lookback: int = 1,
+                   factors=None, long_only: bool = False):
     """Return (weights decided at each rebalance close, liquidity rank at that time)."""
     ret = close.pct_change(fill_method=None)
     dv30 = qvol.rolling(30, min_periods=20).mean()
     hist = close.notna().cumsum()
-    mom = close.shift(1) / close.shift(29) - 1
+    mom = close.shift(1) / close.shift(1 + mom_lookback) - 1
     vol = ret.rolling(28, min_periods=20).std()
     fund7 = funding.rolling(7, min_periods=3).mean()
     btc_ret = ret.get("BTCUSDT")
-    resid1 = ret.sub(btc_ret, axis=0) if btc_ret is not None else ret
+    rev_ret = close / close.shift(rev_lookback) - 1
+    resid1 = rev_ret.sub(rev_ret["BTCUSDT"], axis=0) if btc_ret is not None else rev_ret
     if rebalance == "D":
         dates = close.index
     else:
@@ -69,6 +71,16 @@ def target_weights(close: pd.DataFrame, qvol: pd.DataFrame, funding: pd.DataFram
             score = (_zs(mom.loc[d, idx]) - _zs(vol.loc[d, idx]) - _zs(fund7.loc[d, idx].fillna(0))).dropna().sort_values()
             w[score.index[-k:]] = 0.5 / k
             w[score.index[:k]] = -0.5 / k
+        elif kind == "FACTOR":
+            idx = uni.index
+            parts = {"momentum": _zs(mom.loc[d, idx]), "low_vol": -_zs(vol.loc[d, idx]),
+                     "low_funding": -_zs(fund7.loc[d, idx].fillna(0)), "small_size": -_zs(np.log(dv30.loc[d, idx]))}
+            score = sum(parts[f] for f in factors).dropna().sort_values()
+            if long_only:
+                w[score.index[-k:]] = 1.0 / k
+            else:
+                w[score.index[-k:]] = 0.5 / k
+                w[score.index[:k]] = -0.5 / k
         elif kind == "E5":
             s = resid1.loc[d, uni.index].dropna().sort_values()
             w[s.index[:k]] = 0.5 / k   # losers
@@ -167,7 +179,7 @@ def ml_weights(close, qvol, funding, long_only: bool = False, q: float = 0.2, mi
         rows.append(X)
     panel = pd.concat(rows, ignore_index=True)
     W, R = {}, {}
-    months = sorted(set(panel["date"].dt.to_period("M")))
+    months = sorted(set(panel["date"].dt.tz_localize(None).dt.to_period("M")))
     for m in months:
         mstart = m.start_time.tz_localize(close.index.tz)
         train = panel[(panel["date"] + pd.Timedelta(days=8) <= mstart) & panel["y"].notna()]
@@ -176,7 +188,7 @@ def ml_weights(close, qvol, funding, long_only: bool = False, q: float = 0.2, mi
         model = HistGradientBoostingRegressor(max_iter=150, learning_rate=0.05, max_leaf_nodes=15,
                                               min_samples_leaf=200, l2_regularization=1.0, random_state=0)
         model.fit(train[FEATURES], train["y"])
-        test = panel[panel["date"].dt.to_period("M") == m]
+        test = panel[panel["date"].dt.tz_localize(None).dt.to_period("M") == m]
         for d, g in test.groupby("date"):
             score = pd.Series(model.predict(g[FEATURES]), index=g["sym"].values).sort_values()
             k = max(int(len(score) * q), 1)

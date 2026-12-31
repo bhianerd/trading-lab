@@ -1,0 +1,86 @@
+name: sweep
+# Large strategy sweep. Runs on a push to a backtest-* branch when .github/run-sweep says "dev" or "final".
+#  dev   : rank on 2022-24, confirm on 2025 (2026 never loaded)
+#  final : same, plus the one-time 2026 holdout check of the 3 final picks
+on:
+  push:
+    branches: ["backtest-*"]
+    paths-ignore: ["results/**"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    outputs:
+      mode: ${{ steps.m.outputs.mode }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: m
+        run: echo "mode=$(cat .github/run-sweep 2>/dev/null | tr -d '[:space:]')" >> "$GITHUB_OUTPUT"
+  shard:
+    needs: gate
+    if: needs.gate.outputs.mode == 'dev' || needs.gate.outputs.mode == 'final'
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/cache@v4
+        with:
+          path: data/cache
+          key: market-data-sweep-${{ matrix.shard }}-${{ github.run_id }}
+          restore-keys: |
+            market-data-sweep-${{ matrix.shard }}-
+            market-data-sweep-
+            market-data-0-
+            market-data-
+      - run: python3 -m pip install -q -r requirements.txt
+      - run: python3 -m tradelab.sweep run --shard ${{ matrix.shard }}/4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shard-${{ matrix.shard }}
+          path: results/sweep/shard-${{ matrix.shard }}.csv
+  combine:
+    needs: [gate, shard]
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/cache@v4
+        with:
+          path: data/cache
+          key: market-data-sweep-c-${{ github.run_id }}
+          restore-keys: |
+            market-data-sweep-
+            market-data-0-
+            market-data-
+      - uses: actions/download-artifact@v4
+        with:
+          path: results/sweep
+          merge-multiple: true
+      - run: python3 -m pip install -q -r requirements.txt
+      - name: Combine
+        env:
+          MODE: ${{ needs.gate.outputs.mode }}
+        run: |
+          if [ "$MODE" = "final" ]; then python3 -m tradelab.sweep combine --final; else python3 -m tradelab.sweep combine; fi
+      - name: Commit results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add results
+          git diff --cached --quiet && exit 0
+          git commit -m "Sweep results (${{ needs.gate.outputs.mode }})"
+          for i in 1 2 3 4 5; do git pull --rebase -q && git push && break; sleep $((i * 5)); done

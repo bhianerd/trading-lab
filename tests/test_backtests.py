@@ -160,3 +160,44 @@ def test_ml_ranker_only_trains_on_finished_weeks():
     cut = W1.index[W1.index < idx[600] - pd.Timedelta(days=40)]
     assert len(cut) > 10
     pd.testing.assert_frame_equal(W1.loc[cut], W2.loc[cut])
+
+
+def _fake_sweep_data(n_days=1900, n_coins=60, seed=7):
+    rng = np.random.default_rng(seed)
+    idx = pd.date_range("2021-01-01", periods=n_days, freq="D", tz="UTC")
+    cols = ["BTCUSDT", "ETHUSDT", "SOLUSDT", "BNBUSDT", "XRPUSDT", "DOGEUSDT", "ADAUSDT", "LTCUSDT", "LINKUSDT", "AVAXUSDT"]
+    cols += [f"C{i}USDT" for i in range(n_coins - len(cols))]
+    close = pd.DataFrame(100 * np.exp(np.cumsum(rng.normal(0, 0.04, (n_days, len(cols))), axis=0)), index=idx, columns=cols)
+    close.iloc[:400, -10:] = np.nan  # some coins list later
+    qv = pd.DataFrame(rng.uniform(1e6, 1e8, close.shape), index=idx, columns=cols).where(close.notna())
+    fund = pd.DataFrame(rng.normal(0.0004, 0.0004, close.shape), index=idx, columns=cols)
+    hidx = pd.date_range("2021-01-01", periods=n_days * 24, freq="h", tz="UTC")
+    hourly = {s: pd.Series(100 * np.exp(np.cumsum(rng.normal(0, 0.008, len(hidx)))), index=hidx) for s in ("BTCUSDT", "ETHUSDT")}
+    spot = {s: close[s] * 0.999 for s in ("BTCUSDT", "ETHUSDT", "SOLUSDT", "BNBUSDT", "XRPUSDT", "DOGEUSDT")}
+    return {"close": close, "qvol": qv, "funding": fund, "hourly": hourly, "spot": spot,
+            "first_day": close.apply(lambda c: c.first_valid_index())}
+
+
+def test_every_sweep_family_runs_on_synthetic_data():
+    from tradelab import sweep
+    d = _fake_sweep_data()
+    seen = {}
+    for fam, p, f in sweep.all_variants(d):
+        if seen.get(fam, 0) >= 1 or fam == "ml_ranker":
+            continue
+        r = f()
+        m = sweep.metrics(r)
+        assert np.isfinite(m["train_sharpe"]), (fam, p)
+        assert (r > -1.0000001).all(), (fam, p)
+        seen[fam] = seen.get(fam, 0) + 1
+    assert len(seen) == len(sweep.FAMILIES) - 1
+
+
+def test_sweep_size_and_deflated_sharpe():
+    from tradelab import sweep
+    n = sum(1 for _ in sweep.all_variants(_fake_sweep_data(n_days=50, n_coins=12)))
+    assert 2000 < n < 4000
+    # a lone strong result survives one trial but not thousands of trials
+    one = sweep.deflated_sharpe(0.08, 1 + 1, 0.0004, 1000, 0.0, 3.0)
+    many = sweep.deflated_sharpe(0.08, 3000, 0.0004, 1000, 0.0, 3.0)
+    assert one > 0.95 and many < one

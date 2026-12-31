@@ -70,3 +70,12 @@ Every variant tried is listed here, so the final result can be judged against ho
 | 4-5 | Dec 30 2026 | C Kalshi favorites, D Kalshi BTC model | first runs had no data (rate limits, wrong windows); fixed |
 | 6-10 | Dec 31 2026 | E1-E5 multi-coin strategies (top 150 perps) | pending |
 | 11-12 | Dec 31 2026 | E6-E7 gradient-boosted tree ranker, retrained monthly on past weeks only | pending |
+| 13-2539 | Dec 31 2026 | Sweep of 2,527 variants in 11 families (`python -m tradelab.sweep`) | pending |
+
+## The sweep
+
+`tradelab/sweep.py` tests 2,527 variants: trend (4 signal types, long-flat or long-short, vol targets,
+1x-3x leverage), cross-sectional momentum, reversal, factor combinations, the ML ranker, funding carry,
+time-of-day and weekend windows, buying after crashes, new listings, pairs trading, and volatility regimes.
+Every variant is ranked on 2022-2024, the top 30 are checked on 2025, and the best score is deflated for the
+number of variants tried. The 2026 holdout is used once, for the final three picks (`.github/run-sweep` = `final`).
