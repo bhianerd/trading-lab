@@ -27,6 +27,15 @@ All bands, whole sample (reference):
 
 ## D. Kalshi daily Bitcoin contracts vs a spot + volatility model (2h before close)
 
+Options-implied version (Deribit DVOL): Brier score 0.0918 on 1332 contracts.
+
+- **Options-implied model, test half**: margin 0.0c, {"events": 79, "mean_ret_per_bet": -0.2723750795426666, "win_rate": 0.3291139240506329, "t_stat": -3.1966608335001965, "worst_bet": -1.0, "start": "2025-09-23", "end": "2025-12-31"}
+  - margin 0.0c, whole sample: {"events": 163, "mean_ret_per_bet": -0.4138301963405802, "win_rate": 0.26993865030674846, "t_stat": -6.908584671943349, "worst_bet": -1.0, "start": "2025-06-15", "end": "2025-12-31"}
+  - margin 2.0c, whole sample: {"events": 115, "mean_ret_per_bet": -0.455987210862096, "win_rate": 0.26956521739130435, "t_stat": -4.715618061230343, "worst_bet": -1.0, "start": "2025-06-21", "end": "2025-12-31"}
+  - margin 4.0c, whole sample: {"events": 75, "mean_ret_per_bet": -0.722789311277951, "win_rate": 0.17333333333333334, "t_stat": -11.071791798869617, "worst_bet": -1.0, "start": "2025-06-21", "end": "2025-12-31"}
+  - margin 6.0c, whole sample: {"events": 54, "mean_ret_per_bet": -0.6353597747240487, "win_rate": 0.18518518518518517, "t_stat": -4.455203609816847, "worst_bet": -1.0, "start": "2025-06-21", "end": "2025-12-31"}
+  - margin 10.0c, whole sample: {"events": 20, "mean_ret_per_bet": -1.0, "win_rate": 0.0, "t_stat": NaN, "worst_bet": -1.0, "start": "2025-06-29", "end": "2025-12-27"}
+
 Calibration on 1332 contracts (lower is better): Brier score model 0.0903 vs Kalshi mid price 0.0909.
 
 Train/test split at 2025-10-03. Edge margin chosen on train: 0.0c.
