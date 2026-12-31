@@ -48,6 +48,7 @@ REPO = {"awesome": "https://github.com/paperswithbacktest/awesome-systematic-tra
 ETFS = ["SPY", "QQQ", "EFA", "EEM", "IEF", "TLT", "AGG", "GLD", "DBC", "GSG", "VNQ", "OEF",
         "XLK", "XLE", "XLV", "XLF", "XLI", "XLB", "XLY", "XLP", "XLU", "^IRX"]
 EARLY = {"crypto": ("2018-01-01", "2021-12-31"), "etf": ("2005-01-01", "2021-12-31")}
+WEIGHTS: dict = {}  # (strategy, market) -> rebalance weights, for the random-pick luck check
 
 
 # --------------------------------------------------------------------------- data
@@ -316,6 +317,7 @@ def etf_strategies(d):
                 W.loc[t, s] = 1 / len(ok)
         r, expo = run_weights(d, W)
         out.append((name, "awesome", file, "ETFs: " + ", ".join(syms), r, expo))
+        WEIGHTS[(name, "ETFs: " + ", ".join(syms))] = W
 
     rotation("Asset class trend following", "asset-class-trend-following.py", ["SPY", "EFA", "IEF", "VNQ", "GSG"], "sma")
     rotation("Asset class momentum (top 3 of 5)", "asset-class-momentum-rotational-system.py", ["SPY", "EFA", "IEF", "VNQ", "GSG"], "roc")
@@ -332,6 +334,7 @@ def etf_strategies(d):
             W.loc[t, (h.iloc[-1] / h.iloc[0] - 1).idxmax()] = 1.0
     r, expo = run_weights(d, W)
     out.append(("Paired switching (stocks vs bonds, quarterly)", "awesome", "paired-switching.py", "ETFs: SPY, AGG", r, expo))
+    WEIGHTS[("Paired switching (stocks vs bonds, quarterly)", "ETFs: SPY, AGG")] = W
 
     def held_days(name, file, sym, held):
         """held: 1 on each trading day whose return the strategy earns; bought at the previous close."""
@@ -384,6 +387,7 @@ def etf_strategies(d):
             w = (1 / vol[ok]) / (1 / vol[ok]).sum()
             W.loc[t, ok] = w.values
     r, expo = run_weights(d, W)
+    WEIGHTS[("Time-series momentum, long only (8 asset ETFs)", "ETFs: " + ", ".join(syms))] = W
     out.append(("Time-series momentum, long only (8 asset ETFs)", "awesome", "time-series-momentum-effect.py", "ETFs: " + ", ".join(syms), r, expo))
     return out
 
@@ -514,11 +518,18 @@ def evaluate(d, rows):
         name, src, file, label, r, expo = row[:6]
         n = row[6] if len(row) > 6 else None
         kind = "crypto" if label.startswith("Coinbase") else "etf"
+        cal = pd.date_range(r.index[0], r.index[-1], freq="D")
+        if len(r) < len(cal):  # trading-day bars: put them on calendar days so a year counts 365 days
+            r, expo = r.reindex(cal).fillna(0.0), expo.reindex(cal).ffill().fillna(0.0)
+            if kind == "etf":  # idle money at a broker earns T-bills, as in the weight-based ETF strategies
+                r = r + (1 - expo.shift(1).fillna(0.0)) * d["cash"].reindex(cal).fillna(0.0)
         cash = pd.Series(0.0, index=r.index) if kind == "crypto" else d["cash"].reindex(r.index).fillna(0.0)
         tb = d["cash"]
         hold, _ = hold_returns(d, label, r.index)
         f = float(expo.reindex(r.index).fillna(0).loc["2022-01-01":"2025-12-31"].mean())
         matched = f * hold + (1 - f) * cash
+        fe = float(expo.reindex(r.index).fillna(0).loc[EARLY[kind][0]:EARLY[kind][1]].mean() or 0.0)
+        matched_early = fe * hold + (1 - fe) * cash
         rec = {"strategy": name, "source": src, "link": REPO[src] + file, "market": label,
                "time_in_market_2022_25": round(f, 3), "trades": n,
                "per_year_2022_24": per_year(r, "2022-01-01", "2024-12-31"), "per_year_2025": per_year(r, "2025-01-01", "2025-12-31"),
@@ -527,6 +538,7 @@ def evaluate(d, rows):
                "hold_per_year_2022_24": per_year(hold, "2022-01-01", "2024-12-31"), "hold_per_year_2025": per_year(hold, "2025-01-01", "2025-12-31"),
                "matched_per_year_2022_25": per_year(matched, "2022-01-01", "2025-12-31"),
                "per_year_2022_25": per_year(r, "2022-01-01", "2025-12-31"),
+               "matched_per_year_early": per_year(matched_early, *EARLY[kind]),
                "tbills_2022_24": per_year(tb, "2022-01-01", "2024-12-31"), "tbills_2025": per_year(tb, "2025-01-01", "2025-12-31"),
                "tbills_early": per_year(tb, *EARLY[kind])}
         x = S.window(r, ("2022-01-01", "2025-12-31"))
@@ -534,7 +546,8 @@ def evaluate(d, rows):
         rec["worst_drop_2022_25"], rec["sharpe_2022_25"] = st.get("max_drawdown"), st.get("sharpe")
         e = rec["per_year_early"]
         rec["held_up"] = bool(rec["per_year_2022_24"] > rec["tbills_2022_24"] and rec["per_year_2025"] > rec["tbills_2025"]
-                              and (np.isnan(e) or e > rec["tbills_early"]) and rec["per_year_2022_25"] > rec["matched_per_year_2022_25"])
+                              and (np.isnan(e) or (e > rec["tbills_early"] and e > rec["matched_per_year_early"]))
+                              and rec["per_year_2022_25"] > rec["matched_per_year_2022_25"])
         rec["twenty_pct"] = bool(rec["per_year_2022_24"] >= 0.2 and rec["per_year_2025"] >= 0.2)
         out.append(rec)
         keep[(name, label)] = (r, expo, hold, cash)
@@ -556,6 +569,22 @@ def random_timing(r_hold, cash, expo, fee, n=300, seed=7):
     return np.array(res)
 
 
+def random_picks(d, W, n=300, seed=9):
+    """Same rebalance dates and number of funds held, but the funds picked at random."""
+    rng = np.random.default_rng(seed)
+    cols = list(W.columns)
+    k = (W > 0).sum(axis=1).to_numpy()
+    res = []
+    for _ in range(n):
+        Wr = pd.DataFrame(0.0, index=W.index, columns=cols)
+        for i, t in enumerate(W.index):
+            if k[i]:
+                Wr.loc[t, list(rng.choice(cols, size=int(k[i]), replace=False))] = 1.0 / k[i]
+        r, _ = run_weights(d, Wr)
+        res.append(per_year(r, "2022-01-01", "2025-12-31"))
+    return np.array(res)
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     d = load()
@@ -568,7 +597,9 @@ def main():
         r, expo, hold, cash = keep[(rec.strategy, rec.market)]
         fee = CRYPTO_FEE if rec.market.startswith("Coinbase") else ETF_FEE
         e = expo.reindex(r.index).fillna(0.0)
-        null = random_timing(hold, cash, e, fee)
+        W = WEIGHTS.get((rec.strategy, rec.market))
+        null = random_picks(d, W) if W is not None else random_timing(hold, cash, e, fee)
+        df.loc[i, "luck_check"] = "random picks" if W is not None else "random timing"
         df.loc[i, "share_random_timing_beat"] = float((null >= rec.per_year_2022_25).mean())
         x = S.window(r, ("2022-01-01", "2025-12-31"))
         sr = x.mean() / x.std() * np.sqrt(365) if x.std() > 0 else 0
