@@ -171,6 +171,32 @@
     </div>
   </section>
 
+  <section class="card" id="round9-card" data-embeddable>
+    <h2>Round 9: a structured brainstorm</h2>
+    <p class="muted">Ideas found the way hard problems get attacked: look for traders who must trade at known times whatever the price, prices that must agree, smaller cases first, and what rounds 1-8's failures rule out. Each tested rule was picked on 2005-21 and then checked on 2022-24, 2025 and 2026.</p>
+    <div class="tablewrap">
+      <table data-source="round9_tests" data-row-key="strategy">
+        <thead><tr><th data-field="strategy">Rule</th><th class="n" data-field="time_in_market">Time in market</th><th class="n" data-field="per_year_early">Per year, 2005 to 2021</th><th class="n" data-field="matched_early">Same fund, same time in, 2005 to 2021</th><th class="n" data-field="per_year_2022_24">Per year, 2022 to 2024</th><th class="n" data-field="per_year_2025">2025</th><th class="n" data-field="per_year_2026">2026</th><th data-field="verdict">Verdict</th></tr></thead>
+        <tbody data-draw="round9_tests"></tbody>
+      </table>
+    </div>
+    <h3>What could have made +30% in 2026 from a US account</h3>
+    <p class="muted">A fit on 2026 on purpose: which kinds of strategy could have made your friend's result while Bitcoin fell 43%. The best 25 are shown, with their earlier years, so you can see whether you'd have picked them in advance.</p>
+    <div class="tablewrap">
+      <table data-source="friend" data-row-key="strategy">
+        <thead><tr><th data-field="strategy">Strategy</th><th data-field="family">Kind</th><th class="n" data-field="return_2026">2026</th><th class="n" data-field="worst_drop_2026">Worst drop, 2026</th><th class="n" data-field="per_year_2022_24">Per year, 2022 to 2024</th><th class="n" data-field="return_2025">2025</th></tr></thead>
+        <tbody data-draw="friend"></tbody>
+      </table>
+    </div>
+    <h3>All 28 ideas</h3>
+    <div class="tablewrap">
+      <table data-source="round9_brainstorm" data-row-key="idea">
+        <thead><tr><th data-field="idea">Idea</th><th data-field="why_it_could_work">Why it could work</th><th data-field="status">What happened</th></tr></thead>
+        <tbody data-draw="round9_brainstorm"></tbody>
+      </table>
+    </div>
+  </section>
+
   <section class="card" id="round8-card" data-embeddable>
     <h2>Round 8: volatility selling, the overnight effect, managed leverage</h2>
     <p class="muted">Rules fixed from published papers: hold the short-VIX fund SVXY only while VIX futures are calm, hold SPY or QQQ only overnight, or scale SPY and QQQ up to 2x or 3x when markets are quiet (borrowing at T-bills + 1.5%). "Same fund, same leverage" is simply holding the fund at the rule's average exposure.</p>
@@ -731,6 +757,9 @@ TL.simple('round5_families', [['family'], ['versions', 'int'], ['beat_tbills_bot
 TL.simple('round5_top', [['strategy'], ['yearly_2022_24', 'pct'], ['worst_drop_2022_24', 'dd'], ['return_2025', 'pct'], ['worst_drop_2025', 'dd']]);
 TL.simple('round5_candidates', [['strategy'], ['yearly_2022_24', 'pct'], ['worst_drop_2022_24', 'dd'], ['return_2025', 'pct'], ['return_2026', 'pct'], ['worst_drop_2026', 'dd']]);
 TL.simple('round5_switch_luck', [['check'], ['per_year_2005_21', 'pct'], ['per_year_2022_25', 'pct'], ['per_year_2026', 'pct'], ['worst_drop_2005_26', 'dd']]);
+TL.simple('round9_tests', [['strategy'], ['time_in_market', 'share'], ['per_year_early', 'pct'], ['matched_early', 'pct'], ['per_year_2022_24', 'pct'], ['per_year_2025', 'pct'], ['per_year_2026', 'pct'], ['verdict']]);
+TL.simple('friend', [['strategy'], ['family'], ['return_2026', 'pct'], ['worst_drop_2026', 'dd'], ['per_year_2022_24', 'pct'], ['return_2025', 'pct']]);
+TL.simple('round9_brainstorm', [['idea'], ['why_it_could_work'], ['status']]);
 TL.simple('round8_ideas', [['strategy'], ['per_year_2022_24', 'pct'], ['per_year_2025', 'pct'], ['per_year_early', 'pct'], ['matched_per_year_early', 'pct'], ['worst_drop_2022_25', 'dd'], ['verdict']]);
 TL.simple('round7_public', [['strategy', 'link:repo'], ['market'], ['per_year_2022_24', 'pct'], ['per_year_2025', 'pct'], ['per_year_early', 'pct'], ['worst_drop_2022_25', 'dd'], ['verdict']]);
 TL.simple('round6_ideas', [['idea'], ['days_in_market', 'share'], ['per_year_2018_21', 'pct'], ['per_year_2022_24', 'pct'], ['per_year_2025', 'pct'], ['per_year_2026', 'pct'], ['stressed_per_year_2018_26', 'pct'], ['worst_drop_stressed', 'dd'], ['verdict']]);
