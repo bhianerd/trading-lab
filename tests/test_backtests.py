@@ -208,3 +208,18 @@ def test_kalshi_dollar_prices_are_converted_to_cents():
     out = kalshi.normalize_cents(df)
     assert list(out["yes_ask"]) == [38.0, 3.0]
     assert list(kalshi.normalize_cents(out)["yes_ask"]) == [38.0, 3.0]
+
+
+def test_paper_trading_starts_flat_on_paper_start():
+    from tradelab import paper
+    rng = np.random.default_rng(11)
+    idx = pd.date_range("2026-01-01", "2027-03-15", freq="D", tz="UTC")
+    cols = ["BTCUSDT"] + [f"C{i}USDT" for i in range(120)]
+    close = pd.DataFrame(100 * np.exp(np.cumsum(rng.normal(0.001, 0.04, (len(idx), len(cols))), axis=0)), index=idx, columns=cols)
+    qv = pd.DataFrame(rng.uniform(1e6, 1e8, close.shape), index=idx, columns=cols)
+    d = {"close": close, "qvol": qv, "funding": pd.DataFrame(0.0, index=idx, columns=cols)}
+    W, eq = paper.run(d)
+    assert eq.index[0] == paper.PAPER_START
+    assert W.index[0] >= paper.PAPER_START - pd.Timedelta(days=1)
+    assert (W.abs().sum(axis=1) <= 1.0 + 1e-9).all()
+    assert np.isfinite(eq).all()
