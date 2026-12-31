@@ -1,0 +1,32 @@
+{
+ "spot_variants": 270,
+ "spot_at_least_25pct_2026": 0,
+ "spot_positive_2026": 13,
+ "perp_variants": 16,
+ "perps": [
+  "AAVE",
+  "ADA",
+  "AVAX",
+  "BCH",
+  "BNB",
+  "BTC",
+  "DOGE",
+  "DOT",
+  "ENA",
+  "ETH",
+  "HBAR",
+  "HYPE",
+  "LINK",
+  "LTC",
+  "NEAR",
+  "ONDO",
+  "PAXG",
+  "PEPE",
+  "SHIB",
+  "SOL",
+  "SUI",
+  "XLM",
+  "XRP",
+  "ZEC"
+ ]
+}

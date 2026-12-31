@@ -431,6 +431,36 @@ def build_round2():
                                     f"but in {best.early_period} it made {best.per_year_early:.0%} a year against {best.matched_per_year_early:.0%} for "
                                     "simply holding the same fund at the same average leverage."),
                         "next": "Round 9: long-short momentum among the coins with Coinbase US futures, the US version of the one strategy that held up."})
+    r9f = RES / "round9" / "ideas.csv"
+    if r9f.exists():
+        r9 = pd.read_csv(r9f)
+        bs = RES / "round9" / "brainstorm.csv"
+        if bs.exists():
+            write("round9_brainstorm", pd.read_csv(bs).fillna("").to_dict("records"))
+        t = r9[r9.per_year_early.notna()]
+        write("round9_tests", [{"strategy": r["strategy"], "time_in_market": _f(r["time_in_market"]), "per_year_early": _f(r["per_year_early"]),
+                                "matched_early": _f(r["matched_early"]), "per_year_2022_24": _f(r["per_year_2022_24"]),
+                                "per_year_2025": _f(r["per_year_2025"]), "per_year_2026": _f(r["per_year_2026"]),
+                                "verdict": "Held up" if r["held_up"] else ("Cleared 2005-21 only" if r["clears_early"] else "Failed")}
+                               for r in t.to_dict("records")])
+        ok = t[t.held_up.astype(bool)]
+        learned = (f"28 ideas written down, {len(t)} tested, picked on 2005-21 and checked on 2022-26. {len(ok)} held up: "
+                   + "; ".join(f"{r.strategy} ({r.per_year_early:.0%} a year in 2005-21, {r.per_year_2022_24:.0%} in 2022-24, {r.per_year_2025:.0%} in 2025)"
+                               for r in ok.itertuples())
+                   + ". They're real but small, because they hold stocks only a fifth of the time; even combined at 3x they make far less than 20%.")
+        ff = RES / "friend" / "friend.csv"
+        if ff.exists():
+            fr = pd.read_csv(ff)
+            write("friend", [{"strategy": r["strategy"], "family": str(r["family"])[2:] if str(r["family"])[:2] in ("A ", "B ", "C ") else r["family"],
+                              "return_2026": _f(r.get("return_2026")), "worst_drop_2026": _f(r.get("worst_drop_2026")),
+                              "per_year_2022_24": _f(r.get("per_year_2022_24")), "return_2025": _f(r.get("return_2025"))}
+                             for r in fr.head(25).to_dict("records")])
+            a = fr[fr.family.str.startswith("A")]
+            best = fr[fr.family != "benchmark"].iloc[0]
+            learned += (f" Your friend's +30%: none of {len(a)} long-only rotations across Coinbase's coins made more than "
+                        f"{a.return_2026.max():.0%} in 2026; the best US-tradable version found was {best.strategy}, {best.return_2026:+.0%}.")
+        lessons.append({"round": 9, "date": "2026-12-31", "tried": "A structured brainstorm (forced trading at known times, prices that must agree, working back from failures) and a reverse-engineering of a +30% 2026",
+                        "learned": learned, "next": "Paper trade the two small edges that held up; more needs prediction markets, shorting with more Coinbase futures history, or paid stock data."})
     write("rounds", lessons)
 
 

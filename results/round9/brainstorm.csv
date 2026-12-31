@@ -1,0 +1,29 @@
+idea,why_it_could_work,status
+Month-end pension rebalancing (stocks vs Treasuries),"Pension and balanced funds must sell the winner of stocks vs bonds near month-end (Harvey, Mazzoleni & Melone 2024)",Tested
+Pre-FOMC drift,Stocks rose in the day before Fed announcements as dealers' inventory risk falls (Lucca & Moench 2015),Tested
+Pre-holiday effect,Shorts close before long weekends; documented since Ariel 1990,Tested
+Treasury auction cycle,"Dealers must absorb new supply, so Treasuries dip before auctions and recover after (Lou, Yan & Zhang 2013)",Tested
+Year-end small caps,"Tax-loss selling pushes small caps down into mid-December, then they recover (January effect)",Tested
+Buy fear: VIX above 30,"When volatility spikes, forced de-leveraging overshoots and stocks recover over the next month",Tested
+Buy fear: VIX jumps 20% in a day,"Same forced selling, caught on the day it happens",Tested
+Oil predicts stocks,"Investors react slowly to oil news, so a falling oil month predicts higher stocks (Driesprong, Jacobsen & Maat 2008)",Tested
+Weekly sector reversal,Liquidity providers get paid for absorbing a week's one-sided sector selling (short-term reversal),Tested
+Halloween with 2x leverage,Stocks earned most of their gains November to April (Bouman & Jacobsen 2002); leverage only in the good half,Tested
+Combination of everything that clears 2005-21,"Several small, unrelated edges add up; leverage the mix, not one edge",Tested
+S&P 500 additions,Index funds must buy added stocks on the effective date,"Cut: free lists give effective dates, not the announcement dates the trade needs"
+Russell reconstitution in June,Index funds must rebalance small caps on one known Friday,Cut: the effect reversed after FTSE Russell changed its timing; too few events (one a year)
+Leveraged ETF end-of-day rebalancing,3x funds must buy into the close on up days,"Cut: needs minute data, which isn't free for past years"
+Bitcoin ETF creations and redemptions,Authorized participants must buy or sell Bitcoin for flows,Cut: the only free flow source blocks scripts (round 6)
+"Futures roll (oil, VIX)",Funds like USO must roll on known days,Partly tested: VIX roll via SVXY in round 8; oil roll needs futures curves
+Options expiry pinning,Dealers' hedging pins prices near big strikes,Tested in round 7 (option-expiration week): failed
+Token unlocks,Insiders get large token unlocks on known dates and sell,Cut: unlock calendars are paid data
+Coinbase futures funding resets,Hourly funding forces the crowded side to pay,"Tested as hedged staked Ether (rounds 4-5), now paper trading"
+Coinbase spot vs US futures vs CME basis,Prices that must converge at expiry,Tested in rounds 2-4: about T-bills or less after costs
+IBIT premium or discount to Bitcoin,An ETF must trade near its net asset value,Cut: authorized participants keep it within a few hundredths of a percent
+GBTC and ETHE discounts,Closed-end trust discounts closed when they became ETFs,Cut: a one-off event that can't repeat
+Options-implied odds vs Kalshi odds,Two prices for the same Bitcoin level must agree,Paused: prediction markets are on hold
+Strategy-company premium (MSTR vs its Bitcoin),The premium to its Bitcoin should mean-revert,"Cut: needs its Bitcoin holdings history, which isn't a clean free series"
+Long-short crypto momentum with inverse funds,Binance momentum's edge came from the short side,Cut: only Bitcoin and Ether have inverse funds; round 3 tested US futures coins
+Volatility decay of leveraged ETF pairs,"Holding both 3x long and 3x short loses to decay, so shorting both earns it",Cut: needs shorting
+More crypto timing rules,,Cut: rounds 1-8 tested thousands; Coinbase fees make frequent trading lose
+More moving-average or momentum grids,,Cut: rounds 1-8 show their settings don't carry from one period to the next
