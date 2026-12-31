@@ -839,6 +839,13 @@ def cmd_final():
                      "return_2022_25": float((1 + S.window(r, ("2022-01-01", "2025-12-31"))).prod() - 1)})
         eq[name] = (100 * (1 + S.window(r, ("2022-01-01", "2026-12-31"))).cumprod()).resample("ME").last()
         p = c["params"]
+        rows[-1].update({f"return_{y}": float((1 + S.window(r, (f"{y}-01-01", f"{y}-12-31"))).prod() - 1)
+                         for y in (2022, 2023, 2024, 2025)})
+        if c["family"] in ("evolve", "evolve_4fold", "wide"):
+            tg, _ = program_targets(ctx, p)
+            held = pd.Series([ctx.cols[j] for w in tg.values() for j in np.flatnonzero(w > 0)]).value_counts()
+            rows[-1]["share_of_rebalances_invested"] = float(np.mean([w.sum() > 0 for w in tg.values()]))
+            rows[-1]["coins_held_most"] = ", ".join(f"{k[:-4]} {v}" for k, v in held.head(8).items())
         if c["family"] in ("evolve", "evolve_4fold", "wide") and p.get("rebalance") == "M":
             for off in (7, 14, 21):
                 ro = fn(off)
