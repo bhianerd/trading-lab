@@ -184,7 +184,7 @@ def _fixed_mix(d, legs: dict, w: dict, freq: str = "MS"):
     """Rebalance to fixed weights at each period start; legs drift in between."""
     idx = next(iter(legs.values())).index
     R = pd.DataFrame(legs).reindex(idx).fillna(0.0)
-    reb = set(pd.date_range(idx[0], idx[-1], freq=freq, tz="UTC").normalize())
+    reb = set(pd.date_range(idx[0], idx[-1], freq=freq).normalize())
     cur = pd.Series(w, dtype=float)
     out = np.zeros(len(idx))
     for i, t in enumerate(idx):
