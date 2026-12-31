@@ -112,10 +112,30 @@ def cftc_btc() -> pd.Series:
     return s[~s.index.duplicated(keep="last")]
 
 
+def real_yield_10y() -> pd.Series:
+    """10-year real Treasury yield: FRED DFII10, or the US Treasury's own daily real yield curve files if FRED times out."""
+    try:
+        s = SG.fred("DFII10")
+        if len(s) > 500:
+            return s
+    except Exception as e:  # noqa: BLE001
+        print("DFII10 from FRED unavailable:", e)
+    parts = []
+    for y in range(2015, pd.Timestamp.now().year + 1):
+        url = ("https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/"
+               f"{y}/all?type=daily_treasury_real_yield_curve&field_tdr_date_value={y}&page&_format=csv")
+        raw = get_bytes(url, cache=y < pd.Timestamp.now().year, retries=3, missing_ok=True)
+        if raw:
+            df = pd.read_csv(io.BytesIO(raw))
+            col = next(c for c in df.columns if c.strip().upper() == "10 YR")
+            parts.append(pd.Series(pd.to_numeric(df[col], errors="coerce").values, index=pd.to_datetime(df["Date"], utc=True)))
+    return SG._daily(pd.concat(parts).dropna()) if parts else pd.Series(dtype=float)
+
+
 def difficulty() -> pd.Series:
     js = get_json("https://api.blockchain.info/charts/difficulty?timespan=all&format=json&sampled=false", cache=False)
     s = pd.Series({pd.Timestamp(v["x"], unit="s", tz="UTC"): float(v["y"]) for v in js["values"]}).sort_index()
-    return s[s.diff().fillna(1) != 0]  # one row per actual adjustment
+    return s[s.pct_change().abs().fillna(1) > 1e-4]  # one row per actual adjustment (about every two weeks)
 
 
 def coinbase_hourly(product: str, start: str, end: str) -> pd.DataFrame:
@@ -149,7 +169,7 @@ def load(final: bool = True) -> dict:
     d["P"], d["cash"] = etf["P"].reindex(idx), etf["cash"].reindex(idx).fillna(S.RF / 365)
     d["cm_btc"] = coinmetrics("btc", ["FlowInExNtv", "FlowOutExNtv", "SplyExNtv", "HashRate", "TxCnt"])
     d["cm_eth"] = coinmetrics("eth", ["SplyCur", "TxCnt"])
-    for k, fn in (("dfii10", lambda: SG.fred("DFII10")), ("cftc", cftc_btc), ("difficulty", difficulty)):
+    for k, fn in (("dfii10", real_yield_10y), ("cftc", cftc_btc), ("difficulty", difficulty)):
         try:
             d[k] = fn()
         except Exception as e:  # noqa: BLE001
