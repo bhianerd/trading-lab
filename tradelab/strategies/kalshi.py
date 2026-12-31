@@ -43,7 +43,7 @@ def _snap_one(series: str, m: dict, hours_before: float):
 
 
 def snapshots(series: str, hours_before: float, max_events: int = 400, keep=None, until=None,
-              workers: int = 8) -> pd.DataFrame:
+              workers: int = 4) -> pd.DataFrame:
     """One row per settled market: YES bid/ask `hours_before` hours before close.
 
     keep(markets_of_one_event) -> subset, lets callers limit requests (e.g. strikes near spot).

@@ -29,12 +29,17 @@ def positions(close: pd.Series, n: int, target_vol: float = 0.4, max_lev: float 
     return pos  # position held from the close of day t onward
 
 
-def net_returns(closes: pd.DataFrame, n: int, cost_bps: float, **kw) -> pd.Series:
-    """Equal-weight portfolio of per-asset trend sleeves, net of costs."""
+def ensemble_positions(close: pd.Series, grid=GRID, **kw) -> pd.Series:
+    """Average of the long/flat signals over every lookback: no parameter is chosen at all."""
+    return sum(positions(close, n, **kw) for n in grid) / len(grid)
+
+
+def net_returns(closes: pd.DataFrame, n, cost_bps: float, **kw) -> pd.Series:
+    """Equal-weight portfolio of per-asset trend sleeves, net of costs. n="ens" uses the ensemble."""
     sleeves = []
     for col in closes:
         c = closes[col].dropna()
-        pos = positions(c, n, **kw)
+        pos = ensemble_positions(c, **kw) if n == "ens" else positions(c, n, **kw)
         held = pos.shift(1).fillna(0.0)  # no lookahead: yesterday's decision earns today's return
         gross = held * c.pct_change().fillna(0.0)
         cost = pos.diff().abs().fillna(pos.abs()) * cost_bps / 1e4

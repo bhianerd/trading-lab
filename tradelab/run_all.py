@@ -50,7 +50,10 @@ def run_trend(lines, start, end, results):
               f"- Buy and hold, same assets and dates: {fmt(s_bh)}",
               f"- Lookback picked each year: {picks}", "", "In-sample, each fixed lookback over the whole period (for reference only):", ""]
     lines += [f"- SMA {n}: {fmt(stats(r.dropna(), 365, RF))}" for n, r in by_n.items()]
-    results["trend"] = {"oos": s_oos, "buy_hold": s_bh, "picks": picks}
+    ens = trend.net_returns(closes, "ens", 15.0).reindex(oos.index)
+    s_ens = stats(ens, 365, RF)
+    lines += ["", f"- **A2 ensemble of all lookbacks (nothing tuned), same out-of-sample years**: {fmt(s_ens)}"]
+    results["trend"] = {"oos": s_oos, "ensemble": s_ens, "buy_hold": s_bh, "picks": picks}
     yearly = pd.DataFrame({"strategy": oos, "buy_hold": bh}).groupby(oos.index.year).apply(lambda d: (1 + d).prod() - 1)
     lines += ["", "Calendar-year returns (out-of-sample):", "", md_table(yearly.map(lambda x: f"{x*100:.1f}%"))]
 
@@ -170,10 +173,15 @@ def main():
     ap.add_argument("--quick", action="store_true")
     ap.add_argument("--only", default="", help="comma list of: trend,carry,favorites,btc")
     ap.add_argument("--final", action="store_true", help="include the 2026 holdout (run once, at the end)")
+    ap.add_argument("--debug-kalshi", action="store_true", help="also save raw samples of Kalshi responses")
     a = ap.parse_args()
     if not a.final:  # development runs never see the holdout
         a.end = min(a.end, (HOLDOUT - pd.Timedelta(days=1)).strftime("%Y-%m"))
     OUT.mkdir(exist_ok=True)
+    if a.debug_kalshi:
+        from .debug_kalshi import main as dbg
+        dbg(OUT / "kalshi_debug.json")
+        print("done: kalshi debug", flush=True)
     max_events = 60 if a.quick else (450 if a.final else 300)
     only = set(filter(None, a.only.split(","))) or {"trend", "carry", "favorites", "btc"}
     lines, results = ["# Backtest report", "", f"Data window {a.start} to {a.end} ({'FINAL run, includes the 2026 holdout' if a.final else 'development run, 2026 holdout excluded'}). Every number below is net of fees and slippage."], {}
