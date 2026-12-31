@@ -459,3 +459,19 @@ def test_round6_rules_offline():
     assert r.loc["2020-01-11"] < 0  # entry cost charged on the first day held
     h = R6.hysteresis(pd.Series([0, 1, 0, 0, 0], dtype=bool), pd.Series([0, 0, 0, 1, 0], dtype=bool))
     assert list(h) == [0, 1, 1, 0, 0]
+
+
+def test_round7_bar_engine_stops_and_targets():
+    from tradelab import round7 as R7
+    idx = pd.date_range("2024-01-01", periods=6, freq="D", tz="UTC")
+    df = pd.DataFrame({"open": [100, 100, 100, 100, 100, 100], "high": [100, 101, 112, 100, 100, 100],
+                       "low": [100, 99, 99, 100, 100, 100], "close": [100, 100, 100, 100, 100, 100]}, index=idx, dtype=float)
+    enter = pd.Series([True, False, False, False, False, False], index=idx)
+    never = pd.Series(False, index=idx)
+    r, pos, n = R7.run_bars(df, enter, never, 0.0, tp=0.10, bar_minutes=1440)
+    assert n == 1 and abs((1 + r).prod() - 1.10) < 1e-9  # take-profit fills at +10% on day 3
+    df2 = df.copy()
+    df2.loc[idx[2], "low"] = 80
+    df2.loc[idx[2], "high"] = 100
+    r2, _, _ = R7.run_bars(df2, enter, never, 0.0, sl=-0.05, bar_minutes=1440)
+    assert abs((1 + r2).prod() - 0.95) < 1e-9  # stop fills at -5%
