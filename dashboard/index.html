@@ -132,6 +132,74 @@
     <div data-draw="rounds" data-source="rounds"></div>
   </section>
 
+  <section class="card" id="round4-card" data-embeddable>
+    <h2>Round 4: thousands of strategies a US resident can trade</h2>
+    <p class="muted">Only Coinbase spot coins (bought, never shorted), Coinbase's US Bitcoin future (as a hedge), the Bitcoin ETF and its options, and CME futures. Prices are Coinbase's own, including coins it later delisted, each counted only from the day it listed. Ranked on 2022 to 2024, checked on 2025; 2026 stays sealed until the candidates are fixed.</p>
+    <div class="tablewrap">
+      <table data-source="round4_families" data-row-key="family">
+        <thead><tr><th data-field="family">Kind</th><th data-field="what_it_does">What it does</th><th class="n" data-field="versions">Versions</th><th class="n" data-field="beat_tbills_both">Beat T-bills in both periods</th><th class="n" data-field="best_yearly_2022_24">Best per year, 2022 to 2024</th><th class="n" data-field="best_2025">Best 2025</th></tr></thead>
+        <tbody data-draw="round4_families"></tbody>
+      </table>
+    </div>
+    <h3>The 30 best on 2022 to 2024, and how they did in 2025</h3>
+    <div class="tablewrap">
+      <table data-source="round4_top" data-row-key="strategy">
+        <thead><tr><th data-field="strategy">Strategy</th><th data-field="kind">Kind</th><th class="n" data-field="yearly_2022_24">Per year, 2022 to 2024</th><th class="n" data-field="worst_drop_2022_24">Worst drop</th><th class="n" data-field="return_2025">2025</th><th data-field="verdict">Verdict</th></tr></thead>
+        <tbody data-draw="round4_top"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card" id="novel-card" data-embeddable>
+    <h2>A new strategy of our own: strong coins minus Bitcoin</h2>
+    <p class="muted">What makes it new: round 1's only real edge came from shorting weak small coins, which US residents can't do. This design keeps the part a US resident can trade. It buys the Coinbase coins that beat their own Bitcoin exposure most (momentum beyond Bitcoin), skips coins where traders on Binance are paying heavily to stay long (Binance is only read, never traded), and shorts Bitcoin's US future against them so the result is the coins' edge over Bitcoin, not Bitcoin's direction. It rebalances in four weekly tranches, the fix for the rebalance-day luck found in round 3.</p>
+    <div class="tablewrap">
+      <table data-source="round4_novel" data-row-key="version">
+        <thead><tr><th data-field="version">Version</th><th class="n" data-field="yearly_2022_24">Per year, 2022 to 2024</th><th class="n" data-field="worst_drop_2022_24">Worst drop</th><th class="n" data-field="return_2025">2025</th><th class="n" data-field="worst_drop_2025">Worst drop, 2025</th></tr></thead>
+        <tbody data-draw="round4_novel"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card" id="trend2025-card" data-embeddable>
+    <h2>Why Bitcoin trend broke in 2025</h2>
+    <p class="muted">Round 3's weekly Bitcoin trend on Coinbase, year by year. Choppiness is how straight Bitcoin moved over 30 days (1 is a straight line, near 0 is back and forth). Each switch pays Coinbase fees.</p>
+    <div class="tablewrap">
+      <table data-source="trend_2025" data-row-key="year">
+        <thead><tr><th data-field="year">Year</th><th class="n" data-field="strategy_return">Strategy</th><th class="n" data-field="bitcoin_return">Bitcoin</th><th class="n" data-field="weekly_position_changes">Weekly changes</th><th class="n" data-field="average_exposure">Time invested</th><th class="n" data-field="choppiness">Straightness</th><th class="n" data-field="switching_cost">Cost of switching</th></tr></thead>
+        <tbody data-draw="trend_2025"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card" id="evolution-card" data-embeddable>
+    <h2>How the search evolved</h2>
+    <p class="muted">Two searches bred strategies for 40 generations. Score is the average yearly Sharpe ratio over T-bills minus half its spread across years, so a strategy has to work in every year, not one lucky one.</p>
+    <div class="tablewrap">
+      <table data-source="round4_evolution" data-row-key="generation">
+        <thead><tr><th data-field="search">Search</th><th class="n" data-field="generation">Generation</th><th class="n" data-field="best_score">Best score</th><th class="n" data-field="strategies_tried">Strategies tried so far</th></tr></thead>
+        <tbody data-draw="round4_evolution"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card" id="round4-test-card" data-embeddable>
+    <h2>Round 4's sealed 2026 test</h2>
+    <p class="muted">Picked by a fixed rule before any 2026 prices were loaded: the top 3 that beat T-bills in both 2022 to 2024 and 2025, plus the top 2 from the search that had to work in 2025 too. The luck checks rerun each one on other rebalance days and against 200 versions that pick their coins at random.</p>
+    <div class="tablewrap">
+      <table data-source="round4_candidates" data-row-key="strategy">
+        <thead><tr><th data-field="strategy">Strategy</th><th data-field="chosen_by">Chosen because</th><th class="n" data-field="yearly_2022_24">Per year, 2022 to 2024</th><th class="n" data-field="return_2025">2025</th><th class="n" data-field="return_2026">2026</th><th class="n" data-field="worst_drop_2026">Worst drop, 2026</th></tr></thead>
+        <tbody data-draw="round4_candidates"></tbody>
+      </table>
+    </div>
+    <div class="tablewrap">
+      <table data-source="round4_luck" data-row-key="check">
+        <thead><tr><th data-field="strategy">Strategy</th><th data-field="check">Check</th><th class="n" data-field="return_2022_25">2022 to 2025</th><th class="n" data-field="return_2026">2026</th></tr></thead>
+        <tbody data-draw="round4_luck"></tbody>
+      </table>
+    </div>
+  </section>
+
   <section class="card" id="signals-card" data-embeddable>
     <h2>Which signals actually helped</h2>
     <p class="muted">"Model gain" is how much worse the all-signals model predicted 2022 to 2024 without that signal (above zero means the signal helped). "Momentum gain" is the best change to the leader's risk-adjusted return when the signal switched it on and off.</p>
@@ -558,6 +626,13 @@ TL.simple('round2_families', [['family'], ['what_it_does'], ['versions', 'int'],
 TL.simple('yields', [['baseline'], ['yearly_2022_24', 'pct'], ['return_2025', 'pct']]);
 TL.simple('hedges', [['protection'], ['yearly_2022_24', 'pct'], ['worst_drop_2022_24', 'dd'], ['return_2025', 'pct'], ['worst_drop_2025', 'dd']]);
 TL.simple('leader_checks', [['check'], ['return_2022_25', 'pct'], ['return_2026', 'pct']]);
+TL.simple('round4_families', [['family'], ['what_it_does'], ['versions', 'int'], ['beat_tbills_both', 'int'], ['best_yearly_2022_24', 'pct'], ['best_2025', 'pct']]);
+TL.simple('round4_top', [['strategy'], ['kind'], ['yearly_2022_24', 'pct'], ['worst_drop_2022_24', 'dd'], ['return_2025', 'pct'], ['verdict']]);
+TL.simple('round4_novel', [['version'], ['yearly_2022_24', 'pct'], ['worst_drop_2022_24', 'dd'], ['return_2025', 'pct'], ['worst_drop_2025', 'dd']]);
+TL.simple('trend_2025', [['year'], ['strategy_return', 'pct'], ['bitcoin_return', 'pct'], ['weekly_position_changes', 'int'], ['average_exposure', 'share'], ['choppiness', 'corr'], ['switching_cost', 'share']]);
+TL.simple('round4_evolution', [['search'], ['generation', 'int'], ['best_score', 'corr'], ['strategies_tried', 'int']]);
+TL.simple('round4_candidates', [['strategy'], ['chosen_by'], ['yearly_2022_24', 'pct'], ['return_2025', 'pct'], ['return_2026', 'pct'], ['worst_drop_2026', 'dd']]);
+TL.simple('round4_luck', [['strategy'], ['check'], ['return_2022_25', 'pct'], ['return_2026', 'pct']]);
 TL.simple('lean', [['period'], ['LEAN_total_return', 'pct'], ['ours_total_return', 'pct'], ['daily_correlation', 'corr']]);
 
 dash.draw('checklist', (el) => {
