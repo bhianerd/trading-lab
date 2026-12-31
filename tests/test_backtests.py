@@ -87,35 +87,59 @@ def test_end_to_end_on_synthetic_data(monkeypatch, tmp_path):
         c = 30000 * np.exp(np.cumsum(rng.normal(0, vol, len(idx))))
         if market == "um":
             c = c * 1.0005
-        return pd.DataFrame({"close": c}, index=idx)
+        qv = rng.uniform(1e6, 1e8, len(idx))
+        return pd.DataFrame({"close": c, "quote_volume": qv}, index=idx)
 
     def fake_funding(symbol, start, end):
         idx = pd.date_range("2020-01-01", "2026-11-30", freq="8h", tz="UTC")
         rng = np.random.default_rng(1)
         return pd.Series(np.abs(rng.normal(0.0001, 0.0002, len(idx))), index=idx)
 
-    def fake_markets(series, max_pages=200):
+    def fake_markets(series, min_close=None, max_close=None, max_pages=200):
         rows = []
         for d in pd.date_range("2025-06-01", periods=300, freq="D", tz="UTC"):
             for j, k in enumerate([29000, 30000, 31000]):
-                rows.append({"ticker": f"{series}-{d:%y%m%d}-{j}", "event_ticker": f"{series}-{d:%y%m%d}",
+                rows.append({"ticker": f"{series}-{d:%y%m%d}-{j}", "event_ticker": f"{series}-{d:%y%m%d}17",
                              "open_time": d, "close_time": d + pd.Timedelta(hours=21), "result": "yes" if j % 2 else "no",
                              "strike_type": "greater", "floor_strike": float(k), "cap_strike": np.nan, "volume": 100})
-        return pd.DataFrame(rows)
+        df = pd.DataFrame(rows)
+        if max_close is not None:
+            df = df[df["close_time"] < max_close]
+        return df
 
     def fake_candles(series, ticker, start, end, interval_min=60):
         idx = pd.date_range(start, end, freq="h")
         h = abs(hash(ticker)) % 90 + 5
         return pd.DataFrame({"yes_bid": float(h), "yes_ask": float(h + 2), "last": float(h + 1), "volume": 1}, index=idx)
 
+    from tradelab.data import universe as U
+    monkeypatch.setattr(U, "list_um_symbols", lambda: ["BTCUSDT"] + [f"C{i}USDT" for i in range(40)])
     monkeypatch.setattr(B, "klines", fake_klines)
     monkeypatch.setattr(B, "funding", fake_funding)
     monkeypatch.setattr(K, "settled_markets", fake_markets)
     monkeypatch.setattr(K, "candles", fake_candles)
     monkeypatch.setattr(run_all, "OUT", tmp_path)
-    monkeypatch.setattr(run_all, "FAV_SERIES", ["KXBTCD"])
+    monkeypatch.setattr(run_all, "FAV_SERIES", {"KXBTCD": (2.0, "17")})
     monkeypatch.setattr("sys.argv", ["run_all", "--quick"])
     run_all.main()
     report = (tmp_path / "REPORT.md").read_text()
     assert "failed" not in report, report
     assert "Walk-forward" in report and "Test half" in report
+
+
+def test_multicoin_weights_have_no_lookahead():
+    from tradelab.strategies import multicoin
+    rng = np.random.default_rng(3)
+    idx = pd.date_range("2021-01-01", periods=400, freq="D", tz="UTC")
+    cols = ["BTCUSDT"] + [f"C{i}USDT" for i in range(40)]
+    close = pd.DataFrame(100 * np.exp(np.cumsum(rng.normal(0, 0.04, (400, 41)), axis=0)), index=idx, columns=cols)
+    qv = pd.DataFrame(rng.uniform(1e6, 1e8, (400, 41)), index=idx, columns=cols)
+    fund = pd.DataFrame(0.0001, index=idx, columns=cols)
+    for kind in ("E1", "E3", "E4", "E5"):
+        W1, _ = multicoin.target_weights(close, qv, fund, kind, rebalance="D" if kind == "E5" else "W-MON")
+        c2 = close.copy()
+        c2.iloc[300:] *= rng.uniform(0.5, 2.0, (100, 41))
+        W2, _ = multicoin.target_weights(c2, qv, fund, kind, rebalance="D" if kind == "E5" else "W-MON")
+        cut = W1.index[W1.index < idx[300]]
+        pd.testing.assert_frame_equal(W1.loc[cut], W2.loc[cut])
+        assert np.allclose(W1.sum(axis=1)[W1.abs().sum(axis=1) > 0], 1.0 if kind == "E1" else 0.0)

@@ -34,15 +34,15 @@ def ensemble_positions(close: pd.Series, grid=GRID, **kw) -> pd.Series:
     return sum(positions(close, n, **kw) for n in grid) / len(grid)
 
 
-def net_returns(closes: pd.DataFrame, n, cost_bps: float, **kw) -> pd.Series:
+def net_returns(closes: pd.DataFrame, n, cost_bps: float, lag: int = 1, **kw) -> pd.Series:
     """Equal-weight portfolio of per-asset trend sleeves, net of costs. n="ens" uses the ensemble."""
     sleeves = []
     for col in closes:
         c = closes[col].dropna()
         pos = ensemble_positions(c, **kw) if n == "ens" else positions(c, n, **kw)
-        held = pos.shift(1).fillna(0.0)  # no lookahead: yesterday's decision earns today's return
+        held = pos.shift(lag).fillna(0.0)  # lag=1: decided at yesterday's close; lag=2: traded a full day late
         gross = held * c.pct_change().fillna(0.0)
-        cost = pos.diff().abs().fillna(pos.abs()) * cost_bps / 1e4
+        cost = (pos.diff().abs().fillna(pos.abs()) * cost_bps / 1e4).shift(lag - 1).fillna(0.0)
         sleeves.append((gross - cost).rename(col))
     df = pd.concat(sleeves, axis=1)
     live = closes.notna().astype(float).reindex(df.index).fillna(0.0)

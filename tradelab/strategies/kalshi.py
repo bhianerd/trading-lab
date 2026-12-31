@@ -42,20 +42,26 @@ def _snap_one(series: str, m: dict, hours_before: float):
     return row
 
 
-def snapshots(series: str, hours_before: float, max_events: int = 400, keep=None, until=None,
-              workers: int = 4) -> pd.DataFrame:
+def snapshots(series: str, hours_before: float, max_events: int = 400, keep=None, holdout=None,
+              final: bool = False, min_close=None, event_suffix: str | None = None, workers: int = 4) -> pd.DataFrame:
     """One row per settled market: YES bid/ask `hours_before` hours before close.
 
     keep(markets_of_one_event) -> subset, lets callers limit requests (e.g. strikes near spot).
-    until: only events closing before this time (keeps the holdout unseen during development).
+    holdout: events closing on/after it are excluded unless final=True (then all of them are added).
+    max_events caps the number of pre-holdout events (the most recent ones are kept).
+    event_suffix: keep only events whose ticker ends with it (e.g. "17" = the 5pm ET Bitcoin event).
     """
-    mk = K.settled_markets(series)
+    mk = K.settled_markets(series, min_close=min_close, max_close=None if final else holdout)
     if mk.empty:
         return mk
-    if until is not None:
-        mk = mk[mk["close_time"] < until]
-    events = mk.drop_duplicates("event_ticker", keep="last").sort_values("close_time")["event_ticker"].dropna()
-    mk = mk[mk["event_ticker"].isin(events.iloc[-max_events:])]
+    if event_suffix:
+        mk = mk[mk["event_ticker"].fillna("").str.endswith(event_suffix)]
+    ev = mk.drop_duplicates("event_ticker", keep="last").sort_values("close_time")
+    pre = ev if holdout is None else ev[ev["close_time"] < holdout]
+    chosen = set(pre["event_ticker"].iloc[-max_events:])
+    if final and holdout is not None:
+        chosen |= set(ev.loc[ev["close_time"] >= holdout, "event_ticker"])
+    mk = mk[mk["event_ticker"].isin(chosen)]
     todo = []
     for _, grp in mk.groupby("event_ticker"):
         if keep is not None:
@@ -141,6 +147,8 @@ def btc_model_trades(snap: pd.DataFrame, btc_hourly: pd.Series, hours_before: fl
 
 def event_level(trades: pd.DataFrame) -> pd.Series:
     """Average trade return per event (contracts in one event are correlated), indexed by close date."""
+    if trades.empty or "ret" not in trades:
+        return pd.Series(dtype=float)
     t = trades.dropna(subset=["ret"])
     if t.empty:
         return pd.Series(dtype=float)

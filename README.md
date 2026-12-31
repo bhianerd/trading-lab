@@ -64,4 +64,8 @@ Every variant tried is listed here, so the final result can be judged against ho
 
 | # | Date | Variant | Development result |
 |---|---|---|---|
-| 1-4 | Dec 30 2026 | A trend, B carry, C Kalshi favorites, D Kalshi BTC model (first versions) | pending |
+| 1 | Dec 30 2026 | A trend, walk-forward SMA lookback | 23.2%/yr 2022-25, worst drop -23% (BTC/ETH/SOL/BNB/XRP buy and hold: 16.6%, -72%) |
+| 2 | Dec 30 2026 | B funding carry, walk-forward entry threshold | 2.0%/yr 2022-25, below T-bills |
+| 3 | Dec 30 2026 | A2 trend ensemble, nothing tuned | 17.4%/yr 2022-25, worst drop -19% |
+| 4-5 | Dec 30 2026 | C Kalshi favorites, D Kalshi BTC model | first runs had no data (rate limits, wrong windows); fixed |
+| 6-10 | Dec 31 2026 | E1-E5 multi-coin strategies (top 150 perps) | pending |
