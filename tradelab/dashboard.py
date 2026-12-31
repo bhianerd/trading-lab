@@ -333,10 +333,151 @@ def build_round2():
             rows.append({"check": "Typical random portfolio built the same way", "return_2022_25": _f(nj["random_median_2022_25"]),
                          "return_2026": _f(nj["random_median_2026"])})
         write("leader_checks", rows)
+    d4 = build_round4()
+    if d4 is not None:
+        both = d4[(d4.train_cagr > RF) & (d4.val_cagr > RF)]
+        nov = d4[d4.family == "novel"]
+        wide = d4[d4.family == "wide"]
+        tj = RES / "round4" / "trend_2025.json"
+        t = json.loads(tj.read_text()) if tj.exists() else {}
+        learned = (f"{len(both):,} of {len(d4):,} US-tradable versions beat T-bills in both 2022-24 and 2025. "
+                   f"Wide Coinbase baskets made at best {wide.train_cagr.max():.0%} a year in 2022-24 and at best {wide.val_cagr.max():+.0%} in 2025. "
+                   f"Our new strong-coins-minus-Bitcoin design made at best {nov.train_cagr.max():.0%} a year in 2022-24 and {nov.val_cagr.max():+.0%} in 2025.")
+        if t.get("2025"):
+            x = t["2025"]
+            learned += (f" Bitcoin trend broke in 2025 because it switched {x['weekly_position_changes']} times in a choppy, sideways year "
+                        f"(it switched {t['2024']['weekly_position_changes']} times in 2024).")
+        ho = RES / "round4" / "holdout_2026.csv"
+        nxt = "One-time 2026 check of the candidates fixed by rule, with random-pick and rebalance-day luck checks."
+        if ho.exists():
+            h = pd.read_csv(ho)
+            learned += f" In the sealed 2026 test the {len(h)} candidates returned {h.return_2026.min():+.0%} to {h.return_2026.max():+.0%}."
+            nxt = "Paper trade anything that held up; otherwise the US routes stay closed until more US futures are listed."
+        lessons.append({"round": 4, "date": "2026-12-31", "tried": f"{len(d4):,} US-tradable versions: evolved strategies, wide baskets, ETF options, yield, and a new design",
+                        "learned": learned, "next": nxt})
     write("rounds", lessons)
 
 
 ROUND1_TRIALS = 2527
+
+R4_FAMILY = {
+    "wide": ("Wide Coinbase baskets", "Hold 50-200 Coinbase coins (all, or the stronger half or third), equal, risk or volume weighted, rebalanced monthly or quarterly, with optional Bitcoin-trend or breadth filters."),
+    "evolve": ("Evolved strategies (judged on 2022-24)", "Bred over 40 generations from rules that each set the coins, ranking signal, weighting, rebalance speed, market filters and an optional Bitcoin short; 2025 kept for checking."),
+    "evolve_4fold": ("Evolved strategies (judged on 2022-25)", "The same search, but each strategy had to do well in 2025 as well as 2022-24, so 2026 is its only check."),
+    "novel": ("New: strong coins minus Bitcoin", "Our own design: hold the Coinbase coins that beat their Bitcoin exposure most, skip crowded ones, short Bitcoin's US future against them, in 4 weekly tranches."),
+    "etf_options": ("Bitcoin ETF with options", "Hold IBIT always or with the Bitcoin trend, plus monthly covered calls, put spreads, collars or puts priced from options volatility."),
+    "yield": ("Low-risk yield", "T-bills, the CME futures premium (ETF long, futures short), and US cash-and-carry with or without staked Ether."),
+}
+
+
+def r4_label(fam: str, p: dict) -> str:
+    """Plain words for a round 4 strategy."""
+    if fam in ("wide", "evolve", "evolve_4fold"):
+        u = p.get("universe")
+        coins = {1: "Bitcoin", 2: "Bitcoin and Ether"}.get(u, f"top {u} Coinbase coins")
+        sig = {"mom": "momentum", "resid": "momentum beyond Bitcoin", "lowvol": "low volatility", "sharpe": "risk-adjusted momentum",
+               "high": "closeness to the 90-day high", "vtrend": "rising volume", "rev": "last week's losers"}
+        if u and u > 2 and p.get("top", 1.0) < 1.0:
+            k, _, n = str(p.get("signal", "")).partition("_")
+            coins += f", best {int(p['top'] * 100)}% by {sig.get(k, k)} ({n} days)"
+        reb = {"W": "weekly", "2W": "every 2 weeks", "M": "monthly", "Q": "quarterly"}.get(p.get("rebalance"), p.get("rebalance"))
+        parts = [coins, f"{p.get('weight', 'equal')} weight" if u and u > 2 else None, reb]
+        if p.get("exposure") == "btc_scale":
+            parts.append("sized by the Bitcoin trend")
+        for c in p.get("conds", []):
+            parts.append(f"only when {c['signal'].replace('_', ' ')} {c['op']} {c['thr']}" + ("" if c["z"] == "raw" else f" (vs its {c['z']}-day norm)"))
+        if p.get("hedge"):
+            parts.append(f"short Bitcoin future at {p['hedge']:.0%} of the basket's beta")
+        if p.get("tvol"):
+            parts.append(f"aim for {p['tvol']:.0%} yearly volatility")
+        return ", ".join(x for x in parts if x)
+    if fam == "novel":
+        return (f"Top {p['k']} of {p['universe']} coins by {p['lookback']}-day momentum beyond Bitcoin"
+                + (", Bitcoin short against them" if p["hedge"] else ", no Bitcoin short") + (", crowded coins skipped" if p["veto"] else ""))
+    if fam == "etf_options":
+        rule = {"hold": "Always hold IBIT", "trend_weekly": "IBIT sized by the Bitcoin trend, weekly",
+                "trend_monthly": "IBIT sized by the Bitcoin trend, monthly", "trend_weekly_binary": "IBIT on/off with the Bitcoin trend, weekly"}[p["rule"]]
+        ov = {"none": "", "cc5": " + covered calls 5% above", "cc10": " + covered calls 10% above", "cc15": " + covered calls 15% above",
+              "putspread": " + put spread 10-25% below", "collar": " + collar (put 10% below, call 10% above)", "put10": " + puts 10% below"}[p["overlay"]]
+        return rule + ov
+    if fam == "yield":
+        if p["kind"] == "tbills":
+            return "T-bills"
+        if p["kind"] == "cme_basis":
+            return (f"IBIT long, CME futures short, {int(p['buffer'] * 100)}% cash buffer"
+                    + (", only when the premium beats T-bills by 1%+" if p["min_spread"] else ""))
+        return (f"{'Staked ' if p['staked'] else ''}{p['asset']} on Coinbase, short its US future"
+                + (f", {int(p['commission'] * 100)}% staking commission" if p["staked"] else "")
+                + (", off when funding turns negative" if p["only_positive"] else ""))
+    return json.dumps(p)
+
+
+def build_round4():
+    r4 = RES / "round4"
+    v = r4 / "variants.csv"
+    if not v.exists():
+        return None
+    df = pd.read_csv(v)
+    fam_rows = []
+    for fam, g in df.groupby("family"):
+        name, what = R4_FAMILY.get(fam, (fam, ""))
+        fam_rows.append({"family": name, "what_it_does": what, "versions": int(len(g)),
+                         "beat_tbills_both": int(((g.train_cagr > RF) & (g.val_cagr > RF)).sum()),
+                         "best_yearly_2022_24": _f(g.train_cagr.max()), "median_2025": _f(g.val_cagr.median()),
+                         "best_2025": _f(g.val_cagr.max())})
+    write("round4_families", fam_rows)
+    top = df.sort_values("fitness3", ascending=False).drop_duplicates(subset=["train_cagr", "val_cagr"]).head(30)
+    write("round4_top", [{"strategy": r4_label(r["family"], json.loads(r["params"])), "kind": R4_FAMILY.get(r["family"], (r["family"],))[0],
+                          "yearly_2022_24": _f(r["train_cagr"]), "worst_drop_2022_24": _f(r["train_maxdd"]),
+                          "return_2025": _f(r["val_cagr"]), "worst_drop_2025": _f(r["val_maxdd"]),
+                          "verdict": verdict(r["train_cagr"], r["val_cagr"])} for r in top.to_dict("records")])
+    ev = r4 / "evolution.csv"
+    if ev.exists():
+        e = pd.read_csv(ev)
+        write("round4_evolution", [{"search": "Judged on 2022-24" if r["search"] == "evolve" else "Judged on 2022-25",
+                                    "generation": int(r["generation"]), "best_score": _f(r["best_fitness"]),
+                                    "strategies_tried": int(r["evaluated"])} for r in e.to_dict("records")
+                                   if int(r["generation"]) in (1, 5, 10, 20, 30, 40) or int(r["generation"]) == int(e.generation.max())])
+    nv = df[df.family == "novel"].sort_values("fitness3", ascending=False).head(12)
+    write("round4_novel", [{"version": r4_label("novel", json.loads(r["params"])), "yearly_2022_24": _f(r["train_cagr"]),
+                            "worst_drop_2022_24": _f(r["train_maxdd"]), "return_2025": _f(r["val_cagr"]),
+                            "worst_drop_2025": _f(r["val_maxdd"])} for r in nv.to_dict("records")])
+    tj = r4 / "trend_2025.json"
+    if tj.exists():
+        t = json.loads(tj.read_text())
+        write("trend_2025", [{"year": y, "strategy_return": _f(x["strategy_return"]), "bitcoin_return": _f(x["bitcoin_return"]),
+                              "weekly_position_changes": int(x["weekly_position_changes"]), "average_exposure": _f(x["average_exposure"]),
+                              "choppiness": _f(x["average_choppiness"]), "switching_cost": _f(x["switching_cost"])} for y, x in t.items()])
+    cands = json.loads((RES / "round4_candidates.json").read_text()) if (RES / "round4_candidates.json").exists() else []
+    ho = r4 / "holdout_2026.csv"
+    hmap = {}
+    if ho.exists():
+        for r in pd.read_csv(ho).to_dict("records"):
+            hmap[(r["family"], json.dumps(json.loads(r["params"]), sort_keys=True))] = r
+    crow = []
+    for c in cands:
+        key = (c["family"], json.dumps(c["params"], sort_keys=True))
+        m = df[(df.family == c["family"]) & (df.params == json.dumps(c["params"], sort_keys=True))]
+        m = m.iloc[0] if len(m) else None
+        h = hmap.get(key)
+        crow.append({"strategy": r4_label(c["family"], c["params"]), "chosen_by": "Beat T-bills 2022-24 and 2025" if c["stream"] == "A" else "Bred on 2022-25",
+                     "yearly_2022_24": _f(m["train_cagr"]) if m is not None else None, "return_2025": _f(m["val_cagr"]) if m is not None else None,
+                     "return_2026": _f(h["return_2026"]) if h else None, "worst_drop_2026": _f(h["worst_drop_2026"]) if h else None})
+    write("round4_candidates", crow)
+    lc = r4 / "luck_checks.csv"
+    if lc.exists():
+        rows = []
+        names = {f"{c['family']} {json.dumps(c['params'], sort_keys=True)}": r4_label(c["family"], c["params"]) for c in cands}
+        for r in pd.read_csv(lc).to_dict("records"):
+            nm = names.get(r["candidate"], r["candidate"])
+            if r["check"].startswith("share"):
+                rows.append({"strategy": nm, "check": f"Random coin picks that beat it: {r['return_2022_25']:.0%} in 2022-25, {r['return_2026']:.0%} in 2026",
+                             "return_2022_25": None, "return_2026": None})
+            else:
+                rows.append({"strategy": nm, "check": r["check"].capitalize(), "return_2022_25": _f(r["return_2022_25"]),
+                             "return_2026": _f(r["return_2026"])})
+        write("round4_luck", rows)
+    return df
 
 
 def build_checklist():
