@@ -147,23 +147,96 @@ MENUS = {"btc_qqq": ["BTC-USD", "QQQ"], "btc_qqq_gld": ["BTC-USD", "QQQ", "GLD"]
          "tqqq_btc": ["TQQQ", "BTC-USD"]}
 
 
-def dual_momentum(d, menu: str, lookback: int, top: int):
-    names = MENUS[menu]
+def dual_momentum(d, menu: str, lookback: int, top: int, day: int = 1, abs_filter: bool = True, names=None,
+                  weights_out: bool = False):
+    names = names or MENUS[menu]
     P = d["P"][names]
     R = P.pct_change(fill_method=None).fillna(0.0)
     mom = P.shift(1) / P.shift(1 + lookback) - 1
     cash_mom = d["cash"].rolling(lookback).sum().shift(1)
     W = pd.DataFrame(0.0, index=P.index, columns=names)
-    month_starts = P.index[P.index.day == 1]
+    month_starts = P.index[P.index.day == day]
     for t in month_starts:
         m = mom.loc[t].dropna()
-        m = m[m > cash_mom.get(t, 0.0)].sort_values(ascending=False)
+        if abs_filter:
+            m = m[m > cash_mom.get(t, 0.0)]
+        m = m.sort_values(ascending=False)
         if len(m):
             W.loc[t, m.index[:top]] = 1.0 / top
     W = W.loc[month_starts].reindex(P.index).ffill().fillna(0.0)
     held = W.shift(1).fillna(0.0)
     r = (held * R).sum(axis=1) + (1 - held.sum(axis=1)) * d["cash"]
-    return r - W.diff().abs().sum(axis=1).fillna(0.0) * COST
+    r = r - W.diff().abs().sum(axis=1).fillna(0.0) * COST
+    return (r, W) if weights_out else r
+
+
+def _ret(r, a, b):
+    return float((1 + S.window(r, (a, b))).prod() - 1)
+
+
+def cmd_luck_dm(params=None):
+    """Luck checks for the round 5 pick that's now paper traded: monthly switching between QQQ, SPY, GLD and TLT."""
+    params = params or {"menu": "qqq_spy_gld_tlt", "lookback": 126, "top": 1}
+    d = load(final=True)
+    OUT.mkdir(parents=True, exist_ok=True)
+    base, W = dual_momentum(d, **params, weights_out=True)
+    periods = {"2016_21": ("2016-01-01", "2021-12-31"), "2022_25": ("2022-01-01", "2025-12-31"), "2026": S.HOLD}
+    yearly = {str(y): _ret(base, f"{y}-01-01", f"{y}-12-31") for y in range(2016, 2027)}
+    rows = []
+
+    def add(check, r):
+        row = {"check": check, **{f"return_{k}": _ret(r, *v) for k, v in periods.items()}}
+        for k, v in periods.items():
+            n = (v[1][:4] != v[0][:4]) and (int(v[1][:4]) - int(v[0][:4]) + 1) or 1
+            row[f"per_year_{k}"] = (1 + row[f"return_{k}"]) ** (1 / n) - 1
+        x = S.window(r, ("2016-01-01", "2026-12-31"))
+        row["worst_drop_2016_26"] = stats(x, 365, RF).get("max_drawdown")
+        rows.append(row)
+
+    add("the rule as paper traded", base)
+    for day in (8, 15, 22):
+        add(f"switch on day {day} of the month instead of day 1", dual_momentum(d, **params, day=day))
+    for lb in (63, 189, 252):
+        add(f"{lb}-day lookback instead of 126", dual_momentum(d, params["menu"], lb, params["top"]))
+    add("hold the top 2 instead of the top 1", dual_momentum(d, params["menu"], params["lookback"], 2))
+    add("no T-bill filter (always hold the best)", dual_momentum(d, **params, abs_filter=False))
+    for k, r in {"QQQ buy and hold": daily_ret(d, "QQQ"), "SPY buy and hold": daily_ret(d, "SPY"),
+                 "equal mix of the four, monthly": _fixed_mix(d, {t: daily_ret(d, t) for t in MENUS[params["menu"]]},
+                                                              {t: 0.25 for t in MENUS[params["menu"]]}),
+                 "T-bills": d["cash"]}.items():
+        add(f"benchmark: {k}", r)
+    # Random picks: each month hold a random one of the four, or T-bills, in the same share of months as the rule.
+    rng = np.random.default_rng(11)
+    months = W.index[W.index.day == 1]
+    in_cash = float((W.loc[months].sum(axis=1) == 0).mean())
+    names = MENUS[params["menu"]]
+    R = d["P"][names].pct_change(fill_method=None).fillna(0.0)
+    null = []
+    for _ in range(1000):
+        Wr = pd.DataFrame(0.0, index=months, columns=names)
+        for t in months:
+            if rng.random() >= in_cash:
+                Wr.loc[t, names[rng.integers(len(names))]] = 1.0
+        Wr = Wr.reindex(d["P"].index).ffill().fillna(0.0)
+        held = Wr.shift(1).fillna(0.0)
+        rr = (held * R).sum(axis=1) + (1 - held.sum(axis=1)) * d["cash"] - Wr.diff().abs().sum(axis=1).fillna(0.0) * COST
+        null.append({k: _ret(rr, *v) for k, v in periods.items()})
+    null = pd.DataFrame(null)
+    beat = {f"share_random_beat_{k}": float((null[k] >= rows[0][f"return_{k}"]).mean()) for k in periods}
+    out = pd.DataFrame(rows)
+    out.to_csv(OUT / "luck_dual_momentum.csv", index=False)
+    held_names = W.loc[months].idxmax(axis=1).where(W.loc[months].sum(axis=1) > 0, "T-bills")
+    pd.DataFrame({"month": months.strftime("%Y-%m"), "held": held_names.values}).to_csv(OUT / "dual_momentum_holdings.csv", index=False)
+    summary = {"params": params, "yearly": yearly, "months_in_tbills": in_cash, **beat,
+               "random_null_median": {k: float(null[k].median()) for k in periods}}
+    (OUT / "luck_dual_momentum.json").write_text(json.dumps(summary, indent=1))
+    with open(ROOT / "results" / "ROUND5.md", "a") as fh:
+        fh.write("\n## Luck checks: monthly switching between Nasdaq, S&P, gold and Treasuries\n\n" + R2.md(out, False)
+                 + "\n\nShare of 1,000 random monthly picks (same four funds, same share of months in T-bills) that did "
+                 + "at least as well: " + ", ".join(f"{k} {v:.0%}" for k, v in beat.items()) + ".\n"
+                 + "\nYear by year: " + ", ".join(f"{y} {v:+.1%}" for y, v in yearly.items()) + "\n")
+    print(out.to_string())
+    print(json.dumps(summary, indent=1))
 
 
 def hfea(d, trend: bool):
@@ -398,7 +471,10 @@ def cmd_final():
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--final", action="store_true")
+    ap.add_argument("--luck-dm", action="store_true")
     a = ap.parse_args()
+    if a.luck_dm:
+        return cmd_luck_dm()
     cmd_final() if a.final else cmd_dev()
 
 
