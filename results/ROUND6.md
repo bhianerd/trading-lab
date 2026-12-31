@@ -37,13 +37,13 @@ Nothing here connects to an exchange or account, holds keys or places orders.
 
 | idea | days_in_market | entries | per_year_2018_21 | per_year_2022_24 | per_year_2025 | per_year_2026 | per_year_2018_26 | stressed_per_year_2018_26 | delayed_per_year_2018_26 | matched_hold_per_year_2018_26 | tbills_per_year_2018_26 | worst_drop_stressed | periods_beating_tbills | passes | note |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 exchange inventory depletion (BTC) | 0.208 | 14.000 | 0.202 | 0.128 | 0.018 | -0.345 | 0.080 | 0.062 | 0.078 | 0.066 | 0.028 | -0.576 | 1.000 | False | nan |
-| 2 real-yield easing (BTC) | nan | nan | nan | nan | nan | nan | nan | nan | nan | nan | nan | nan | nan | nan | data unavailable or never fired |
-| 3 CFTC asset-manager buying (BTC) | 0.241 | 29.000 | -0.031 | -0.012 | 0.000 | 0.020 | -0.016 | -0.053 | -0.036 | 0.075 | 0.028 | -0.628 | 0.000 | False | nan |
-| 4 ETH supply shrinking (ETH) | 0.126 | 1.000 | 0.000 | 0.317 | 0.000 | 0.000 | 0.096 | 0.095 | 0.091 | 0.052 | 0.028 | -0.292 | 1.000 | False | nan |
-| 6 miner recovery (BTC) | 0.129 | 5.000 | 0.635 | 0.000 | 0.000 | 0.127 | 0.261 | 0.253 | 0.218 | 0.043 | 0.028 | -0.252 | 1.000 | False | nan |
-| 7 ETH/BTC transaction ratio (ETH) | 0.441 | 5.000 | 0.917 | -0.045 | 0.370 | -0.352 | 0.298 | 0.288 | 0.275 | 0.135 | 0.028 | -0.788 | 1.000 | False | nan |
-| 8 selling-pressure absorption (BTC) | 0.080 | 20.000 | 0.045 | 0.082 | -0.207 | -0.267 | -0.014 | -0.038 | -0.027 | 0.027 | 0.028 | -0.485 | 1.000 | False | nan |
-| 5 BTC 50/50 band rebalancing | 0.500 | 0.000 | 0.328 | 0.220 | -0.036 | -0.246 | 0.170 | 0.169 | 0.169 | 0.137 | 0.028 | -0.484 | 1.000 | False | benchmark is an untouched 50/50 start |
-| R1 Coinbase stock vs inverse Bitcoin on busy weeks | 0.131 | 115.000 | 0.000 | 0.026 | 0.148 | 0.122 | 0.037 | -0.014 | 0.006 | nan | 0.028 | -0.517 | 1.000 | False | starts when BITI listed (Jun 2022) |
-| R2 MARA vs inverse Bitcoin after easy difficulty | 0.290 | 113.000 | 0.011 | 0.006 | 0.219 | 0.190 | 0.049 | -0.002 | 0.051 | nan | 0.028 | -0.471 | 2.000 | False | starts when BITI listed (Jun 2022) |
+| 1 exchange inventory depletion (BTC) | 0.208 | 14 | 0.202 | 0.128 | 0.018 | -0.345 | 0.080 | 0.062 | 0.078 | 0.066 | 0.028 | -0.576 | 1 | False | nan |
+| 2 real-yield easing (BTC) | 0.222 | 10 | 0.343 | 0.228 | -0.090 | 0.000 | 0.208 | 0.192 | 0.189 | 0.070 | 0.028 | -0.598 | 1 | False | nan |
+| 3 CFTC asset-manager buying (BTC) | 0.241 | 29 | -0.031 | -0.012 | 0.000 | 0.020 | -0.016 | -0.053 | -0.036 | 0.075 | 0.028 | -0.628 | 0 | False | nan |
+| 4 ETH supply shrinking (ETH) | 0.126 | 1 | 0.000 | 0.317 | 0.000 | 0.000 | 0.096 | 0.095 | 0.091 | 0.052 | 0.028 | -0.292 | 1 | False | nan |
+| 6 miner recovery (BTC) | 0.129 | 5 | 0.635 | 0.000 | 0.000 | 0.127 | 0.261 | 0.253 | 0.218 | 0.043 | 0.028 | -0.252 | 1 | False | nan |
+| 7 ETH/BTC transaction ratio (ETH) | 0.441 | 5 | 0.917 | -0.045 | 0.370 | -0.352 | 0.298 | 0.288 | 0.275 | 0.135 | 0.028 | -0.788 | 1 | False | nan |
+| 8 selling-pressure absorption (BTC) | 0.080 | 20 | 0.045 | 0.082 | -0.207 | -0.267 | -0.014 | -0.038 | -0.027 | 0.027 | 0.028 | -0.485 | 1 | False | nan |
+| 5 BTC 50/50 band rebalancing | 0.500 | 0 | 0.328 | 0.220 | -0.036 | -0.246 | 0.170 | 0.169 | 0.169 | 0.137 | 0.028 | -0.484 | 1 | False | benchmark is an untouched 50/50 start |
+| R1 Coinbase stock vs inverse Bitcoin on busy weeks | 0.131 | 115 | 0.000 | 0.026 | 0.148 | 0.122 | 0.037 | -0.014 | 0.006 | nan | 0.028 | -0.517 | 1 | False | starts when BITI listed (Jun 2022) |
+| R2 MARA vs inverse Bitcoin after easy difficulty | 0.201 | 78 | 0.011 | -0.136 | 0.174 | -0.079 | -0.034 | -0.067 | 0.015 | nan | 0.028 | -0.531 | 1 | False | starts when BITI listed (Jun 2022) |
