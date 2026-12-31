@@ -215,6 +215,9 @@ def build():
         equ = RES / "paper" / "equity_us.csv"
         if equ.exists():
             e = e.merge(pd.read_csv(equ), on="date", how="outer")
+        ede = RES / "paper" / "equity_edges.csv"
+        if ede.exists():
+            e = e.merge(pd.read_csv(ede), on="date", how="outer")
         prow = [{k: (_f(v) if k != "date" else str(v)) for k, v in r.items()} for r in e.to_dict("records")]
     write("paper", prow, [{"label": "Input", "value": "results/paper/equity.csv"}])
 

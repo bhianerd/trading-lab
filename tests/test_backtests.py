@@ -496,3 +496,31 @@ def test_friend_simulate_drift_and_delist():
     r = FR.simulate(close, {1: np.array([0.5, 0.5])}, 0.0)
     assert abs(r.iloc[2] - 0.05) < 1e-12  # bought at day 1's close; half in A, which rose 10%
     assert r.iloc[3] < 0  # A's candles stop while held: marked down 30% on its drifted weight
+
+
+def test_paper_edges_month_end_knows_remaining_days():
+    import numpy as np
+    import pandas as pd
+    from tradelab import paper_edges as PE
+    td = pd.bdate_range("2026-10-01", "2027-01-22", tz="UTC")
+    rng = np.random.default_rng(0)
+    def frame(level, vol):
+        c = level * np.exp(np.cumsum(rng.normal(0, vol, len(td))))
+        return pd.DataFrame({"open": c, "high": c, "low": c, "close": c}, index=td)
+    px = {"SPY": frame(500, 0.01), "TLT": frame(90, 0.01), "^VIX": frame(20, 0.0), "^IRX": frame(4, 0.0)}
+    orig = PE.R7.yahoo_ohlc
+    PE.R7.yahoo_ohlc = lambda t: px[t]
+    try:
+        d = PE.load()
+    finally:
+        PE.R7.yahoo_ohlc = orig
+    # Jan 22 2027 (Fri) close: Jan 25-29 remain, so Jan 25 is 5th from last (decision day) and not yet held.
+    assert d["td_ext"][d["td_ext"] > td[-1]][0] == pd.Timestamp("2027-01-25", tz="UTC")
+    assert PE.held_tomorrow(d, "month_end") == "T-bills"
+    assert PE.held_tomorrow(d, "vix30") == "T-bills"
+    res = PE.run(d)
+    r, h, _ = res["month_end"]
+    jan = h[(h.index >= "2027-01-01")]
+    assert jan.sum() == 0  # the last 4 days of January have not happened yet
+    dec = h[(h.index >= "2026-12-01") & (h.index < "2027-01-01")]
+    assert dec.sum() == 4
