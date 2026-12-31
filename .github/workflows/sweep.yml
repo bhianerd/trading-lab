@@ -76,6 +76,8 @@ jobs:
           MODE: ${{ needs.gate.outputs.mode }}
         run: |
           if [ "$MODE" = "final" ]; then python3 -m tradelab.sweep combine --final; else python3 -m tradelab.sweep combine; fi
+      - name: Rebuild the results workbook
+        run: python3 -m tradelab.workbook
       - name: Commit results
         run: |
           git config user.name "github-actions[bot]"

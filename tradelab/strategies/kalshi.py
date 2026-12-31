@@ -35,7 +35,7 @@ def _snap_one(series: str, m: dict, hours_before: float):
     if c.empty or c.index[-1] < t - pd.Timedelta(hours=2):  # missing or stale quote
         return None
     yb, ya = c["yes_bid"].iloc[-1], c["yes_ask"].iloc[-1]
-    if yb is None or ya is None or np.isnan(yb) or np.isnan(ya) or ya <= 0 or ya >= 100:
+    if yb is None or ya is None or np.isnan(yb) or np.isnan(ya) or ya <= 0 or ya > 100:
         return None
     row = dict(m)
     row.update({"snap_ts": t, "yes_bid": float(yb), "yes_ask": float(ya)})
@@ -69,7 +69,16 @@ def snapshots(series: str, hours_before: float, max_events: int = 400, keep=None
         todo += [m for _, m in grp.iterrows()]
     with ThreadPoolExecutor(workers) as ex:
         rows = [r for r in ex.map(lambda m: _snap_one(series, m.to_dict(), hours_before), todo) if r]
-    return pd.DataFrame(rows)
+    return normalize_cents(pd.DataFrame(rows))
+
+
+def normalize_cents(df: pd.DataFrame) -> pd.DataFrame:
+    """Kalshi's newer API can return candle prices in dollars. If no quote in a series is above $1, convert to cents."""
+    if len(df) and df["yes_ask"].max() <= 1.0:
+        df = df.copy()
+        df["yes_bid"] *= 100
+        df["yes_ask"] *= 100
+    return df
 
 
 def _settle(side: str, result: str, price: float) -> float:
@@ -147,11 +156,12 @@ def btc_model_trades(snap: pd.DataFrame, btc_hourly: pd.Series, hours_before: fl
 
 def event_level(trades: pd.DataFrame) -> pd.Series:
     """Average trade return per event (contracts in one event are correlated), indexed by close date."""
+    empty = pd.Series(dtype=float, index=pd.DatetimeIndex([], tz="UTC"))
     if trades.empty or "ret" not in trades:
-        return pd.Series(dtype=float)
+        return empty
     t = trades.dropna(subset=["ret"])
     if t.empty:
-        return pd.Series(dtype=float)
+        return empty
     g = t.groupby("event_ticker").agg(ret=("ret", "mean"), close=("close_time", "max"))
     return g.set_index("close")["ret"].sort_index()
 

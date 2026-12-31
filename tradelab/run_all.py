@@ -184,6 +184,7 @@ def run_favorites(lines, results, max_events, final=False):
         lines.append("No Kalshi data available.")
         return
     snap = pd.concat(snaps, ignore_index=True)
+    snap = snap[snap["yes_ask"] < 100]
     snap.to_csv(OUT / "kalshi_snapshots.csv", index=False)
     ev_by = _dev_only({b: kalshi.event_level(kalshi.favorites_trades(snap, *b)) for b in bands}, final)
     allev = pd.concat(ev_by.values())
@@ -216,6 +217,7 @@ def run_btc_model(lines, results, start, end, max_events, final=False, hours_bef
     if snap.empty:
         lines.append("No Kalshi KXBTCD data available.")
         return
+    snap = snap[snap["yes_ask"] < 100]
     margins = [0.0, 2.0, 4.0, 6.0, 10.0]
     all_tr = kalshi.btc_model_trades(snap, btc, hours_before, margin=-1e9)
     if not all_tr.empty:

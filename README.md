@@ -72,6 +72,11 @@ Every variant tried is listed here, so the final result can be judged against ho
 | 11-12 | Dec 31 2026 | E6-E7 gradient-boosted tree ranker, retrained monthly on past weeks only | pending |
 | 13-2539 | Dec 31 2026 | Sweep of 2,527 variants in 11 families (`python -m tradelab.sweep`) | best 2022-24 results were leveraged BTC trend (up to 100%/yr) but all lost money in 2025; deflated Sharpe 0.00 for every top-30 variant. See results/SWEEP.md |
 
+**2026 holdout (Jan-Nov 2026):** monthly long-short momentum with a BTC filter +34% (worst drop -11%); 5-coin trend ensemble -1%;
+BTC 200-day trend +1%; BTC volatility regime -1%; low-funding factor -59%; BTC buy and hold -32%.
+
+Every result is also in `results/trading-lab-results.xlsx` (rebuilt by `python -m tradelab.workbook`).
+
 Candidates for the one-time 2026 check were fixed in `FINAL_CANDIDATES` in `tradelab/sweep.py` before 2026 data was loaded.
 
 ## The sweep

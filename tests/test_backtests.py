@@ -201,3 +201,10 @@ def test_sweep_size_and_deflated_sharpe():
     one = sweep.deflated_sharpe(0.08, 1 + 1, 0.0004, 1000, 0.0, 3.0)
     many = sweep.deflated_sharpe(0.08, 3000, 0.0004, 1000, 0.0, 3.0)
     assert one > 0.95 and many < one
+
+
+def test_kalshi_dollar_prices_are_converted_to_cents():
+    df = pd.DataFrame({"yes_bid": [0.36, 0.01], "yes_ask": [0.38, 0.03]})
+    out = kalshi.normalize_cents(df)
+    assert list(out["yes_ask"]) == [38.0, 3.0]
+    assert list(kalshi.normalize_cents(out)["yes_ask"]) == [38.0, 3.0]
