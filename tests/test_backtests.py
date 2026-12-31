@@ -429,3 +429,33 @@ def test_paper_hedged_accrues_from_start():
     assert eq["paper_value_usd"].iloc[0] < 100  # entry cost on day one
     assert eq["paper_value_usd"].iloc[1] > eq["paper_value_usd"].iloc[0]
     assert (eq["funding_source"] == "premium estimate").all()
+
+
+def test_paper_dual_starts_in_cash_and_follows_rule():
+    from tradelab import round5 as R5, paper_dual as PD
+    rng = np.random.default_rng(1)
+    idx = pd.date_range("2015-01-01", "2027-03-15", freq="D", tz="UTC")
+    P = pd.DataFrame({t: 100 * np.exp(np.cumsum(rng.normal(0.0003, 0.01, len(idx)))) for t in R5.TICKERS if t != "^IRX"}, index=idx)
+    d = {"P": P, "cash": pd.Series(0.04 / 360, index=idx), "stake": pd.Series(3.0, index=idx)}
+    eq, holdings, now = PD.equity(d)
+    assert str(eq.index[0].date()) == "2027-01-01"
+    assert eq["paper_value_usd"].iloc[0] < 100.02
+    r, W = R5.dual_momentum(d, **PD.PARAMS, weights_out=True)
+    later = eq.index[1:]
+    assert np.allclose(eq["paper_value_usd"].loc[later].values,
+                       (eq["paper_value_usd"].iloc[0] * (1 + r.loc[later]).cumprod()).values, atol=1e-3)
+    assert now == holdings["held"].iloc[-1]
+
+
+def test_round6_rules_offline():
+    from tradelab import round6 as R6
+    idx = pd.date_range("2017-06-01", "2026-12-31", freq="D", tz="UTC")
+    on = pd.Series(0.0, index=idx)
+    on.loc["2020-01-10":"2020-03-01"] = 1.0
+    px = pd.Series(np.linspace(100, 200, len(idx)), index=idx)
+    d = {"idx": idx, "BTC-USD": pd.DataFrame({"close": px, "usd_volume": 1.0})}
+    r = R6.run_spot(d, "BTC-USD", on)
+    assert abs(r.loc[:"2020-01-10"].sum()) < 1e-12  # decided at a close, earns from the next day
+    assert r.loc["2020-01-11"] < 0  # entry cost charged on the first day held
+    h = R6.hysteresis(pd.Series([0, 1, 0, 0, 0], dtype=bool), pd.Series([0, 0, 0, 1, 0], dtype=bool))
+    assert list(h) == [0, 1, 1, 0, 0]

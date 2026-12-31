@@ -380,9 +380,52 @@ def build_round2():
             learned += (f" In the sealed 2026 test the {len(c)} candidates returned {c.return_2026.min():+.0%} to {c.return_2026.max():+.0%}: "
                         "the versions with Bitcoin lost as Bitcoin fell, and the best was monthly switching between Nasdaq, S&P, gold and Treasuries.")
             nxt = "Paper trade the stock, gold and Treasury switching from Jan 1, if you want it, beside the others."
+        sl = RES / "round5" / "luck_dual_momentum.csv"
+        if sl.exists():
+            L = pd.read_csv(sl)
+            b = L.iloc[0]
+            q = L[L.check == "benchmark: QQQ buy and hold"].iloc[0]
+            lb = L[L.check.str.contains("lookback")]
+            learned += (f" Luck checks on the switching, with dividends and history back to 2005: {b.per_year_2005_21:.0%} a year over 2005-21 "
+                        f"(Nasdaq {q.per_year_2005_21:.0%}); with 1 to 12 month lookbacks {lb.per_year_2005_26.min():.0%} to "
+                        f"{lb.per_year_2005_26.max():.0%} a year over 2005-26, so the 4-month setting was the lucky one.")
+            nxt = "Test Codex's ideas as fixed rules (round 6)."
         lessons.append({"round": 5, "date": "2026-12-31", "tried": f"{len(d5)} versions aimed at 20% a year: stock ETF trend at 1-3x, Bitcoin at 1-2x, monthly switching, mixes",
                         "learned": learned, "next": nxt})
+    r6 = build_round6()
+    if r6 is not None:
+        ok = r6[r6.get("passes", pd.Series(False, index=r6.index)).fillna(False).astype(bool)]
+        tested = r6[r6.get("per_year_2018_26").notna()] if "per_year_2018_26" in r6 else r6.iloc[0:0]
+        learned = (f"{len(tested)} of Codex's ideas could be tested; {len(ok)} passed every check (beat T-bills by 3 points a year "
+                   "at taker fees, beat holding the coin the same share of the time, worst drop under 30%, and beat T-bills in two of "
+                   "2022-24, 2025 and 2026).")
+        if len(tested):
+            best = tested.sort_values("stressed_per_year_2018_26", ascending=False).iloc[0]
+            learned += (f" Best at taker fees: {best.idea[2:].strip()}, {best.stressed_per_year_2018_26:.0%} a year over 2018-26, "
+                        f"but with a {abs(best.worst_drop_stressed):.0%} worst drop and only {int(best.entries)} entries.")
+        nxt = ("Paper trade the ones that passed." if len(ok) else
+               "Nothing new goes to paper trading; the hedged staked Ether and momentum paper trades start Jan 1, 2027.")
+        lessons.append({"round": 6, "date": "2026-12-31", "tried": "Codex's ideas, one fixed rule each, no tuning",
+                        "learned": learned, "next": nxt})
     write("rounds", lessons)
+
+
+def build_round6():
+    f = RES / "round6" / "ideas.csv"
+    if not f.exists():
+        return None
+    df = pd.read_csv(f)
+    rows = []
+    for r in df.to_dict("records"):
+        rows.append({"idea": r["idea"], "days_in_market": _f(r.get("days_in_market")),
+                     "per_year_2018_21": _f(r.get("per_year_2018_21")), "per_year_2022_24": _f(r.get("per_year_2022_24")),
+                     "per_year_2025": _f(r.get("per_year_2025")), "per_year_2026": _f(r.get("per_year_2026")),
+                     "stressed_per_year_2018_26": _f(r.get("stressed_per_year_2018_26")),
+                     "worst_drop_stressed": _f(r.get("worst_drop_stressed")),
+                     "verdict": ("Passed" if r.get("passes") is True or str(r.get("passes")) == "True"
+                                 else (str(r.get("note")) if isinstance(r.get("note"), str) and "unavailable" in r.get("note") else "Failed"))})
+    write("round6_ideas", rows)
+    return df
 
 
 ROUND1_TRIALS = 2527
@@ -517,6 +560,11 @@ def build_round5():
             else:
                 out.append({"strategy": nm, "check": r["check"].capitalize(), "return_2022_25": _f(r["return_2022_25"]), "return_2026": _f(r["return_2026"])})
         write("round5_luck", out)
+    sl = r5 / "luck_dual_momentum.csv"
+    if sl.exists():
+        write("round5_switch_luck", [{"check": r["check"][0].upper() + r["check"][1:], "per_year_2005_21": _f(r["per_year_2005_21"]),
+                                      "per_year_2022_25": _f(r["per_year_2022_25"]), "per_year_2026": _f(r["per_year_2026"]),
+                                      "worst_drop_2005_26": _f(r["worst_drop_2005_26"])} for r in pd.read_csv(sl).to_dict("records")])
     return df, h
 
 
