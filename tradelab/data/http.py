@@ -47,7 +47,7 @@ def get_bytes(url: str, *, cache: bool = True, retries: int = 8, missing_ok: boo
         try:
             _throttle(url)
             req = urllib.request.Request(url, headers={"User-Agent": UA})
-            with urllib.request.urlopen(req, timeout=60) as r:
+            with urllib.request.urlopen(req, timeout=30 if retries <= 3 else 60) as r:
                 data = r.read()
             if cache:
                 tmp = path.with_suffix(f".{threading.get_ident()}.tmp")

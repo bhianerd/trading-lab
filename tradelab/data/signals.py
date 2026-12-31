@@ -2,7 +2,7 @@
 
   binance_metrics  futures open interest, top-trader long/short ratio, taker buy/sell ratio (Binance archive)
   fear_greed       Crypto Fear & Greed index (alternative.me)
-  fred             US macro and stock-market series (FRED's public CSV): S&P 500, VIX, dollar index, 10y yield, T-bills
+  fred             US macro and stock-market series (FRED's public CSV, with Stooq and US Treasury files as backups)
   coinmetrics      on-chain metrics from the Coin Metrics community API (MVRV, active addresses)
   stablecoins      total stablecoin supply (DefiLlama)
   aave_usdc_apy    USDC lending yield on Aave v3 Ethereum (DefiLlama yields), a "safe yield" baseline
@@ -68,13 +68,51 @@ def fear_greed() -> pd.Series:
     return _daily(s)
 
 
-def fred(series_id: str) -> pd.Series:
-    raw = get_bytes(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={urllib.parse.quote(series_id)}", cache=False)
+STOOQ = {"SP500": "^spx", "VIXCLS": "^vix", "DTWEXBGS": "dx.f"}
+TREASURY = {"DTB3": ("daily_treasury_bill_rates", "13 WEEKS BANK DISCOUNT"), "DGS10": ("daily_treasury_yield_curve", "10 Yr")}
+
+
+def _stooq(sym: str) -> pd.Series:
+    raw = get_bytes(f"https://stooq.com/q/d/l/?s={urllib.parse.quote(sym)}&i=d", cache=False, retries=3)
     df = pd.read_csv(io.BytesIO(raw))
-    date_col = df.columns[0]
-    s = pd.to_numeric(df[series_id].replace(".", None), errors="coerce")
-    s.index = pd.to_datetime(df[date_col], utc=True)
+    s = pd.to_numeric(df["Close"], errors="coerce")
+    s.index = pd.to_datetime(df["Date"], utc=True)
     return _daily(s.dropna())
+
+
+def _treasury(kind: str, col: str) -> pd.Series:
+    parts = []
+    for y in range(2020, pd.Timestamp.today().year + 1):
+        url = ("https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/"
+               f"{y}/all?type={kind}&field_tdr_date_value={y}&page&_format=csv")
+        raw = get_bytes(url, cache=False, retries=3, missing_ok=True)
+        if not raw:
+            continue
+        df = pd.read_csv(io.BytesIO(raw))
+        c = next((x for x in df.columns if x.strip().upper() == col.upper()), None)
+        if c is None:
+            continue
+        s = pd.to_numeric(df[c], errors="coerce")
+        s.index = pd.to_datetime(df[df.columns[0]], utc=True)
+        parts.append(s.dropna())
+    return _daily(pd.concat(parts)) if parts else pd.Series(dtype=float)
+
+
+def fred(series_id: str) -> pd.Series:
+    """A FRED series; FRED often times out from cloud runners, so fall back to Stooq or the US Treasury's own files."""
+    try:
+        raw = get_bytes(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={urllib.parse.quote(series_id)}", cache=False, retries=2)
+        df = pd.read_csv(io.BytesIO(raw))
+        s = pd.to_numeric(df[series_id].replace(".", None), errors="coerce")
+        s.index = pd.to_datetime(df[df.columns[0]], utc=True)
+        return _daily(s.dropna())
+    except Exception as e:  # noqa: BLE001
+        print(f"FRED {series_id} unavailable ({e}); trying a backup source")
+    if series_id in STOOQ:
+        return _stooq(STOOQ[series_id])
+    if series_id in TREASURY:
+        return _treasury(*TREASURY[series_id])
+    raise RuntimeError(f"no source for {series_id}")
 
 
 def coinmetrics(asset: str, metrics: list[str], start: str = "2020-01-01") -> pd.DataFrame:

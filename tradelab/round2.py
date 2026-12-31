@@ -151,7 +151,8 @@ def load(final: bool) -> dict:
     if not final:
         cut = pd.Timestamp("2026-01-01", tz="UTC")
         for k in ("tbill", "aave"):
-            d[k] = d[k][d[k].index < cut]
+            if len(d[k]):
+                d[k] = d[k][d[k].index < cut]
     return d
 
 
