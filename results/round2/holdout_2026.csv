@@ -1,0 +1,6 @@
+family,params,return_2026,worst_drop_2026,days_in_market_2026,return_2026_us_spot_0.60pct,us_spot_2022_24,us_spot_2025
+evolved_rule,"{""asset"": ""ETHUSDT"", ""conds"": [{""op"": ""<"", ""signal"": ""taker_buy_sell"", ""thr"": 1.0, ""z"": 90}, {""op"": ""<"", ""signal"": ""oi_change_7d"", ""thr"": 0.0, ""z"": 365}, {""op"": ""<"", ""signal"": ""crowd_ls"", ""thr"": 0.0, ""z"": 365}]}",-0.021162099707064064,-0.10329337762034463,67.0,-0.209898623300678,0.21716318135856394,-0.1532013784079942
+evolved_rule,"{""asset"": ""ETHUSDT"", ""conds"": [{""op"": "">"", ""signal"": ""active_addresses_30d"", ""thr"": -1.5, ""z"": 90}, {""op"": ""<"", ""signal"": ""crowd_ls"", ""thr"": 0.0, ""z"": 365}, {""op"": ""<"", ""signal"": ""taker_buy_sell"", ""thr"": 1.0, ""z"": 90}]}",-0.17306156488143032,-0.2196128908520507,150.0,-0.3706794328830133,0.49671510770679417,-0.08951072522227532
+evolved_rule,"{""asset"": ""ETHUSDT"", ""conds"": [{""op"": ""<"", ""signal"": ""crowd_ls"", ""thr"": 0.0, ""z"": 365}, {""op"": ""<"", ""signal"": ""taker_buy_sell"", ""thr"": 1.0, ""z"": 90}, {""op"": ""<"", ""signal"": ""active_addresses_30d"", ""thr"": 1.0, ""z"": 90}]}",-0.10266476781088518,-0.1922969672366891,142.0,-0.3032742937807167,0.3370823456247338,-0.08402955236524445
+benchmark,ETH buy and hold,-0.43951319687584156,,,,,
+benchmark,BTC buy and hold,-0.3198501966710854,,,,,

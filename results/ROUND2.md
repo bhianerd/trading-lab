@@ -71,3 +71,13 @@ Best deflated probability (chance the best result is real after 3,733 tries): 0.
 - evolved_rule {"asset": "ETHUSDT", "conds": [{"op": "<", "signal": "taker_buy_sell", "thr": 1.0, "z": 90}, {"op": "<", "signal": "oi_change_7d", "thr": 0.0, "z": 365}, {"op": "<", "signal": "crowd_ls", "thr": 0.0, "z": 365}]}: 2022-24 60.1%/yr (worst drop -11%), 2025 +7.8%
 - evolved_rule {"asset": "ETHUSDT", "conds": [{"op": "<", "signal": "oi_change_7d", "thr": 0.0, "z": 365}, {"op": "<", "signal": "taker_buy_sell", "thr": 1.0, "z": 90}, {"op": "<", "signal": "crowd_ls", "thr": 0.0, "z": 365}]}: 2022-24 60.1%/yr (worst drop -11%), 2025 +7.8%
 - evolved_rule {"asset": "ETHUSDT", "conds": [{"op": ">", "signal": "active_addresses_30d", "thr": -1.5, "z": 90}, {"op": "<", "signal": "crowd_ls", "thr": 0.0, "z": 365}, {"op": "<", "signal": "taker_buy_sell", "thr": 1.0, "z": 90}]}: 2022-24 81.9%/yr (worst drop -19%), 2025 +14.6%
+
+## 2026 holdout (run once)
+
+| family | params | return_2026 | worst_drop_2026 | days_in_market_2026 | return_2026_us_spot_0.60pct | us_spot_2022_24 | us_spot_2025 |
+|---|---|---|---|---|---|---|---|
+| evolved_rule | {"asset": "ETHUSDT", "conds": [{"op": "<", "signal": "taker_buy_sell", "thr": 1.0, "z": 90}, {"op": "<", "signal": "oi_change_7d", "thr": 0.0, "z": 365}, {"op": "<", "signal": "crowd_ls", "thr": 0.0, "z": 365}]} | -0.021 | -0.103 | 67.000 | -0.210 | 0.217 | -0.153 |
+| evolved_rule | {"asset": "ETHUSDT", "conds": [{"op": ">", "signal": "active_addresses_30d", "thr": -1.5, "z": 90}, {"op": "<", "signal": "crowd_ls", "thr": 0.0, "z": 365}, {"op": "<", "signal": "taker_buy_sell", "thr": 1.0, "z": 90}]} | -0.173 | -0.220 | 150.000 | -0.371 | 0.497 | -0.090 |
+| evolved_rule | {"asset": "ETHUSDT", "conds": [{"op": "<", "signal": "crowd_ls", "thr": 0.0, "z": 365}, {"op": "<", "signal": "taker_buy_sell", "thr": 1.0, "z": 90}, {"op": "<", "signal": "active_addresses_30d", "thr": 1.0, "z": 90}]} | -0.103 | -0.192 | 142.000 | -0.303 | 0.337 | -0.084 |
+| benchmark | ETH buy and hold | -0.440 | nan | nan | nan | nan | nan |
+| benchmark | BTC buy and hold | -0.320 | nan | nan | nan | nan | nan |
