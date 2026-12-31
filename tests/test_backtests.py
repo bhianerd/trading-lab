@@ -418,3 +418,14 @@ def test_round5_families_run_offline():
         assert np.isfinite(r).all(), (f, p)
     m = R5.metrics(out[0][2])
     assert "fitness3" in m and "return_2025" in m
+
+
+def test_paper_hedged_accrues_from_start():
+    from tradelab import paper_hedged as PH
+    log = pd.DataFrame({"date": ["2026-12-31", "2027-01-01", "2027-01-02"], "premium": [0.0002, 0.0002, 0.0002],
+                        "published_daily": [None, None, None], "staking_apr_pct": [3.0, 3.0, 3.0], "tbill_pct": [4.0, 4.0, 4.0]})
+    eq = PH.equity(log)
+    assert list(eq.index.strftime("%Y-%m-%d")) == ["2027-01-01", "2027-01-02"]
+    assert eq["paper_value_usd"].iloc[0] < 100  # entry cost on day one
+    assert eq["paper_value_usd"].iloc[1] > eq["paper_value_usd"].iloc[0]
+    assert (eq["funding_source"] == "premium estimate").all()
