@@ -1,0 +1,2 @@
+date,read_at,product_id,future_price,published_funding_fields,published_rate,published_interval_hours,published_daily,spot_price,premium,staking_apr_pct,tbill_pct
+2026-12-31,2026-12-31T18:19:32+00:00,ETP-20DEC30-CDE,1582.5,"{""funding_interval"": ""3600s"", ""funding_rate"": ""0.00001"", ""funding_time"": ""2026-12-31T18:00:00Z"", ""perpetual_details.funding_rate"": """", ""perpetual_details.funding_time"": null}",,1.0,,1580.15,0.0014872005822230694,2.53323,4.32

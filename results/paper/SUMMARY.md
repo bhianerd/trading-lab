@@ -17,3 +17,9 @@ The global version trades Binance perpetuals, which are not available to US resi
 research comparison only.
 
 Funding for the current month is counted once Binance publishes the month's funding file.
+
+## Hedged staked Ether (pretend $100)
+
+Staked Ether held on Coinbase, the same amount shorted on Coinbase's US Ether future; rules frozen Dec 31 2026.
+Today's read: future ETP-20DEC30-CDE, premium over spot +0.149%, published funding fields {"funding_interval": "3600s", "funding_rate": "0.00001", "funding_time": "2026-12-31T18:00:00Z", "perpetual_details.funding_rate": "", "perpetual_details.funding_time": null}.
+- Starts Jan 1 2027.
