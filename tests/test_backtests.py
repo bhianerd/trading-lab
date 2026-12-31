@@ -493,6 +493,6 @@ def test_friend_simulate_drift_and_delist():
     from tradelab import friend as FR
     idx = pd.date_range("2026-01-01", periods=4, freq="D", tz="UTC")
     close = pd.DataFrame({"A": [100, 110, 121, np.nan], "B": [100, 100, 100, 100]}, index=idx, dtype=float)
-    r = FR.simulate(close, {0: np.array([0.5, 0.5])}, 0.0)
-    assert abs(r.iloc[1] - 0.05) < 1e-12  # half in A, which rose 10%
+    r = FR.simulate(close, {1: np.array([0.5, 0.5])}, 0.0)
+    assert abs(r.iloc[2] - 0.05) < 1e-12  # bought at day 1's close; half in A, which rose 10%
     assert r.iloc[3] < 0  # A's candles stop while held: marked down 30% on its drifted weight
