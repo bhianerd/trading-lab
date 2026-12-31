@@ -99,7 +99,8 @@ def run_multicoin(lines, start, end, results, final):
     first = close.index[0] + pd.Timedelta(days=90)
     rows = {"BTC buy and hold": btc_bh}
     names = {"E1": "E1 momentum, long only", "E2": "E2 momentum + BTC trend filter", "E3": "E3 momentum, long-short",
-             "E4": "E4 multi-factor, long-short", "E5": "E5 daily reversal, long-short"}
+             "E4": "E4 multi-factor, long-short", "E5": "E5 daily reversal, long-short",
+             "E6": "E6 machine-learning ranker, long-short", "E7": "E7 machine-learning ranker, long only + BTC trend filter"}
     results["multicoin"] = {}
     for k, label in names.items():
         try:

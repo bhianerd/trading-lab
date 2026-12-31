@@ -396,6 +396,24 @@ def deflated_sharpe(sr: float, n_trials: int, var_sr: float, T: int, skew: float
     return N.cdf((sr - sr0) * math.sqrt(T - 1) / den)
 
 
+# Declared on Dec 31 2026 after the development sweep and BEFORE any 2026 data was loaded:
+# these, and only these, get the one-time 2026 holdout check.
+FINAL_CANDIDATES = [
+    ("xs_momentum", {"lookback": 56, "q": 0.1, "rebalance": "ME", "side": "long_short", "btc_filter": True, "universe": 100}),
+    ("trend", {"asset": "BTCUSDT", "signal": "sma", "a": 200, "b": None, "long_short": False, "vol_target": None, "leverage": 1}),
+    ("vol_regime", {"asset": "BTCUSDT", "ewma_lambda": 0.97, "vol_quantile": 0.7, "with_trend": True}),
+    ("factor", None),  # the best factor variant by train Sharpe
+]
+TREND_ENSEMBLE_COINS = ["BTCUSDT", "ETHUSDT", "SOLUSDT", "BNBUSDT", "XRPUSDT"]
+
+
+def trend_ensemble(d, cost_bps: float) -> pd.Series:
+    """The untuned 5-coin trend ensemble from run_all (strategy A2), on spot prices."""
+    from .strategies import trend as T
+    closes = pd.DataFrame({c: d["spot"][c] for c in TREND_ENSEMBLE_COINS})
+    return T.net_returns(closes, "ens", cost_bps)
+
+
 # --------------------------------------------------------------------------- commands
 
 
@@ -417,7 +435,7 @@ def cmd_run(shard: str):
     pd.DataFrame(rows).to_csv(OUT / f"shard-{i}.csv", index=False)
 
 
-def _equity_monthly(r: pd.Series, start="2022-01-01", end="2025-12-31", amount=100.0) -> pd.Series:
+def _equity_monthly(r: pd.Series, start="2022-01-01", end="2025-12-31", amount=100.0) -> pd.Series:  # noqa: D401
     x = window(r, (start, end))
     eq = amount * (1 + x).cumprod()
     return eq.resample("ME").last()
@@ -433,11 +451,19 @@ def cmd_combine(final: bool):
     top["deflated_sharpe_prob"] = [
         deflated_sharpe(r.train_sr_daily, n_trials, var_sr, int(r.train_days), r.train_skew, r.train_kurt)
         for r in top.itertuples()]
-    # final picks: best train Sharpe among the top 30 that also beat T-bills in 2025, one per family
+    # protocol pick: best train Sharpe among the top 30 that also beat T-bills in 2025, one per family
     conf = top[top["val_sharpe"] > 0]
     picks = conf.drop_duplicates("family").head(3)
+    lines_sel = []
+    chosen = []
+    for fam, params in FINAL_CANDIDATES:
+        g = ok[ok["family"] == fam]
+        row = g.iloc[0] if params is None else g[g["params"] == json.dumps(params)].iloc[0]
+        chosen.append(row)
+    chosen = pd.DataFrame(chosen).drop_duplicates("id")
     d = load(final=final)
-    variants = {k: (fam, p, f) for k, (fam, p, f) in enumerate(all_variants(d)) if k in set(picks["id"])}
+    want = set(chosen["id"])
+    variants = {k: v for k, v in enumerate(all_variants(d)) if k in want}
     lines = ["# Strategy sweep", "",
              f"{n_trials} variants tried across {df['family'].nunique()} families "
              f"({', '.join(f'{k}: {v}' for k, v in df['family'].value_counts().items())}).",
@@ -458,28 +484,36 @@ def cmd_combine(final: bool):
     for j, r in enumerate(top.itertuples(), 1):
         lines.append(f"| {j} | {r.family} | `{r.params}` | {r.train_cagr*100:.0f}% | {r.train_sharpe:.2f} | {r.train_maxdd*100:.0f}% | "
                      f"{r.val_cagr*100:.0f}% | {r.val_sharpe:.2f} | {r.deflated_sharpe_prob:.2f} |")
-    lines += ["", "## Final picks", ""]
+    lines += ["", f"Protocol pick (top 30, positive 2025): {', '.join(picks['family'] + ' ' + picks['params']) or 'none'}", "",
+              "## Candidates for the 2026 check (declared before 2026 was loaded)", ""]
+    end = "2026-12-31" if final else "2025-12-31"
     monthly = {}
     btc = d["close"]["BTCUSDT"].pct_change().fillna(0.0)
-    monthly["BTC buy and hold"] = _equity_monthly(btc)
-    for r in picks.itertuples():
+    monthly["BTC buy and hold"] = _equity_monthly(btc, end=end)
+    series = {}
+    for c in (15.0, 70.0):
+        series[f"Trend ensemble, 5 coins, {c/100:.2f}% per trade"] = trend_ensemble(d, c)
+    for r in chosen.itertuples():
         fam, p, f = variants[r.id]
-        ret = f()
-        label = f"{fam} {json.dumps(p)}"
-        monthly[label] = _equity_monthly(ret)
-        lines.append(f"- **{label}**: train {r.train_cagr*100:.0f}%/yr (worst drop {r.train_maxdd*100:.0f}%), "
-                     f"2025 {r.val_cagr*100:.0f}%, deflated Sharpe {r.deflated_sharpe_prob:.2f}")
+        series[f"{fam} {json.dumps(p)}"] = f()
+    for label, ret in series.items():
+        monthly[label] = _equity_monthly(ret, end=end)
+        tr, va = stats(window(ret, TRAIN), 365, RF), stats(window(ret, VAL), 365, RF)
+        lines.append(f"- **{label}**: 2022-24 {tr['cagr']*100:.0f}%/yr (worst drop {tr['max_drawdown']*100:.0f}%), "
+                     f"2025 {va['total_return']*100:.0f}%")
         if final:
             h = window(ret, HOLD)
             s = stats(h, 365, RF) if len(h) > 30 else {}
-            lines.append(f"  - **2026 holdout**: {s.get('total_return', float('nan'))*100:.1f}% total, "
-                         f"worst drop {s.get('max_drawdown', float('nan'))*100:.0f}% "
-                         f"(BTC: {stats(window(btc, HOLD), 365, RF).get('total_return', float('nan'))*100:.1f}%)")
+            lines.append(f"  - **2026 holdout**: {s.get('total_return', float('nan'))*100:.1f}%, "
+                         f"worst drop {s.get('max_drawdown', float('nan'))*100:.0f}%")
+    if final:
+        hb = stats(window(btc, HOLD), 365, RF)
+        lines.append(f"- BTC buy and hold, 2026: {hb.get('total_return', float('nan'))*100:.1f}%, worst drop {hb.get('max_drawdown', float('nan'))*100:.0f}%")
     m = pd.DataFrame(monthly)
     m.index = m.index.strftime("%Y-%m")
     m.round(2).to_csv(OUT.parent / "sweep_100_dollars_monthly.csv")
-    legend = {c: ("BTC" if c.startswith("BTC buy") else f"Pick {i}") for i, c in enumerate(m.columns)}
-    lines += ["", "## $100 invested Jan 2022, value at the end of each quarter (after costs)", "",
+    legend = {c: ("BTC" if c.startswith("BTC buy") else f"S{i}") for i, c in enumerate(m.columns)}
+    lines += ["", f"## $100 invested Jan 2022, value at the end of each quarter (after costs){' — 2026 is the holdout' if final else ''}", "",
               "Columns: " + "; ".join(f"{v} = {k}" for k, v in legend.items()),
               "Every month is in results/sweep_100_dollars_monthly.csv.", "",
               "| month | " + " | ".join(legend.values()) + " |", "|" + "---|" * (len(m.columns) + 1)]

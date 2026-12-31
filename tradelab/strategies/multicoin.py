@@ -118,7 +118,7 @@ def backtest(close: pd.DataFrame, qvol: pd.DataFrame, funding: pd.DataFrame, kin
     net = gross - fund - cost
     # liquidity check: each position as a share of that coin's 30-day average daily dollar volume
     dv30 = qvol.rolling(30, min_periods=20).mean().reindex(W.index)
-    share = (W.abs() * capital_usd) / dv30
+    share = ((W.abs() * capital_usd) / dv30.where(dv30 > 0)).where(W != 0)
     info = {
         "avg_positions": float((W != 0).sum(axis=1).mean()),
         "annual_turnover": float(dW.sum(axis=1).sum() / max(len(close) / 365, 1e-9)),

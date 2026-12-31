@@ -70,7 +70,9 @@ Every variant tried is listed here, so the final result can be judged against ho
 | 4-5 | Dec 30 2026 | C Kalshi favorites, D Kalshi BTC model | first runs had no data (rate limits, wrong windows); fixed |
 | 6-10 | Dec 31 2026 | E1-E5 multi-coin strategies (top 150 perps) | pending |
 | 11-12 | Dec 31 2026 | E6-E7 gradient-boosted tree ranker, retrained monthly on past weeks only | pending |
-| 13-2539 | Dec 31 2026 | Sweep of 2,527 variants in 11 families (`python -m tradelab.sweep`) | pending |
+| 13-2539 | Dec 31 2026 | Sweep of 2,527 variants in 11 families (`python -m tradelab.sweep`) | best 2022-24 results were leveraged BTC trend (up to 100%/yr) but all lost money in 2025; deflated Sharpe 0.00 for every top-30 variant. See results/SWEEP.md |
+
+Candidates for the one-time 2026 check were fixed in `FINAL_CANDIDATES` in `tradelab/sweep.py` before 2026 data was loaded.
 
 ## The sweep
 
