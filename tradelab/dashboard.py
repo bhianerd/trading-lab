@@ -299,6 +299,16 @@ def build_round2():
                                 + (f"Signals that added some value: {', '.join(sig_good[:4])}." if sig_good else "No signal clearly added value.")
                                 + f" Best deflated probability {df['deflated_sharpe_prob'].max():.2f} after {ROUND1_TRIALS + len(df):,} total tries."),
                     "next": "One-time 2026 check of the 3 candidates fixed by rule; then breed the next round from what passed."})
+    ho = r2 / "holdout_2026.csv"
+    if ho.exists():
+        h = pd.read_csv(ho)
+        c = h[h.family != "benchmark"]
+        eth = h.loc[h.params == "ETH buy and hold", "return_2026"]
+        lessons[-1]["learned"] += (f" The 3 evolved Ether rules then lost in the sealed 2026 test ({c.return_2026.min():+.0%} to {c.return_2026.max():+.0%}"
+                                   + (f", vs Ether {eth.iloc[0]:+.0%}" if len(eth) else "") + "), and more at US fees. "
+                                   "The US-tradable momentum version failed too: its edge came from shorting weak small coins, which US residents can't do.")
+        lessons[-1]["next"] = ("Round 3 only tests what a US resident can trade: Bitcoin and Ether trend with few trades and limit orders, "
+                               "long-short among the 4 US perps for larger accounts, and spot-vs-futures trades on US venues.")
     write("rounds", lessons)
 
 
@@ -320,7 +330,7 @@ def build_checklist():
             best = u.sort_values("train_cagr", ascending=False).iloc[0]
             ok = best.train_cagr > RF and best.val_cagr > RF
             add("Still works with only US-tradable coins and US fees", "Done" if ok else "Not yet",
-                f"Best US version at 0.60% fees: {best.train_cagr:+.0%} a year in 2022-24, {best.val_cagr:+.0%} in 2025.")
+                f"No. Best US version at 0.60% fees: about {best.train_cagr:.0%} a year in 2022-24 and {best.val_cagr:.0%} in 2025; the edge came from shorting weak small coins.".replace("-0%", "0%"))
     else:
         add("Still works with only US-tradable coins and US fees", "Running", "Testing Coinbase-listed coins at US fees.")
     lc = RES / "lean" / "comparison.csv"
