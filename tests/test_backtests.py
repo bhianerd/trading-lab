@@ -487,3 +487,12 @@ def test_round8_overnight_and_vol_managed():
     assert abs(r.loc[idx[1]] - (0.002 - 2 * R8.OVERNIGHT_FEE)) < 1e-9  # bought at the close, sold at the next open
     r2, w = R8.vol_managed(d, "SPY", 0.2, 2)
     assert (w <= 2).all() and (w.iloc[:20] == 0).all()  # no exposure before a month of history
+
+
+def test_friend_simulate_drift_and_delist():
+    from tradelab import friend as FR
+    idx = pd.date_range("2026-01-01", periods=4, freq="D", tz="UTC")
+    close = pd.DataFrame({"A": [100, 110, 121, np.nan], "B": [100, 100, 100, 100]}, index=idx, dtype=float)
+    r = FR.simulate(close, {0: np.array([0.5, 0.5])}, 0.0)
+    assert abs(r.iloc[1] - 0.05) < 1e-12  # half in A, which rose 10%
+    assert r.iloc[3] < 0  # A's candles stop while held: marked down 30% on its drifted weight
