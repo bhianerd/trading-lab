@@ -1,6 +1,6 @@
 """Round 10: recheck rounds 1-9 for errors that could hide a real edge, then test ideas those rounds never tried.
 
-    python -m tradelab.round10 --part trend|bots|cross|intraday|multi|stack|report
+    python -m tradelab.round10 --part trend|bots|cross|intraday|multi|stack|ensemble
     python -m tradelab.round10 --part smoke      # made-up data, no network: checks the code runs
 
 What the recheck of the code found, and what is rerun here because of it:
@@ -577,6 +577,8 @@ def noise_rows(coin, k, days, cash, cost=5.0):
             P = x.pivot_table(index="d", columns="t", values="open", aggfunc="first")
             V = x.pivot_table(index="d", columns="t", values="volume", aggfunc="sum").reindex(P.index)
             Q = x.pivot_table(index="d", columns="t", values="quote_volume", aggfunc="sum").reindex(P.index)
+            half = [f"{h:02d}:{m:02d}" for h in range(24) for m in (0, 30)]  # Binance outages left a few odd start times
+            P, V, Q = P[half], V[half], Q[half]
             P["end"] = P["00:00"].shift(-1)
             P = P.dropna()
             V, Q = V.loc[P.index], Q.loc[P.index]
@@ -765,6 +767,104 @@ def part_stack():
     save("stack", rows, series)
 
 
+# ------------------------------------------------------------------ the whole trend grid held at once (no rule is picked)
+
+GRID = ([("sma", n, None) for n in (10, 20, 30, 50, 75, 100, 150, 200)]
+        + [("dual", f, s) for f in (5, 10, 20, 50) for s in (50, 100, 200) if f < s]
+        + [("donchian", n, None) for n in (10, 20, 40, 55, 100)]
+        + [("tsmom", n, None) for n in (7, 14, 30, 60, 90, 180)])
+
+
+def grid_average(c: pd.Series, short: bool) -> pd.Series:
+    """Average position of all 30 round-1 trend rules, sized down when the coin's 30-day volatility is above 40%."""
+    c = c.dropna()
+    p = sum(S.trend_signal(c, k, a, b, short) for k, a, b in GRID) / len(GRID)
+    vol = c.pct_change(fill_method=None).rolling(30, min_periods=20).std() * math.sqrt(365)
+    return (p * (0.4 / vol).clip(upper=1.0)).fillna(0.0)
+
+
+def trend_returns(c, pos, f, cash, long_cost=ETF, short_cost=FUT, lag=1):
+    c = c.dropna()
+    ret = c.pct_change(fill_method=None).fillna(0.0)
+    h = pos.shift(lag).fillna(0.0)
+    lo, sh = h.clip(lower=0), (-h).clip(lower=0)
+    k = cash.reindex(c.index).fillna(RF / 365)
+    return (lo * (ret - 0.0025 / 365) - sh * ret + sh * f.reindex(c.index).fillna(0.0) + (1 - lo) * k
+            - (h.clip(lower=0).diff().abs().fillna(0.0) * long_cost + h.clip(upper=0).diff().abs().fillna(0.0) * short_cost) / 1e4)
+
+
+def alpha(r, m, cash, w):
+    """Yearly return not explained by simply holding the coin (regression on its excess return), and its t-value."""
+    x = pd.concat([r - cash.reindex(r.index), m - cash.reindex(r.index)], axis=1).dropna()
+    x = S.window(x, w)
+    A = np.c_[np.ones(len(x)), x.iloc[:, 1]]
+    b, *_ = np.linalg.lstsq(A, x.iloc[:, 0].to_numpy(), rcond=None)
+    e = x.iloc[:, 0].to_numpy() - A @ b
+    se = math.sqrt(float(e @ e) / (len(x) - 2) * np.linalg.inv(A.T @ A)[0, 0])
+    return {"alpha": float(b[0] * 365), "alpha_t": float(b[0] / se), "beta": float(b[1])}
+
+
+def shifted_luck(c, pos, f, cash, w, n=1000, seed=4):
+    """Share of random time shifts of the same positions (same exposure, same trading) that did at least as well."""
+    rng, base = np.random.default_rng(seed), cagr(trend_returns(c, pos, f, cash), w)
+    v, out = pos.to_numpy(), 0
+    for k in rng.integers(60, len(v) - 60, n):
+        out += cagr(trend_returns(c, pd.Series(np.roll(v, k), index=pos.index), f, cash), w) >= base
+    return out / n
+
+
+def part_ensemble(px=None, fund=None, cash=None, d=None):
+    if px is None:
+        end = pd.Timestamp.now(tz="UTC").normalize()
+        cash = tbills(yahoo("^IRX")["close"], drange("2015-01-01"))
+        px = {c: CB.candles(f"{c}-USD", a, f"{end:%Y-%m-%d}")["close"].dropna() for c, a in (("BTC", "2015-07-20"), ("ETH", "2016-05-20"))}
+        fund = {}
+        for c in px:
+            f = B.funding(f"{c}USDT", "2020-01", B.today_month())
+            fund[c] = f.groupby(f.index.floor("D")).sum()
+        d = load_cross()
+    W5, W9 = ("2022-01-01", "2026-12-31"), ("2018-01-01", "2026-12-31")
+    rows, series, hold = [], {}, {c: x.pct_change(fill_method=None).fillna(0.0) for c, x in px.items()}
+    hold["BTC+ETH"] = (hold["BTC"] + hold["ETH"]).dropna() / 2
+
+    def add(nm, r, m, **kw):
+        q, p20 = bootstrap(S.window(r, W5))
+        yr = {str(y): float((1 + S.window(r, (f"{y}-01-01", f"{y}-12-31"))).prod() - 1) for y in range(2018, 2027)}
+        rows.append({"rule": nm, **summary(r, cash, start="2018-01-01"), "2022_26": cagr(r, W5), "worst_drop_2022_26": summary(S.window(r, W5), cash)["worst_drop"],
+                     **{f"{k}_2022_26": v for k, v in alpha(r, m, cash, W5).items()}, **{f"{k}_2018_26": v for k, v in alpha(r, m, cash, W9).items()},
+                     "boot5_2022_26": q[0], "boot95_2022_26": q[2], "chance_20pct": p20, **yr, **kw})
+        series[nm] = r[r.index >= "2018-01-01"]
+
+    for side in ("long/cash", "long/short"):
+        sh = side == "long/short"
+        pos = {c: grid_average(x, sh) for c, x in px.items()}
+        for label, kw in {"": {}, ", traded a day later": {"lag": 2}, ", 0.60% a trade" if not sh else ", 0.25% a trade": {"long_cost": 60.0 if not sh else 25.0, "short_cost": 25.0}}.items():
+            rr = {c: trend_returns(x, pos[c], fund[c], cash, **kw) for c, x in px.items()}
+            rr["BTC+ETH"] = (rr["BTC"] + rr["ETH"]).dropna() / 2
+            for c, r in rr.items():
+                luck = {f"shifts_beating_{k}": shifted_luck(px[c], pos[c], fund[c], cash, w) for k, w in (("2022_26", W5), ("2018_26", W9))} if not label and c in px else {}
+                add(f"{c}, all 30 trend rules at once, {side}{label}", r, hold[c], **luck)
+    for c, r in hold.items():
+        add(f"{c} held", r, r)
+    # the same rule on the most traded coins at each date (Binance prices from 2020, US futures costs)
+    close, rk = point_in_time(d, 20)
+    top = [c for c in close.columns if (rk[c] <= 20).any()]
+    ret, F = close[top].pct_change(fill_method=None), d["funding"].reindex(columns=top)
+    cost = pd.Series(ALT, index=top)
+    cost[["BTCUSDT", "ETHUSDT"]] = FUT
+    P = {sh: pd.DataFrame({c: grid_average(close[c], sh) for c in top}).reindex(close.index).fillna(0.0) for sh in (False, True)}
+    for sh, n in itertools.product((False, True), (5, 10, 20)):
+        month = pd.Series(close.index.to_period("M"), index=close.index)
+        mem = (rk[top] <= n).where(month != month.shift()).ffill().fillna(False).astype(bool)  # membership set once a month
+        w = P[sh].where(mem, 0.0) / n
+        basket = (ret.where(mem.shift(1, fill_value=False)).mean(axis=1)).fillna(0.0)  # the same coins held in equal parts
+        for lab, scale in (("", 1.0), (", sized up 2x", 2.0)):
+            r = simulate(ret, w * scale, cost, F, cash, 0.75)
+            r = r[r.index >= "2020-10-01"]
+            add(f"top {n} coins, all 30 trend rules at once, {'long/short' if sh else 'long/cash'}{lab}", r, basket.reindex(r.index), avg_gross=float((w.abs().sum(axis=1) * scale).mean()))
+    save("trend_ensemble", rows, series)
+
+
 # ------------------------------------------------------------------------------------------------------------- smoke
 
 def part_smoke():
@@ -789,7 +889,8 @@ def part_smoke():
     save("btc_vs_alts", a, sa)
     b, sb = us_momentum_rows(d, cash)
     save("us_momentum", b[:4], sb)
-    d["close"]["SOLUSDT"], d["funding"]["SOLUSDT"] = d["close"]["C5USDT"], 1e-4
+    d["close"]["SOLUSDT"], d["qvol"]["SOLUSDT"], d["funding"]["SOLUSDT"] = d["close"]["C5USDT"], d["qvol"]["C5USDT"], 1e-4
+    part_ensemble({"BTC": walk(days, 0.03), "ETH": walk(days[300:], 0.04)}, {c: pd.Series(1e-4, index=days[1700:]) for c in ("BTC", "ETH")}, cash, d)
     c, sc = carry_rows(d, cash, {}, {"ETH": d["close"]["ETHUSDT"], "SOL": d["close"]["SOLUSDT"]})
     save("staked_carry", c, sc)
     hh = pd.date_range("2019-01-01", "2026-11-30 23:30", freq="30min", tz="UTC")
@@ -801,7 +902,7 @@ def part_smoke():
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--part", required=True, choices=["trend", "bots", "cross", "intraday", "multi", "stack", "smoke"])
+    ap.add_argument("--part", required=True, choices=["trend", "bots", "cross", "intraday", "multi", "stack", "ensemble", "smoke"])
     globals()[f"part_{ap.parse_args().part}"]()
 
 
