@@ -1,6 +1,6 @@
 name: round10
 # Round 10: rechecks of rounds 1-9 and new ideas. Runs on a push to a backtest-* branch when .github/run-round10 lists the
-# parts to run (trend bots cross intraday multi stack ensemble). Public data only; never places orders.
+# parts to run (trend bots cross intraday multi stack ensemble nighttrend). Public data only; never places orders.
 on:
   push:
     branches: ["backtest-*"]
@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [trend, bots, cross, intraday, multi, ensemble]
+        part: [trend, bots, cross, intraday, multi, ensemble, nighttrend]
     steps:
       - uses: actions/checkout@v4
       - id: m

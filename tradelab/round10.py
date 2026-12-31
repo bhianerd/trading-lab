@@ -1,6 +1,6 @@
 """Round 10: recheck rounds 1-9 for errors that could hide a real edge, then test ideas those rounds never tried.
 
-    python -m tradelab.round10 --part trend|bots|cross|intraday|multi|stack|ensemble
+    python -m tradelab.round10 --part trend|bots|cross|intraday|multi|stack|ensemble|nighttrend
     python -m tradelab.round10 --part smoke      # made-up data, no network: checks the code runs
 
 What the recheck of the code found, and what is rerun here because of it:
@@ -865,6 +865,45 @@ def part_ensemble(px=None, fund=None, cash=None, d=None):
     save("trend_ensemble", rows, series)
 
 
+def part_nighttrend(ks=None, days=None, cash=None, px=None):
+    """The whole trend grid again, but owning the coin only from the New York close to the next open (N1 with the trend)."""
+    if ks is None:
+        end = pd.Timestamp.now(tz="UTC").normalize()
+        spy = yahoo("SPY")
+        days, cash = spy.index, tbills(yahoo("^IRX")["close"], drange("2015-01-01"))
+        ks = {c: B.klines(f"{c}USDT", "30m", "2017-08", B.today_month()) for c in ("BTC", "ETH")}
+        px = {c: CB.candles(f"{c}-USD", a, f"{end:%Y-%m-%d}")["close"].dropna() for c, a in (("BTC", "2015-07-20"), ("ETH", "2016-05-20"))}
+    rows, series, W5 = [], {}, ("2022-01-01", "2026-12-31")
+    parts = {}
+    for coin, k in ks.items():
+        P, _, _ = ny_grid(k, days)
+        o, c = P["09:30"], P["16:00"]
+        night, day = o / c.shift(1) - 1, c / o - 1
+        # yesterday's daily (UTC) close decides tonight's position: known hours before the New York close
+        g = grid_average(px[coin], False)
+        g.index = g.index.strftime("%Y-%m-%d")
+        pos = pd.Series([g.get(str((pd.Timestamp(d) - pd.Timedelta(days=1)).date()), 0.0) for d in P.index], index=P.index)
+        h = pos.shift(1).fillna(0.0)  # set at the previous New York close
+        for cb in (2.0, 5.0):
+            parts[(coin, "night only", cb)] = h * night - 2 * h * cb / 1e4
+        parts[(coin, "all day", 2.0)] = h * ((1 + night) * (1 + day) - 1) - h.diff().abs().fillna(0.0) * 2 / 1e4
+        parts[(coin, "New York hours only", 2.0)] = h * day - 2 * h * 2 / 1e4
+    keys = sorted({k[1:] for k in parts})
+    for kind, cb in keys:
+        legs = {c: parts[(c, kind, cb)] for c in ks}
+        legs["BTC+ETH"] = sum(legs.values()) / len(ks)
+        for coin, r in legs.items():
+            r = r.dropna()
+            r.index = ts(r.index)
+            q = to_days(r, cash, 0.0)
+            nm = f"{coin}: trend grid, {kind}, {cb / 100:.2f}% a side"
+            series[nm] = q
+            b, p20 = bootstrap(S.window(q, W5))
+            rows.append({"rule": nm, **summary(q, cash), "2022_26": cagr(q, W5), "worst_drop_2022_26": summary(S.window(q, W5), cash)["worst_drop"], "boot5": b[0], "boot95": b[2], "chance_20pct": p20,
+                         **{str(y): float((1 + S.window(q, (f"{y}-01-01", f"{y}-12-31"))).prod() - 1) for y in range(2018, 2027)}})
+    save("night_trend", rows, series)
+
+
 # ------------------------------------------------------------------------------------------------------------- smoke
 
 def part_smoke():
@@ -897,12 +936,13 @@ def part_smoke():
     p = walk(hh, 0.004, 0.00001)
     k = pd.DataFrame({"open": p, "volume": 1.0, "quote_volume": p})
     save("night", night_rows("BTC", k, td, cash)[0])
+    part_nighttrend({"BTC": k, "ETH": k}, td, cash, {c: walk(days, 0.03) for c in ("BTC", "ETH")})
     save("breakout", noise_rows("BTC", k, td, cash)[0])
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--part", required=True, choices=["trend", "bots", "cross", "intraday", "multi", "stack", "ensemble", "smoke"])
+    ap.add_argument("--part", required=True, choices=["trend", "bots", "cross", "intraday", "multi", "stack", "ensemble", "nighttrend", "smoke"])
     globals()[f"part_{ap.parse_args().part}"]()
 
 
