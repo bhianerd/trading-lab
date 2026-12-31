@@ -407,7 +407,31 @@ def build_round2():
                "Nothing new goes to paper trading; the hedged staked Ether and momentum paper trades start Jan 1, 2027.")
         lessons.append({"round": 6, "date": "2026-12-31", "tried": "Codex's ideas, one fixed rule each, no tuning",
                         "learned": learned, "next": nxt})
+    r7 = build_round7()
+    if r7 is not None:
+        ok = r7[r7.held_up.astype(bool)]
+        best = r7.sort_values("per_year_2022_25", ascending=False).iloc[0]
+        fast = r7[r7.strategy.str.contains("hourly|4-hour")]
+        learned = (f"{len(r7)} versions of {r7.strategy.nunique()} strategies from public GitHub repos; {len(ok)} held up. "
+                   f"The hourly and 4-hour crypto bots lost {abs(fast.per_year_2022_25.median()):.0%} a year (median) after Coinbase's "
+                   "0.60% a trade. Best over 2022-25: " + f"{best.strategy} on {best.market.replace('Coinbase ', '')}, "
+                   f"{best.per_year_2022_25:.0%} a year, but it failed the earlier-years check.")
+        lessons.append({"round": 7, "date": "2026-12-31", "tried": "The best-known strategies from public GitHub repos (awesome-systematic-trading, quant-trading, freqtrade, Jesse), repo defaults, US costs",
+                        "learned": learned, "next": "Round 8: volatility-selling with a VIX filter, the overnight stock effect, and volatility-managed leverage."})
     write("rounds", lessons)
+
+
+def build_round7():
+    f = RES / "round7" / "public_strategies.csv"
+    if not f.exists():
+        return None
+    df = pd.read_csv(f)
+    write("round7_public", [{"strategy": r["strategy"], "repo": r["link"], "market": r["market"].replace("Coinbase ", "").replace("ETFs: ", "").replace("ETF: ", ""),
+                             "per_year_2022_24": _f(r["per_year_2022_24"]), "per_year_2025": _f(r["per_year_2025"]),
+                             "per_year_early": _f(r["per_year_early"]), "early_period": r["early_period"],
+                             "worst_drop_2022_25": _f(r["worst_drop_2022_25"]), "verdict": "Held up" if r["held_up"] else "Failed"}
+                            for r in df.to_dict("records")])
+    return df
 
 
 def build_round6():
