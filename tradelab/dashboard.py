@@ -519,6 +519,16 @@ def build_rounds10to13(lessons):
     if len(k):
         write("candidate_luck", [{"stretch": r["stretch"], "excess_per_year": _f(r["excess_per_year"]), "t": _f(r["t"]),
                                   "tries_counted": int(r["tries_counted"]), "expected_lucky": _f(r["expected_lucky"])} for r in k.to_dict("records")])
+    q, m = rd("round15/capped.csv"), rd("round15/sudden_moves.csv")
+    if len(q):
+        keep = {"The candidate, no protection": "The candidate, no protection", "protection 30% away": "Protection bought 30% away", "protection 50% below, 60% above": "Protection bought 50% below and 60% above",
+                "farthest protection that traded, Mondays": "Farthest protection that traded, sold Mondays", "farthest protection that traded, Wednesdays": "The same, sold Wednesdays",
+                "farthest protection that traded, Fridays": "The same, sold Fridays", "spread that follows the trend, 15% away and 30% away": "Capped spreads that follow the trend",
+                "no protection, sudden 30% move limited to 60% of the account": "No protection, a sudden 30% move may cost 60% at most", "no protection, sudden 30% move limited to 45% of the account": "No protection, 45% at most",
+                "no protection, sudden 30% move limited to 35% of the account": "No protection, 35% at most"}
+        write("capped_tests", [{"version": v, **{c: _f(q[q.rule == k].iloc[0][c]) for c in (*cols, "y2023", "without_best_5_months_2022_26", "months_up_2022_26")}} for k, v in keep.items() if (q.rule == k).any()])
+    if len(m):
+        write("sudden_moves", [{"version": r["version"][0].upper() + r["version"][1:], "usual_loss": _f(r["usual_loss"]), "worst_1pct_loss": _f(r["worst_1pct_loss"]), "worst_loss": _f(r["worst_loss"])} for r in m.to_dict("records")])
     done = {x["round"] for x in lessons}
     add = [{"round": 10, "date": "2026-12-31", "tried": "Rechecked rounds 1 to 9 for errors, then trend with all 30 rules at once, long-short momentum on coins US accounts can short, Bitcoin against altcoins, staking hedges and a 14-market trend",
             "learned": "Three errors changed earlier answers. The Binance momentum leader's +34% in 2026 was wrong: without Binance's stock and metal contracts and with real position sizes it lost 12%, with a 53% worst drop. All 270 breakout versions in round 1 had crashed and were counted as tested; fixed, they behave like the other trend rules. And crypto futures in the US cost far less than round 7 assumed. Among new ideas, only holding all 30 trend rules at once on Bitcoin and Ether, long and short, made money every year since 2018, about 18% a year since 2022.",
@@ -534,8 +544,11 @@ def build_rounds10to13(lessons):
             "learned": "Fee growth failed in every version. The funding is real: Bitnomial, the exchange behind Kraken's US futures, has paid short sellers a flat 11% a year since May 2026. Seven months is too short to judge, and it would make roughly 8 to 15% a year, not 20%.",
             "next": "Look for evidence nobody has used yet: older Bitcoin prices, other strikes, and the margin a broker would ask for."},
            {"round": 14, "date": "2026-12-31", "tried": "The unchanged trend rules on Bitcoin's 2011 to 2015 prices, 18 ways to sell Bitcoin options at real prices, a fairer option price for US buyers, and broker margin",
-            "learned": "The trend rules worked on the older years too, including a small loss of 2% in 2014 while Bitcoin fell 56%. With all years since 2011, the combination passes the strictest luck check, which counts all 13,300 versions tried. Selling only far-away calls is the steadiest option sale, but part of it came from how Deribit prices calls, so the original combination stays. Broker margin for the options would usually take about a quarter of the account, and 77% at worst, in June 2019.",
-            "next": "Paper trading from January 1, 2027 is the only clean test left."}]
+            "learned": "The trend rules worked on the older years too, including a small loss of 2% in 2014 while Bitcoin fell 56%. With all years since 2011, the combination passes the strictest luck check, which counts all 13,400 versions tried. Selling only far-away calls is the steadiest option sale, but part of it came from how Deribit prices calls, so the original combination stays. Broker margin for the options would usually take about a quarter of the account, and 77% at worst, in June 2019.",
+            "next": "Paper trading from January 1, 2027 is the only clean test left."},
+           {"round": 15, "date": "2026-12-31", "tried": "Capping the candidate's loss: 13 ways to buy protection or trade capped spreads, and a limit on what a sudden 30% move may cost",
+            "learned": "No capped version keeps 20% a year in every period. Protection as far away as the market sold that day comes closest: 21% a year in 2022-26 with Monday or Wednesday sales, but 19% with Friday sales, and 14% to 19% a year in 2022-24. The candidate also leans on a few months: without its five best it makes about 3% a year since 2022, and 48% of months were up. A sudden 30% move would usually cost it about 30% of the account, and 80% on its worst day; holding that to 60% costs almost nothing, holding it to 35% takes it to about 15% a year.",
+            "next": "Look for a different edge, starting with Kalshi's Bitcoin contracts from the side that posts prices and waits."}]
     for x in add:
         if x["round"] not in done:
             lessons.append(x)
