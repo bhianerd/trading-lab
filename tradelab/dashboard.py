@@ -494,7 +494,7 @@ def build_rounds10to13(lessons):
              ("round10/staked_carry.csv", "hedged staked Solana, 25% staking commission", 10, "Staked Solana held, the same amount shorted", "Failed"),
              ("round10/diversified_trend.csv", "trend across 14 markets incl. Bitcoin, long/short, 10% volatility", 10, "Trend across 14 markets, Bitcoin included", "Under 20%"),
              ("round11/ratio_trend.csv", "top 20 altcoins against Bitcoin, whole trend grid", 11, "Altcoins against Bitcoin by trend, 20 coins", "Failed"),
-             ("round11/cascade.csv", "buy after a crash, hold 24 hours, 0.12% a side", 11, "Buy a coin after a sudden hourly crash, hold a day", "Failed"),
+             ("round11/cascade.csv", "buy after a crash, hold 24 hours, 0.12% a side", 11, "Buy a coin after a sudden hourly crash, hold a day", "Lost money in 2018 to 2020, years it hadn't seen"),
              ("round12/premium_windows.csv", "BTC: all 16 windows at once, long or short, a day late", 12, "Coinbase's price gap to Binance as a signal, traded a day late", "Luck"),
              ("round12/real_options_hourly.csv", "BTC: straddle, no wings, real traded prices", 12, "Sell Bitcoin options every week at real traded prices", "Held up; part of the candidate"),
              ("round12/real_options_hourly.csv", "BTC: straddle with real wings, real traded prices", 12, "The same with crash protection bought", "Under 20%"),
@@ -525,10 +525,14 @@ def build_rounds10to13(lessons):
                 "farthest protection that traded, Mondays": "Farthest protection that traded, sold Mondays", "farthest protection that traded, Wednesdays": "The same, sold Wednesdays",
                 "farthest protection that traded, Fridays": "The same, sold Fridays", "spread that follows the trend, 15% away and 30% away": "Capped spreads that follow the trend",
                 "no protection, sudden 30% move limited to 60% of the account": "No protection, a sudden 30% move may cost 60% at most", "no protection, sudden 30% move limited to 45% of the account": "No protection, 45% at most",
-                "no protection, sudden 30% move limited to 35% of the account": "No protection, 35% at most"}
+                "no protection, sudden 30% move limited to 35% of the account": "No protection, 35% at most",
+                "farthest protection, one and a half times the options": "Farthest protection, half again as many options, sold Mondays",
+                "farthest protection, sold on all three days, one and a half times the options": "The same, spread over Mondays, Wednesdays and Fridays",
+                "no protection, sold on all three days, sudden 30% move limited to 60%": "No protection, spread over the three days, 60% at most",
+                "no protection, sold on all three days, sudden 30% move limited to 45%": "No protection, spread over the three days, 45% at most"}
         write("capped_tests", [{"version": v, **{c: _f(q[q.rule == k].iloc[0][c]) for c in (*cols, "y2023", "without_best_5_months_2022_26", "months_up_2022_26")}} for k, v in keep.items() if (q.rule == k).any()])
     if len(m):
-        write("sudden_moves", [{"version": r["version"][0].upper() + r["version"][1:], "usual_loss": _f(r["usual_loss"]), "worst_1pct_loss": _f(r["worst_1pct_loss"]), "worst_loss": _f(r["worst_loss"])} for r in m.to_dict("records")])
+        write("sudden_moves", [{"version": r["version"][0].upper() + r["version"][1:].replace("sudden 30% move limited", "limited"), "usual_loss": _f(r["usual_loss"]), "worst_1pct_loss": _f(r["worst_1pct_loss"]), "worst_loss": _f(r["worst_loss"])} for r in m.to_dict("records")])
     done = {x["round"] for x in lessons}
     add = [{"round": 10, "date": "2026-12-31", "tried": "Rechecked rounds 1 to 9 for errors, then trend with all 30 rules at once, long-short momentum on coins US accounts can short, Bitcoin against altcoins, staking hedges and a 14-market trend",
             "learned": "Three errors changed earlier answers. The Binance momentum leader's +34% in 2026 was wrong: without Binance's stock and metal contracts and with real position sizes it lost 12%, with a 53% worst drop. All 270 breakout versions in round 1 had crashed and were counted as tested; fixed, they behave like the other trend rules. And crypto futures in the US cost far less than round 7 assumed. Among new ideas, only holding all 30 trend rules at once on Bitcoin and Ether, long and short, made money every year since 2018, about 18% a year since 2022.",
@@ -547,7 +551,7 @@ def build_rounds10to13(lessons):
             "learned": "The trend rules worked on the older years too, including a small loss of 2% in 2014 while Bitcoin fell 56%. With all years since 2011, the combination passes the strictest luck check, which counts all 13,400 versions tried. Selling only far-away calls is the steadiest option sale, but part of it came from how Deribit prices calls, so the original combination stays. Broker margin for the options would usually take about a quarter of the account, and 77% at worst, in June 2019.",
             "next": "Paper trading from January 1, 2027 is the only clean test left."},
            {"round": 15, "date": "2026-12-31", "tried": "Capping the candidate's loss: 13 ways to buy protection or trade capped spreads, and a limit on what a sudden 30% move may cost",
-            "learned": "No capped version keeps 20% a year in every period. Protection as far away as the market sold that day comes closest: 21% a year in 2022-26 with Monday or Wednesday sales, but 19% with Friday sales, and 14% to 19% a year in 2022-24. The candidate also leans on a few months: without its five best it makes about 3% a year since 2022, and 48% of months were up. A sudden 30% move would usually cost it about 30% of the account, and 80% on its worst day; holding that to 60% costs almost nothing, holding it to 35% takes it to about 15% a year.",
+            "learned": "Bought protection costs too much: at the same size it takes 2022-24 to between 14% and 19% a year. Selling half again as many options brings that back above 20% on Mondays and Wednesdays but not Fridays, and a sudden 30% move could then still take nearly everything. A limit works better: sell a third of the options on each of three days, and buy some back whenever a sudden 30% move would cost over 60% of the account. That made 22% a year in 2022-24, 21% in 2025 and 33% in 2026. It is still not proven on 2018 to 2026 alone. The candidate also leans on a few months: without its five best it makes about 3% a year since 2022, and 48% of months were up.",
             "next": "Look for a different edge, starting with Kalshi's Bitcoin contracts from the side that posts prices and waits."}]
     for x in add:
         if x["round"] not in done:

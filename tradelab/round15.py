@@ -186,6 +186,17 @@ def part_capped():
             else:
                 print(lab, "two separate programs agree to", float((x - ser(p).reindex(x.index)).abs()["2018-07-10":].max()))
             shocks.append({"version": lab + ("" if lim == 9 else f", limited to {round(lim * 100)}%"), "usual_loss": float(risk.median()), "worst_1pct_loss": float(risk.quantile(0.01)), "worst_loss": float(risk.min())})
+    for lab, kind in (("no protection", "sets"), ("farthest protection", "farthest")):  # all three sale days, a third each, so no single day is picked
+        p = {}
+        for b in books.values():
+            p.update(b.sets(ATM) if kind == "sets" else b.farthest())
+        for k, lim in ((1.0, 9.0), (1.0, 0.60), (1.0, 0.45), (1.5, 9.0), (1.5, 0.60)):
+            if kind == "sets" and k > 1:
+                continue
+            x, risk, sold, closed = simulate(p, h, pos, lim, size=0.25 * k / 3)
+            nm = f"{lab}, sold on all three days{'' if k == 1 else ', one and a half times the options'}{'' if lim == 9 else f', sudden 30% move limited to {round(lim * 100)}%'}"
+            add(nm, x, sales=sold, bought_back=closed)
+            shocks.append({"version": nm, "usual_loss": float(risk.median()), "worst_1pct_loss": float(risk.quantile(0.01)), "worst_loss": float(risk.min())})
     save("capped", rows, series)
     save("sudden_moves", shocks)
 
