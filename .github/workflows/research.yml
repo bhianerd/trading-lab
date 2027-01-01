@@ -52,8 +52,8 @@ jobs:
           name: results-${{ env.name }}
           path: results/${{ env.round }}
   finish:
-    needs: run
-    if: always()
+    needs: [plan, run]
+    if: always() && needs.plan.outputs.parts != '[]'
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
