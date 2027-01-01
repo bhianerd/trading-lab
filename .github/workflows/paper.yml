@@ -37,6 +37,9 @@ jobs:
       - name: Round 9 stock edges paper trade
         continue-on-error: true
         run: python3 -m tradelab.paper_edges
+      - name: Bitcoin and Ether trend with shorts paper trade
+        continue-on-error: true
+        run: python3 -m tradelab.paper_trend
       - name: Commit paper results
         run: |
           git config user.name "github-actions[bot]"
