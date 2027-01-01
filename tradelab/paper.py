@@ -160,6 +160,9 @@ def main():
     btc = btc[btc.index >= PAPER_START - pd.Timedelta(days=1)]
     btc_ret = (btc.iloc[-1] / btc.iloc[0] - 1) if len(btc) > 1 else float("nan")
     lines = ["# Paper trading: monthly long-short momentum", "",
+             "**Correction, Dec 31 2026:** the +34% this strategy showed for 2026 was wrong. Binance had added stock and gold contracts that",
+             "the test ranked as if they were coins, and the test reset every position to its target size daily without trading. With only coins and real",
+             "position sizes, 2026 is a loss of about 12% with a worst drop of 53%. It keeps running on paper as a record, not as a leading strategy.", "",
              f"Rules frozen on Dec 31 2026: {RULES}.",
              f"Paper start: {PAPER_START.date()} with $100. No real money, orders or accounts.",
              f"Last data day: {str(d['close'].index[-1])[:10]}. Last rebalance decision: {decided}.", ""]

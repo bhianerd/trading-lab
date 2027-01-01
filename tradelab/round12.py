@@ -137,6 +137,230 @@ def hedge_share(u, legs, b, daily, last):
     return -u * sum(sg * E.bs(S0, K, T, max(float(x.iv) / 100, 0.05), call)[1] for K, call, sg, x in legs)
 
 
+# ---- the same test from hourly trade candles, which Deribit keeps for every expired option
+
+CHART = "https://www.deribit.com/api/v2/public/get_tradingview_chart_data"
+MIN_GAP["www.deribit.com"] = 0.08
+
+
+def option_hours(name: str, a: pd.Timestamp, b: pd.Timestamp) -> pd.DataFrame | None:
+    """Hours in [a, b) in which this option traded: last price (in coin) and amount. None if it was never listed."""
+    q = urllib.parse.urlencode({"instrument_name": name, "start_timestamp": int(a.timestamp() * 1000), "end_timestamp": int(b.timestamp() * 1000) - 1, "resolution": 60})
+    try:
+        r = get_json(f"{CHART}?{q}")["result"]
+    except RuntimeError as e:
+        if "400" in str(e) or "404" in str(e):
+            return None
+        raise
+    if r.get("status") != "ok" or not r.get("ticks"):
+        return pd.DataFrame(columns=["px", "amt"])
+    x = pd.DataFrame({"px": r["close"], "amt": r["volume"]}, index=pd.to_datetime(r["ticks"], unit="ms", utc=True))
+    return x[x.amt > 0]
+
+
+def implied(px: float, S0: float, K: float, T: float, call: bool) -> float:
+    lo, hi = 0.02, 5.0
+    if not E.bs(S0, K, T, lo, call)[0] < px < E.bs(S0, K, T, hi, call)[0]:
+        return np.nan
+    for _ in range(45):
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if E.bs(S0, K, T, mid, call)[0] < px else (lo, mid)
+    return (lo + hi) / 2
+
+
+def traded_vol(cur, exp, K, call, day, h):
+    """Average volatility this option traded at on `day` (UTC), weighted by amount; NaN if it did not trade."""
+    nm = f"{cur}-{exp.day}{exp:%b%y}-{int(K)}-{'C' if call else 'P'}".upper()
+    x = option_hours(nm, day, day + pd.Timedelta(days=1))
+    if x is None:
+        return None
+    iv, w = [], []
+    for t, r in x.iterrows():
+        t1 = t + pd.Timedelta(hours=1)  # the candle's last price is from near the end of its hour
+        if t1 in h.index:
+            v = implied(float(r.px) * float(h[t1]), float(h[t1]), K, (exp - t1).total_seconds() / 86400 / 365, call)
+            if v == v:
+                iv.append(v), w.append(float(r.amt))
+    return float(np.average(iv, weights=w)) if iv else np.nan
+
+
+def strikes(cur, S0, lo, hi):
+    step = (250 if S0 < 8000 else 500 if S0 < 20000 else 1000) if cur == "BTC" else (10 if S0 < 400 else 20 if S0 < 1000 else 50)
+    return [k * step for k in range(math.ceil(lo * S0 / step), math.floor(hi * S0 / step) + 1)]
+
+
+def chart_pick(cur, day, h, tenor=(25, 32, 18, 39)):
+    """What could be sold on `day` (a Monday): the traded straddle nearest the price about 4 weeks out, and the traded wings near 30%."""
+    t1 = day + pd.Timedelta(days=1)
+    if t1 not in h.index:
+        return None
+    S0 = float(h[t1])
+    for dte in tenor:
+        exp = day + pd.Timedelta(days=dte, hours=8)
+        T = (exp - t1).total_seconds() / 86400 / 365
+        got = lambda K, call: traded_vol(cur, exp, K, call, day, h)  # noqa: E731
+        atm, miss = None, 0
+        for K in sorted(strikes(cur, S0, 0.95, 1.05), key=lambda k: abs(k / S0 - 1)):
+            c = got(K, True)
+            if c is None:
+                miss += 1
+                if miss >= 5 and atm is None:
+                    break
+                continue
+            p = got(K, False) if c == c else np.nan
+            if p is not None and c == c and p == p:
+                atm = (K, c, p)
+                break
+        if atm is None:
+            continue
+        leg = lambda K, call, v: pd.Series({"usd": E.bs(S0, K, T, v, call)[0], "iv": v * 100})  # noqa: E731
+        b = {"exp": exp, "K": atm[0], "S0": S0, "call": leg(atm[0], True, atm[1]), "put": leg(atm[0], False, atm[2])}
+        big = 10 if S0 * (1 if cur == "BTC" else 20) > 60000 else 4
+        for side, call, lo, hi, mid in (("up", True, 1.22, 1.42, 1.3), ("dn", False, 0.60, 0.78, 0.7)):
+            ks = strikes(cur, S0, lo, hi)
+            rnd = [k for k in ks if k % (big * (1000 if cur == "BTC" else 50) // 2) == 0] or ks  # far strikes are only listed at round numbers
+            for K in sorted(rnd, key=lambda k: abs(k / S0 - mid))[:8]:
+                v = got(K, call)
+                if v is not None and v == v:
+                    b[side] = (K, leg(K, call, v))
+                    break
+        if not ("up" in b and "dn" in b):
+            b.pop("up", None), b.pop("dn", None)
+        return b
+    return None
+
+
+def chart_picks(cur, start, stop, h, weekday="W-MON"):
+    from concurrent.futures import ThreadPoolExecutor
+    days = list(pd.date_range(pd.Timestamp(start, tz="UTC"), pd.Timestamp(stop, tz="UTC"), freq=weekday))
+    with ThreadPoolExecutor(12) as ex:
+        return dict(zip(days, ex.map(lambda d: chart_pick(cur, d, h), days)))
+
+
+# ---- which options to sell: fixed list of structures, every one reported
+
+SHAPES = {  # (moneyness, is a call, side); all delta-hedged daily, a quarter of the account per Monday
+    "put 30% below": [(0.70, False, -1)],
+    "put 15% below": [(0.85, False, -1)],
+    "call 15% above": [(1.15, True, -1)],
+    "call 30% above": [(1.30, True, -1)],
+    "strangle 15% away": [(0.85, False, -1), (1.15, True, -1)],
+    "strangle 30% away": [(0.70, False, -1), (1.30, True, -1)],
+    "put spread, sell 15% below, buy 30% below": [(0.85, False, -1), (0.70, False, 1)],
+    "strangle 15% away with wings 30% away": [(0.85, False, -1), (1.15, True, -1), (0.70, False, 1), (1.30, True, 1)],
+    "straddle": [(1.0, True, -1), (1.0, False, -1)],
+}
+
+
+def near_strike(cur, S0, m, call, exp, day, h, tol=0.06):
+    """The traded option closest to moneyness m: (strike, volatility), or None."""
+    ks = strikes(cur, S0, m - tol, m + tol)
+    big = {"BTC": 5000 if S0 > 30000 else 1000, "ETH": 100 if S0 > 1000 else 20}[cur]
+    rnd = [k for k in ks if k % big == 0] or ks
+    for K in sorted(rnd, key=lambda k: abs(k / S0 - m))[:6]:
+        v = traded_vol(cur, exp, K, call, day, h)
+        if v is not None and v == v:
+            return K, v
+    return None
+
+
+def run_legs(pos: dict, h: pd.Series, cash: pd.Series, size=0.25, hedge_bps=8.0, hedged=True):
+    """pos: day -> (expiry, spot, [(strike, is call, side, volatility)]). Sold 3% under the traded price at the money and 5% under
+    away from it; bought 5% over. Same bookkeeping as run_real."""
+    daily = h[h.index.hour == 0]
+    out, hedge, n = pd.Series(0.0, index=daily.index), pd.Series(0.0, index=daily.index), 0
+    for day, (exp, S0, legs) in pos.items():
+        t0, u = day + pd.Timedelta(days=1), size / S0
+        days = daily.index[(daily.index >= t0) & (daily.index < exp)]
+        if not len(days) or exp not in h.index:
+            continue
+        n += 1
+        cost = 0.0
+        for K, call, sg, v in legs:
+            q = E.bs(S0, K, (exp - t0).total_seconds() / 86400 / 365, v, call)[0]
+            cost += sg * q * (1.05 if sg > 0 else 0.97 if abs(K / S0 - 1) < 0.05 else 0.95)
+        prev, last, dl = cost, None, 0.0
+        for t in days:
+            T, px = (exp - t).total_seconds() / 86400 / 365, float(daily[t])
+            val = dl = 0.0
+            for K, call, sg, v in legs:
+                q, de = E.bs(px, K, T, v, call)
+                val, dl = val + sg * q, dl + sg * de
+            out[t] += u * (val - prev)
+            if hedged:
+                hedge[t] -= u * dl
+            prev, last = val, t
+        SX, nx = float(h[exp]), last + pd.Timedelta(days=1)
+        if nx in out.index:
+            out[nx] += u * (sum(sg * max((SX - K) if call else (K - SX), 0.0) for K, call, sg, _ in legs) - prev)
+            if hedged:
+                out[nx] += u * dl * (float(daily[nx]) - SX)  # the hedge is closed at expiry, 08:00, not at midnight
+    pnl = out + hedge.shift(1).fillna(0.0) * daily.diff().fillna(0.0) - hedge.diff().abs().fillna(0.0) * daily * hedge_bps / 1e4
+    pnl.index = pnl.index - pd.Timedelta(days=1)
+    return pnl + cash.reindex(pnl.index).fillna(0.045 / 365), n
+
+
+def part_shapes(start="2018-07-02", stop="2026-11-20"):
+    from concurrent.futures import ThreadPoolExecutor
+    cash = E.setup()
+    rows, series, info = [], {}, []
+    for cur in ("BTC", "ETH"):
+        h = B.klines(f"{cur}USDT", "1h", "2018-05", B.today_month())["open"]
+        h = h.reindex(pd.date_range(h.index[0], h.index[-1], freq="h")).ffill()
+        atm = {d: b for d, b in chart_picks(cur, start, stop, h).items() if b}
+        jobs = [(d, m, c) for d in atm for m, c in ((0.70, False), (0.85, False), (1.15, True), (1.30, True))]
+        with ThreadPoolExecutor(12) as ex:
+            got = dict(zip(jobs, ex.map(lambda j: near_strike(cur, atm[j[0]]["S0"], j[1], j[2], atm[j[0]]["exp"], j[0], h), jobs)))
+        for d, b in atm.items():
+            got[(d, 1.0, True)], got[(d, 1.0, False)] = (b["K"], b["call"].iv / 100), (b["K"], b["put"].iv / 100)
+            info.append({"coin": cur, "day": str(d.date()), **{f"{'call' if c else 'put'} {m:.2f}": (got[(d, m, c)][1] if got[(d, m, c)] else np.nan)
+                                                              for m, c in ((0.70, False), (0.85, False), (1.0, False), (1.0, True), (1.15, True), (1.30, True))}})
+        for nm, legs in SHAPES.items():
+            pos = {d: (b["exp"], b["S0"], [(*got[(d, m, c)][:1], c, sg, got[(d, m, c)][1]) for m, c, sg in legs]) for d, b in atm.items() if all(got[(d, m, c)] for m, c, _ in legs)}
+            for hg in (True, False):
+                r, n = run_legs(pos, h, cash, hedged=hg)
+                r = r[(r.index >= min(atm)) & (r.index <= pd.Timestamp(stop, tz="UTC") + pd.Timedelta(days=30))]
+                k = f"{cur}: sell {nm}{'' if hg else ', not hedged'}"
+                series[k] = r
+                rows.append(E.line(k, r, cash, sales=n, y2020=R.cagr(r, ("2020-01-01", "2020-12-31"))))
+    f = pd.DataFrame(info)
+    f["y"] = f.day.str[:4]
+    print(f.groupby(["coin", "y"]).mean(numeric_only=True).round(3).to_string())
+    save("option_shapes", rows, series)
+
+
+def part_chartopt(start="2018-07-02", stop="2026-11-20", name="real_options_hourly"):
+    from .data import deribit
+    cash = E.setup()
+    rows, series, info = [], {}, []
+    for cur in ("BTC", "ETH"):
+        h = B.klines(f"{cur}USDT", "1h", "2018-05", B.today_month())["open"]
+        h = h.reindex(pd.date_range(h.index[0], h.index[-1], freq="h")).ffill()
+        picks = chart_picks(cur, start, stop, h)
+        dv = deribit.dvol_daily(cur)
+        for day, b in picks.items():
+            info.append({"coin": cur, "day": str(day.date()), "sold": b is not None, **({} if b is None else {
+                "expiry": str(b["exp"].date()), "strike": b["K"], "spot": round(b["S0"], 1), "atm_iv": round((b["call"].iv + b["put"].iv) / 2, 2), "dvol": float(dv.get(day, np.nan)),
+                "up_iv": round(b["up"][1].iv, 2) if "up" in b else np.nan, "down_iv": round(b["dn"][1].iv, 2) if "dn" in b else np.nan})})
+        first = min((d for d, b in picks.items() if b), default=None)
+        for w in (False, True):
+            r, n = run_real(picks, h, cash, w)
+            r = r[(r.index >= first) & (r.index <= pd.Timestamp(stop, tz="UTC") + pd.Timedelta(days=30))]
+            nm = f"{cur}: {'straddle with real wings' if w else 'straddle, no wings'}, real traded prices"
+            series[nm] = r
+            rows.append(E.line(nm, r, cash, sales=n))
+    f = pd.DataFrame(info)
+    OUT.mkdir(parents=True, exist_ok=True)
+    f.to_csv(OUT / f"{name}_sales.csv", index=False)
+    f["y"] = f.day.str[:4]
+    for c in ("atm_iv", "up_iv", "down_iv"):
+        f[c + "_minus_dvol"] = f[c] - f["dvol"]
+    print(f.groupby(["coin", "y"])[["sold", "atm_iv", "dvol", "atm_iv_minus_dvol", "up_iv_minus_dvol", "down_iv_minus_dvol"]].mean().round(2).to_string())
+    save(name, rows, series)
+    for k, r in series.items():
+        print(k, {str(y): round(float((1 + x).prod() - 1), 3) for y, x in r.groupby(r.index.year)})
+
+
 def part_realopt_early():
     """The same rule on 2018-20, years no earlier test of option selling here has seen."""
     part_realopt("2018-07-02", "2020-12-31", "real_options_early")
@@ -194,6 +418,8 @@ def part_realopt(start="2021-01-04", stop=None, name="real_options"):
     f = pd.DataFrame(info)
     OUT.mkdir(parents=True, exist_ok=True)
     f.to_csv(OUT / f"{name}_sales.csv", index=False)
+    if not len(f):
+        raise SystemExit("no option trades came back")
     f["y"] = f.day.str[:4]
     for c in ("atm_iv", "up_iv", "down_iv"):
         f[c + "_minus_dvol"] = f[c] - f["dvol"]
@@ -266,7 +492,7 @@ def part_smoke():
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--part", required=True, choices=["realopt", "realopt_early", "ibit", "premium", "smoke"])
+    ap.add_argument("--part", required=True, choices=["chartopt", "shapes", "realopt", "realopt_early", "ibit", "premium", "smoke"])
     globals()[f"part_{ap.parse_args().part}"]()
 
 
