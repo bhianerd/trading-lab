@@ -1,595 +1,49 @@
 {
-"cash": 20000.0,
-"pay": 0.0,
+"cash": 20002.305952638315,
+"pay": 2.305952638317427,
 "fills": 0,
 "held": {
-"KXYTVIEWSW-TAT27JAN03-4.1M": {
-"yes": 0.0,
-"no": 0.0,
-"orders": {
-"yes": {
-"price": 0.03,
-"left": 300.0,
-"queue": 578.23
-},
-"no": {
-"price": 0.15,
-"left": 300.0,
-"queue": 72.59
-}
-},
-"cash": 0.0,
-"pay": 0.0,
-"volume": 0.0,
-"since": 1798776584.6331463,
-"share": 0.3462897290832627
-},
-"KXSODAARRAY-10JAN27-T98P5": {
-"yes": 0.0,
-"no": 0.0,
-"orders": {
-"yes": {
-"price": 0.14,
-"left": 300.0,
-"queue": 60.0
-},
-"no": {
-"price": 0.05,
-"left": 300.0,
-"queue": 75.01
-}
-},
-"cash": 0.0,
-"pay": 0.0,
-"volume": 50.6,
-"since": 1798776584.6331463,
-"share": 0.2998360674843491
-},
-"KXVENDBENCHSCORE-01MAR27-GT100000": {
-"yes": 0.0,
-"no": 0.0,
-"orders": {
-"yes": {
-"price": 0.57,
-"left": 300.0,
-"queue": 190.0
-},
-"no": {
-"price": 0.42,
-"left": 300.0,
-"queue": 190.0
-}
-},
-"cash": 0.0,
-"pay": 0.0,
-"volume": 0.0,
-"since": 1798776584.6331463,
-"share": 0.5116551545427833
-},
-"KXALKEARN-Q42026-29JAN27": {
-"yes": 0.0,
-"no": 0.0,
-"orders": {
-"yes": {
-"price": 0.25,
-"left": 300.0,
-"queue": 105.0
-},
-"no": {
-"price": 0.71,
-"left": 300.0,
-"queue": 6671.0
-}
-},
-"cash": 0.0,
-"pay": 0.0,
-"volume": 1161.02,
-"since": 1798776584.6331463,
-"share": 0.39162867367626375
-},
-"KXGOOGAGI-GOOGLE-01JAN29": {
-"yes": 0.0,
-"no": 0.0,
-"orders": {
-"yes": {
-"price": 0.45,
-"left": 300.0,
-"queue": 716.0
-},
-"no": {
-"price": 0.53,
-"left": 300.0,
-"queue": 1398.0
-}
-},
-"cash": 0.0,
-"pay": 0.0,
-"volume": 0.0,
-"since": 1798776584.6331463,
-"share": 0.23597701789043152
-},
-"KXSTATELEGSPECIALMOV-27FEB02TXH093UD-D-P5": {
-"yes": 0.0,
-"no": 0.0,
-"orders": {
-"yes": {
-"price": 0.51,
-"left": 300.0,
-"queue": 100.0
-},
-"no": {
-"price": 0.31,
-"left": 300.0,
-"queue": 100.0
-}
-},
-"cash": 0.0,
-"pay": 0.0,
-"volume": 0.0,
-"since": 1798776584.6331463,
-"share": 0.4947147667445068
-},
-"KXCBDARMENIA-27FEB02-HOLD": {
-"yes": 0.0,
-"no": 0.0,
-"orders": {
-"yes": {
-"price": 0.58,
-"left": 300.0,
-"queue": 417.0
-},
-"no": {
-"price": 0.35,
-"left": 300.0,
-"queue": 114.28
-}
-},
-"cash": 0.0,
-"pay": 0.0,
-"volume": 0.0,
-"since": 1798776584.6331463,
-"share": 0.44681853002445265
-},
-"KXALTASNOW-27JAN-100": {
-"yes": 0.0,
-"no": 0.0,
-"orders": {
-"yes": {
-"price": 0.48,
-"left": 300.0,
-"queue": 100.0
-},
-"no": {
-"price": 0.42,
-"left": 300.0,
-"queue": 262.0
-}
-},
-"cash": 0.0,
-"pay": 0.0,
-"volume": 715.02,
-"since": 1798776584.6331463,
-"share": 0.625465023517572
-},
-"KXPHILSNOWM-27JAN-6": {
-"yes": 0.0,
-"no": 0.0,
-"orders": {
-"yes": {
-"price": 0.13,
-"left": 300.0,
-"queue": 66.35
-},
-"no": {
-"price": 0.73,
-"left": 300.0,
-"queue": 102.0
-}
-},
-"cash": 0.0,
-"pay": 0.0,
-"volume": 1974.41,
-"since": 1798776584.6331463,
-"share": 0.4640295641515597
-},
-"KXCBDARMENIA-27FEB02-H25": {
-"yes": 0.0,
-"no": 0.0,
-"orders": {
-"yes": {
-"price": 0.3,
-"left": 300.0,
-"queue": 334.0
-},
-"no": {
-"price": 0.65,
-"left": 300.0,
-"queue": 460.0
-}
-},
-"cash": 0.0,
-"pay": 0.0,
-"volume": 0.0,
-"since": 1798776584.6331463,
-"share": 0.4314689890302606
-},
-"KXTMBRSALES-26DEC31BRSALES-T12300": {
-"yes": 0.0,
-"no": 0.0,
-"orders": {
-"yes": {
-"price": 0.72,
-"left": 300.0,
-"queue": 100.0
-},
-"no": {
-"price": 0.18,
-"left": 300.0,
-"queue": 100.0
-}
-},
-"cash": 0.0,
-"pay": 0.0,
-"volume": 10.0,
-"since": 1798776584.6331463,
-"share": 0.6238363442925219
-},
-"KXSTATELEGSPECIALMOV-27FEB02TXH093UD-D-P9": {
-"yes": 0.0,
-"no": 0.0,
-"orders": {
-"yes": {
-"price": 0.41,
-"left": 300.0,
-"queue": 450.01
-},
-"no": {
-"price": 0.44,
-"left": 300.0,
-"queue": 100.0
-}
-},
-"cash": 0.0,
-"pay": 0.0,
-"volume": 0.0,
-"since": 1798776584.6331463,
-"share": 0.4421469009853539
-},
-"KXHEGSETHIMPEACHARTICLES-28JAN01-AL6": {
-"yes": 0.0,
-"no": 0.0,
-"orders": {
-"yes": {
-"price": 0.14,
-"left": 300.0,
-"queue": 1006.0
-},
-"no": {
-"price": 0.79,
-"left": 300.0,
-"queue": 100.0
-}
-},
-"cash": 0.0,
-"pay": 0.0,
-"volume": 100.0,
-"since": 1798776584.6331463,
-"share": 0.4898544631784309
-},
 "KXSTREAMINGADS-10JAN27-T96P5": {
 "yes": 0.0,
 "no": 0.0,
 "orders": {
 "yes": {
-"price": 0.07,
-"left": 300.0,
-"queue": 45.0
-},
-"no": {
-"price": 0.49,
-"left": 300.0,
-"queue": 30.0
-}
-},
-"cash": 0.0,
-"pay": 0.0,
-"volume": 2698.31,
-"since": 1798776584.6331463,
-"share": 0.5603555012775441
-},
-"KXTKC-26DECSUBS-45400000": {
-"yes": 0.0,
-"no": 0.0,
-"orders": {
-"yes": {
-"price": 0.41,
-"left": 300.0,
-"queue": 500.0
-},
-"no": {
-"price": 0.49,
-"left": 300.0,
-"queue": 160.0
-}
-},
-"cash": 0.0,
-"pay": 0.0,
-"volume": 10.1,
-"since": 1798776584.6331463,
-"share": 0.513586934779972
-},
-"KXYTVIEWSW-TAY27JAN03-14.6M": {
-"yes": 0.0,
-"no": 0.0,
-"orders": {
-"yes": {
-"price": 0.37,
-"left": 300.0,
-"queue": 41.0
-},
-"no": {
-"price": 0.03,
-"left": 300.0,
-"queue": 478.09
-}
-},
-"cash": 0.0,
-"pay": 0.0,
-"volume": 0.0,
-"since": 1798776584.6331463,
-"share": 0.47219910532538295
-},
-"KXYTVIEWSW-WEE27JAN03-24.0M": {
-"yes": 0.0,
-"no": 0.0,
-"orders": {
-"yes": {
-"price": 0.08,
-"left": 300.0,
-"queue": 185.0
-},
-"no": {
-"price": 0.26,
-"left": 300.0,
-"queue": 1050.0
-}
-},
-"cash": 0.0,
-"pay": 0.0,
-"volume": 0.0,
-"since": 1798776584.6331463,
-"share": 0.3990853258745057
-},
-"KXANTAGI-ANTHROPIC-01JAN29": {
-"yes": 0.0,
-"no": 0.0,
-"orders": {
-"yes": {
-"price": 0.51,
-"left": 300.0,
-"queue": 537.0
-},
-"no": {
-"price": 0.48,
-"left": 300.0,
-"queue": 1378.0
-}
-},
-"cash": 0.0,
-"pay": 0.0,
-"volume": 41.02,
-"since": 1798776584.6331463,
-"share": 0.18391009190435098
-},
-"KXFLCOUNTYMERGER-28JAN01": {
-"yes": 0.0,
-"no": 0.0,
-"orders": {
-"yes": {
 "price": 0.05,
 "left": 300.0,
-"queue": 37700.0
+"queue": 4343.02
 },
 "no": {
-"price": 0.94,
+"price": 0.33,
 "left": 300.0,
-"queue": 157.0
+"queue": 172.05
 }
 },
 "cash": 0.0,
-"pay": 0.0,
-"volume": 0.0,
+"pay": 0.2927632830713803,
+"volume": 2698.31,
 "since": 1798776584.6331463,
-"share": 0.245590542001399
-},
-"KXSTATELEGSPECIALMOV-27FEB02TXH093UD-D-P7": {
-"yes": 0.0,
-"no": 0.0,
-"orders": {
-"yes": {
-"price": 0.46,
-"left": 300.0,
-"queue": 435.1
-},
-"no": {
-"price": 0.41,
-"left": 300.0,
-"queue": 615.1
-}
-},
-"cash": 0.0,
-"pay": 0.0,
-"volume": 0.0,
-"since": 1798776584.6331463,
-"share": 0.36370000760179877
-},
-"KXFEARN-Q42026-12FEB27": {
-"yes": 0.0,
-"no": 0.0,
-"orders": {
-"yes": {
-"price": 0.18,
-"left": 300.0,
-"queue": 3374.03
-},
-"no": {
-"price": 0.5,
-"left": 300.0,
-"queue": 943.0
-}
-},
-"cash": 0.0,
-"pay": 0.0,
-"volume": 0.0,
-"since": 1798776584.6331463,
-"share": 0.1615019162212454
-},
-"KXTMBRSALES-26DEC31BRSALES-T16800": {
-"yes": 0.0,
-"no": 0.0,
-"orders": {
-"yes": {
-"price": 0.07,
-"left": 300.0,
-"queue": 1000.0
-},
-"no": {
-"price": 0.83,
-"left": 300.0,
-"queue": 100.0
-}
-},
-"cash": 0.0,
-"pay": 0.0,
-"volume": 405.0,
-"since": 1798776584.6331463,
-"share": 0.4841731192035441
-},
-"KXALTASNOW-27JAN-70": {
-"yes": 0.0,
-"no": 0.0,
-"orders": {
-"yes": {
-"price": 0.75,
-"left": 300.0,
-"queue": 100.0
-},
-"no": {
-"price": 0.19,
-"left": 300.0,
-"queue": 140.0
-}
-},
-"cash": 0.0,
-"pay": 0.0,
-"volume": 7.0,
-"since": 1798776584.6331463,
-"share": 0.48094009428649537
+"share": 0.3066457713120638
 },
 "KXSPORTGOODSADS-10JAN27-T60": {
 "yes": 0.0,
 "no": 0.0,
 "orders": {
 "yes": {
-"price": 0.24,
+"price": 0.07,
 "left": 300.0,
-"queue": 54.0
-},
-"no": {
-"price": 0.34,
-"left": 300.0,
-"queue": 719.13
-}
-},
-"cash": 0.0,
-"pay": 0.0,
-"volume": 127.0,
-"since": 1798776584.6331463,
-"share": 0.502162515277597
-},
-"KXVOTETRUMPIMPEACH-26DEC-JUN01": {
-"yes": 0.0,
-"no": 0.0,
-"orders": {
-"yes": {
-"price": 0.51,
-"left": 300.0,
-"queue": 250.0
-},
-"no": {
-"price": 0.41,
-"left": 300.0,
-"queue": 100.0
-}
-},
-"cash": 0.0,
-"pay": 0.0,
-"volume": 0.0,
-"since": 1798776584.6331463,
-"share": 0.5285184536150465
-},
-"KXALTASNOW-27JAN-80": {
-"yes": 0.0,
-"no": 0.0,
-"orders": {
-"yes": {
-"price": 0.66,
-"left": 300.0,
-"queue": 102.0
+"queue": 2815.04
 },
 "no": {
 "price": 0.28,
 "left": 300.0,
-"queue": 100.0
+"queue": 50.0
 }
 },
 "cash": 0.0,
-"pay": 0.0,
-"volume": 165.71,
+"pay": 0.3710552788654562,
+"volume": 127.0,
 "since": 1798776584.6331463,
-"share": 0.4613008367190484
-},
-"KXNYCSNOWM-27JAN-12": {
-"yes": 0.0,
-"no": 0.0,
-"orders": {
-"yes": {
-"price": 0.09,
-"left": 300.0,
-"queue": 1297.0
-},
-"no": {
-"price": 0.89,
-"left": 300.0,
-"queue": 100.75
-}
-},
-"cash": 0.0,
-"pay": 0.0,
-"volume": 8097.68,
-"since": 1798776584.6331463,
-"share": 0.3766607223209261
-},
-"KXAMCPI-27JAN11-T4.1": {
-"yes": 0.0,
-"no": 0.0,
-"orders": {
-"yes": {
-"price": 0.57,
-"left": 300.0,
-"queue": 250.0
-},
-"no": {
-"price": 0.38,
-"left": 300.0,
-"queue": 400.0
-}
-},
-"cash": 0.0,
-"pay": 0.0,
-"volume": 75.08,
-"since": 1798776584.6331463,
-"share": 0.4122621490591891
+"share": 0.13836071756352739
 },
 "KXFEAR-27JAN22-XFEAR": {
 "yes": 0.0,
@@ -598,166 +52,19 @@
 "yes": {
 "price": 0.11,
 "left": 300.0,
-"queue": 827.02
+"queue": 540.01
 },
 "no": {
 "price": 0.84,
 "left": 300.0,
-"queue": 425.01
-}
-},
-"cash": 0.0,
-"pay": 0.0,
-"volume": 0.0,
-"since": 1798776584.6331463,
-"share": 0.33998805304271396
-},
-"KXYTVIEWSHIGH-FUE27JAN-53.0M": {
-"yes": 0.0,
-"no": 0.0,
-"orders": {
-"yes": {
-"price": 0.07,
-"left": 300.0,
-"queue": 7399.32
-},
-"no": {
-"price": 0.05,
-"left": 300.0,
-"queue": 957.0
-}
-},
-"cash": 0.0,
-"pay": 0.0,
-"volume": 0.0,
-"since": 1798776584.6331463,
-"share": 0.1335538261643667
-},
-"KXYTVIEWSW-TAY27JAN03-14.9M": {
-"yes": 0.0,
-"no": 0.0,
-"orders": {
-"yes": {
-"price": 0.19,
-"left": 300.0,
-"queue": 676.04
-},
-"no": {
-"price": 0.11,
-"left": 300.0,
-"queue": 758.75
-}
-},
-"cash": 0.0,
-"pay": 0.0,
-"volume": 0.0,
-"since": 1798776584.6331463,
-"share": 0.2878420090614866
-},
-"KXGOOGLEARN-Q42026-05FEB27": {
-"yes": 0.0,
-"no": 0.0,
-"orders": {
-"yes": {
-"price": 0.9,
-"left": 300.0,
-"queue": 402.01
-},
-"no": {
-"price": 0.06,
-"left": 300.0,
-"queue": 21758.06
-}
-},
-"cash": 0.0,
-"pay": 0.0,
-"volume": 0.0,
-"since": 1798776584.6331463,
-"share": 0.2091072092373811
-},
-"KXVOTETRUMPIMPEACH-26DEC-MAY01": {
-"yes": 0.0,
-"no": 0.0,
-"orders": {
-"yes": {
-"price": 0.45,
-"left": 300.0,
-"queue": 350.0
-},
-"no": {
-"price": 0.47,
-"left": 300.0,
 "queue": 100.0
 }
 },
 "cash": 0.0,
-"pay": 0.0,
+"pay": 0.10835293905748672,
 "volume": 0.0,
 "since": 1798776584.6331463,
-"share": 0.5110311490134294
-},
-"KXTXICEREVOKE-26DEC-27APR01": {
-"yes": 0.0,
-"no": 0.0,
-"orders": {
-"yes": {
-"price": 0.56,
-"left": 300.0,
-"queue": 3925.0
-},
-"no": {
-"price": 0.38,
-"left": 300.0,
-"queue": 100.0
-}
-},
-"cash": 0.0,
-"pay": 0.0,
-"volume": 60.0,
-"since": 1798776584.6331463,
-"share": 0.22068814376506685
-},
-"KXSNAPELECTIONMYS-27NOV06": {
-"yes": 0.0,
-"no": 0.0,
-"orders": {
-"yes": {
-"price": 0.77,
-"left": 300.0,
-"queue": 821.0
-},
-"no": {
-"price": 0.22,
-"left": 300.0,
-"queue": 3875.0
-}
-},
-"cash": 0.0,
-"pay": 0.0,
-"volume": 100.0,
-"since": 1798776584.6331463,
-"share": 0.16973724273130814
-},
-"KXCLTSNOWM-27JAN-3": {
-"yes": 0.0,
-"no": 0.0,
-"orders": {
-"yes": {
-"price": 0.1,
-"left": 300.0,
-"queue": 1039.01
-},
-"no": {
-"price": 0.8,
-"left": 300.0,
-"queue": 382.51
-}
-},
-"cash": 0.0,
-"pay": 0.0,
-"volume": 0.0,
-"since": 1798776584.6331463,
-"share": 0.331205948014571
+"share": 0.46829196673319573
 },
 "KXFEAR-27JAN22-NEUT": {
 "yes": 0.0,
@@ -766,7 +73,7 @@
 "yes": {
 "price": 0.2,
 "left": 300.0,
-"queue": 280.05
+"queue": 131.28
 },
 "no": {
 "price": 0.7,
@@ -775,241 +82,10 @@
 }
 },
 "cash": 0.0,
-"pay": 0.0,
+"pay": 0.12119925839609219,
 "volume": 0.0,
 "since": 1798776584.6331463,
-"share": 0.3119677970451877
-},
-"KXMUEARN-Q22027-26MAR27": {
-"yes": 0.0,
-"no": 0.0,
-"orders": {
-"yes": {
-"price": 0.76,
-"left": 300.0,
-"queue": 671.61
-},
-"no": {
-"price": 0.19,
-"left": 300.0,
-"queue": 2237.17
-}
-},
-"cash": 0.0,
-"pay": 0.0,
-"volume": 0.0,
-"since": 1798776584.6331463,
-"share": 0.20081623100734006
-},
-"KXHEGSETHIMPEACHARTICLES-28JAN01-AL2": {
-"yes": 0.0,
-"no": 0.0,
-"orders": {
-"yes": {
-"price": 0.68,
-"left": 300.0,
-"queue": 253.0
-},
-"no": {
-"price": 0.25,
-"left": 300.0,
-"queue": 545.0
-}
-},
-"cash": 0.0,
-"pay": 0.0,
-"volume": 0.0,
-"since": 1798776584.6331463,
-"share": 0.37637014774533395
-},
-"KXTMBRSALES-26DEC31BRSALES-T17900": {
-"yes": 0.0,
-"no": 0.0,
-"orders": {
-"yes": {
-"price": 0.03,
-"left": 300.0,
-"queue": 1169.0
-},
-"no": {
-"price": 0.91,
-"left": 300.0,
-"queue": 100.0
-}
-},
-"cash": 0.0,
-"pay": 0.0,
-"volume": 606.02,
-"since": 1798776584.6331463,
-"share": 0.4485056027645601
-},
-"KXYTVIEWSW-MOR27JAN03-5.5M": {
-"yes": 0.0,
-"no": 0.0,
-"orders": {
-"yes": {
-"price": 0.12,
-"left": 300.0,
-"queue": 101.0
-},
-"no": {
-"price": 0.09,
-"left": 300.0,
-"queue": 2028.51
-}
-},
-"cash": 0.0,
-"pay": 0.0,
-"volume": 40.8,
-"since": 1798776584.6331463,
-"share": 0.19251781084159475
-},
-"KXNYCSNOWWIN-01JAN27-31MAR27-25": {
-"yes": 0.0,
-"no": 0.0,
-"orders": {
-"yes": {
-"price": 0.19,
-"left": 300.0,
-"queue": 403.0
-},
-"no": {
-"price": 0.55,
-"left": 300.0,
-"queue": 321.41
-}
-},
-"cash": 0.0,
-"pay": 0.0,
-"volume": 1.64,
-"since": 1798776584.6331463,
-"share": 0.4064292201895743
-},
-"KXSILVERHIT-31DEC272359-39D5V44D25-YES": {
-"yes": 0.0,
-"no": 0.0,
-"orders": {
-"yes": {
-"price": 0.37,
-"left": 300.0,
-"queue": 6556.0
-},
-"no": {
-"price": 0.53,
-"left": 300.0,
-"queue": 545.0
-}
-},
-"cash": 0.0,
-"pay": 0.0,
-"volume": 600.0,
-"since": 1798776584.6331463,
-"share": 0.1993934393404407
-},
-"KXEPSTEINCONGRESSSUIT-28-27JUL01": {
-"yes": 0.0,
-"no": 0.0,
-"orders": {
-"yes": {
-"price": 0.79,
-"left": 300.0,
-"queue": 443.0
-},
-"no": {
-"price": 0.15,
-"left": 300.0,
-"queue": 2999.0
-}
-},
-"cash": 0.0,
-"pay": 0.0,
-"volume": 0.0,
-"since": 1798776584.6331463,
-"share": 0.2182793836422991
-},
-"KXAMCPI-27JAN11-T4.3": {
-"yes": 0.0,
-"no": 0.0,
-"orders": {
-"yes": {
-"price": 0.36,
-"left": 300.0,
-"queue": 500.0
-},
-"no": {
-"price": 0.55,
-"left": 300.0,
-"queue": 625.0
-}
-},
-"cash": 0.0,
-"pay": 0.0,
-"volume": 0.0,
-"since": 1798776584.6331463,
-"share": 0.3496616187502069
-},
-"KXAMCPI-27JAN11-T4.5": {
-"yes": 0.0,
-"no": 0.0,
-"orders": {
-"yes": {
-"price": 0.2,
-"left": 300.0,
-"queue": 250.0
-},
-"no": {
-"price": 0.78,
-"left": 300.0,
-"queue": 531.0
-}
-},
-"cash": 0.0,
-"pay": 0.0,
-"volume": 0.0,
-"since": 1798776584.6331463,
-"share": 0.37556690444018115
-},
-"KXYTVIEWSW-TAY27JAN03-15.6M": {
-"yes": 0.0,
-"no": 0.0,
-"orders": {
-"yes": {
-"price": 0.03,
-"left": 300.0,
-"queue": 100.0
-},
-"no": {
-"price": 0.2,
-"left": 300.0,
-"queue": 595.47
-}
-},
-"cash": 0.0,
-"pay": 0.0,
-"volume": 0.0,
-"since": 1798776584.6331463,
-"share": 0.19819384792611888
-},
-"KXEPSTEINCONGRESSSUIT-28-28JAN01": {
-"yes": 0.0,
-"no": 0.0,
-"orders": {
-"yes": {
-"price": 0.84,
-"left": 300.0,
-"queue": 776.0
-},
-"no": {
-"price": 0.15,
-"left": 300.0,
-"queue": 100.0
-}
-},
-"cash": 0.0,
-"pay": 0.0,
-"volume": 116.42,
-"since": 1798776584.6331463,
-"share": 0.2248023009596856
+"share": 0.5921418637111733
 },
 "KXFEAR-27JAN22-GREE": {
 "yes": 0.0,
@@ -1018,535 +94,241 @@
 "yes": {
 "price": 0.24,
 "left": 300.0,
-"queue": 489.04
+"queue": 265.04
 },
 "no": {
 "price": 0.66,
 "left": 300.0,
-"queue": 1000.0
+"queue": 100.0
 }
 },
 "cash": 0.0,
-"pay": 0.0,
+"pay": 0.12333370072867147,
 "volume": 0.0,
 "since": 1798776584.6331463,
-"share": 0.27985108615344134
-},
-"KXMEARN-Q42026-19MAR27": {
-"yes": 0.0,
-"no": 0.0,
-"orders": {
-"yes": {
-"price": 0.61,
-"left": 300.0,
-"queue": 783.12
-},
-"no": {
-"price": 0.33,
-"left": 300.0,
-"queue": 3382.0
-}
-},
-"cash": 0.0,
-"pay": 0.0,
-"volume": 0.0,
-"since": 1798776584.6331463,
-"share": 0.1792275390558003
+"share": 0.6401808661973583
 },
 "KXVIDEOGAMESADS-10JAN27-T85P5": {
 "yes": 0.0,
 "no": 0.0,
 "orders": {
 "yes": {
-"price": 0.17,
+"price": 0.27,
 "left": 300.0,
-"queue": 63.55
+"queue": 55.84
 },
 "no": {
-"price": 0.54,
+"price": 0.5,
 "left": 300.0,
-"queue": 185.0
+"queue": 1574.04
 }
 },
 "cash": 0.0,
-"pay": 0.0,
+"pay": 0.23521479699874792,
 "volume": 342.86,
 "since": 1798776584.6331463,
-"share": 0.499976982317387
+"share": 0.3536372105169546
 },
-"KXUKSERVCPI-27JAN20-T3.9": {
+"KXDKSCC-05JAN27B-T84P5": {
 "yes": 0.0,
 "no": 0.0,
 "orders": {
 "yes": {
-"price": 0.47,
+"price": 0.72,
 "left": 300.0,
-"queue": 200.0
+"queue": 602.01
 },
 "no": {
-"price": 0.45,
+"price": 0.08,
 "left": 300.0,
-"queue": 7563.0
+"queue": 3081.12
+}
+},
+"cash": 0.0,
+"pay": 0.1292475961368809,
+"volume": 12145.82,
+"since": 1798776584.6331463,
+"share": 0.18945376685548976
+},
+"KXSPORTSBOOKADS-10JAN27-T86": {
+"yes": 0.0,
+"no": 0.0,
+"orders": {
+"yes": {
+"price": 0.12,
+"left": 300.0,
+"queue": 1250.11
+},
+"no": {
+"price": 0.67,
+"left": 300.0,
+"queue": 1100.0
+}
+},
+"cash": 0.0,
+"pay": 0.10901733798285848,
+"volume": 39.39,
+"since": 1798776584.6331463,
+"share": 0.20059439628970688
+},
+"KXCMGFT-06JAN27-T116P5": {
+"yes": 0.0,
+"no": 0.0,
+"orders": {
+"yes": {
+"price": 0.79,
+"left": 300.0,
+"queue": 618.01
+},
+"no": {
+"price": 0.07,
+"left": 300.0,
+"queue": 1615.93
+}
+},
+"cash": 0.0,
+"pay": 0.14967284003494144,
+"volume": 12121.16,
+"since": 1798776584.6331463,
+"share": 0.22178329532946667
+},
+"KXYTVIEWSHIGH-TAT27FEB-4.8M": {
+"yes": 0.0,
+"no": 0.0,
+"orders": {
+"yes": {
+"price": 0.06,
+"left": 300.0,
+"queue": 810.16
+},
+"no": {
+"price": 0.03,
+"left": 300.0,
+"queue": 694.42
+}
+},
+"cash": 0.0,
+"pay": 0.11576374635346046,
+"volume": 0.0,
+"since": 1798776584.6331463,
+"share": 0.27859866105113174
+},
+"KXYTVIEWSHIGH-YOU27FEB-9.0M": {
+"yes": 0.0,
+"no": 0.0,
+"orders": {
+"yes": {
+"price": 0.03,
+"left": 300.0,
+"queue": 1500.33
+},
+"no": {
+"price": 0.05,
+"left": 300.0,
+"queue": 101.2
 }
 },
 "cash": 0.0,
 "pay": 0.0,
-"volume": 620.0,
-"since": 1798776584.6331463,
-"share": 0.31897769752409877
+"volume": 0.0,
+"since": 1798779893.844843,
+"share": 0.3689656929555139
 },
-"KXHEGSETHIMPEACHARTICLES-28JAN01-AL3": {
+"KXYTVIEWSHIGH-YOU27FEB-8.0M": {
 "yes": 0.0,
 "no": 0.0,
 "orders": {
 "yes": {
-"price": 0.52,
+"price": 0.06,
 "left": 300.0,
-"queue": 1556.0
+"queue": 85.33
 },
 "no": {
-"price": 0.41,
+"price": 0.06,
 "left": 300.0,
 "queue": 100.0
 }
 },
 "cash": 0.0,
 "pay": 0.0,
-"volume": 0.0,
-"since": 1798776584.6331463,
-"share": 0.33019549179802105
+"volume": 103.07,
+"since": 1798779893.844843,
+"share": 0.4527291565314799
 },
-"KXSEASNOWWIN-01JAN27-31MAR27-1": {
-"yes": 0.0,
-"no": 0.0,
-"orders": {
-"yes": {
-"price": 0.4,
-"left": 300.0,
-"queue": 100.02
-},
-"no": {
-"price": 0.3,
-"left": 300.0,
-"queue": 4075.0
-}
-},
-"cash": 0.0,
-"pay": 0.0,
-"volume": 0.0,
-"since": 1798776584.6331463,
-"share": 0.30125331276199674
-},
-"KXCCLEARN-Q12027-02APR27": {
-"yes": 0.0,
-"no": 0.0,
-"orders": {
-"yes": {
-"price": 0.26,
-"left": 300.0,
-"queue": 4586.13
-},
-"no": {
-"price": 0.68,
-"left": 300.0,
-"queue": 789.1
-}
-},
-"cash": 0.0,
-"pay": 0.0,
-"volume": 0.0,
-"since": 1798776584.6331463,
-"share": 0.1684275418619618
-},
-"KXIDCPIYOY-27JAN03-T3.00": {
-"yes": 0.0,
-"no": 0.0,
-"orders": {
-"yes": {
-"price": 0.17,
-"left": 300.0,
-"queue": 782.0
-},
-"no": {
-"price": 0.56,
-"left": 300.0,
-"queue": 512.0
-}
-},
-"cash": 0.0,
-"pay": 0.0,
-"volume": 0.0,
-"since": 1798776584.6331463,
-"share": 0.32052572902044096
-},
-"KXYTVIEWSW-ARI27JAN03-16.5M": {
-"yes": 0.0,
-"no": 0.0,
-"orders": {
-"yes": {
-"price": 0.13,
-"left": 300.0,
-"queue": 1200.0
-},
-"no": {
-"price": 0.06,
-"left": 300.0,
-"queue": 2515.04
-}
-},
-"cash": 0.0,
-"pay": 0.0,
-"volume": 36.0,
-"since": 1798776584.6331463,
-"share": 0.14720986944036996
-},
-"KXYTVIEWSHIGH-TAY27JAN-15.6M": {
-"yes": 0.0,
-"no": 0.0,
-"orders": {
-"yes": {
-"price": 0.05,
-"left": 300.0,
-"queue": 441.0
-},
-"no": {
-"price": 0.37,
-"left": 300.0,
-"queue": 50.98
-}
-},
-"cash": 0.0,
-"pay": 0.0,
-"volume": 365.16,
-"since": 1798776584.6331463,
-"share": 0.38349732971670947
-},
-"KXCBDMALAYSIA-27JAN21-H25": {
-"yes": 0.0,
-"no": 0.0,
-"orders": {
-"yes": {
-"price": 0.21,
-"left": 300.0,
-"queue": 451.0
-},
-"no": {
-"price": 0.69,
-"left": 300.0,
-"queue": 2602.0
-}
-},
-"cash": 0.0,
-"pay": 0.0,
-"volume": 0.0,
-"since": 1798776584.6331463,
-"share": 0.2181701777105001
-},
-"KXRAINNAPAM-01JAN27-31JAN27-T8": {
-"yes": 0.0,
-"no": 0.0,
-"orders": {
-"yes": {
-"price": 0.51,
-"left": 300.0,
-"queue": 1845.0
-},
-"no": {
-"price": 0.48,
-"left": 300.0,
-"queue": 375.0
-}
-},
-"cash": 0.0,
-"pay": 0.0,
-"volume": 0.0,
-"since": 1798776584.6331463,
-"share": 0.26860551841960223
-},
-"KXCLTSNOWM-27JAN-4": {
-"yes": 0.0,
-"no": 0.0,
-"orders": {
-"yes": {
-"price": 0.05,
-"left": 300.0,
-"queue": 504.01
-},
-"no": {
-"price": 0.86,
-"left": 300.0,
-"queue": 740.01
-}
-},
-"cash": 0.0,
-"pay": 0.0,
-"volume": 0.0,
-"since": 1798776584.6331463,
-"share": 0.27056086358323556
-},
-"KXTHYAOM-26DEC31LF-T85": {
-"yes": 0.0,
-"no": 0.0,
-"orders": {
-"yes": {
-"price": 0.16,
-"left": 300.0,
-"queue": 169.0
-},
-"no": {
-"price": 0.74,
-"left": 300.0,
-"queue": 312.0
-}
-},
-"cash": 0.0,
-"pay": 0.0,
-"volume": 0.0,
-"since": 1798776584.6331463,
-"share": 0.3219245052835537
-},
-"KXTXICEREVOKE-26DEC-27FEB01": {
-"yes": 0.0,
-"no": 0.0,
-"orders": {
-"yes": {
-"price": 0.37,
-"left": 300.0,
-"queue": 4787.0
-},
-"no": {
-"price": 0.55,
-"left": 300.0,
-"queue": 798.0
-}
-},
-"cash": 0.0,
-"pay": 0.0,
-"volume": 0.0,
-"since": 1798776584.6331463,
-"share": 0.16609894932008196
-},
-"KXMEARN-Q42026-26MAR27": {
+"KXYTVIEWSHIGH-WEE27FEB-23.0M": {
 "yes": 0.0,
 "no": 0.0,
 "orders": {
 "yes": {
 "price": 0.08,
 "left": 300.0,
-"queue": 14850.13
+"queue": 707.0
 },
 "no": {
-"price": 0.86,
+"price": 0.05,
 "left": 300.0,
-"queue": 665.01
+"queue": 58.0
+}
+},
+"cash": 0.0,
+"pay": 0.0,
+"volume": 20.0,
+"since": 1798779893.844843,
+"share": 0.421565053451057
+},
+"KXYTVIEWSHIGH-YOU27FEB-10.0M": {
+"yes": 0.0,
+"no": 0.0,
+"orders": {
+"yes": {
+"price": 0.04,
+"left": 300.0,
+"queue": 600.26
+},
+"no": {
+"price": 0.04,
+"left": 300.0,
+"queue": 1100.25
 }
 },
 "cash": 0.0,
 "pay": 0.0,
 "volume": 0.0,
-"since": 1798776584.6331463,
-"share": 0.15667050622097223
+"since": 1798779893.844843,
+"share": 0.25789643804519585
 },
-"KXNKEEARN-Q32027-02APR27": {
+"KXRT-KAR-65": {
 "yes": 0.0,
 "no": 0.0,
 "orders": {
 "yes": {
-"price": 0.74,
-"left": 300.0,
-"queue": 812.0
-},
-"no": {
-"price": 0.25,
-"left": 300.0,
-"queue": 5125.11
-}
-},
-"cash": 0.0,
-"pay": 0.0,
-"volume": 0.0,
-"since": 1798776584.6331463,
-"share": 0.162541295287067
-},
-"KXSNAPELECTIONGRC-27APR04": {
-"yes": 0.0,
-"no": 0.0,
-"orders": {
-"yes": {
-"price": 0.61,
-"left": 300.0,
-"queue": 1403.0
-},
-"no": {
-"price": 0.38,
-"left": 300.0,
-"queue": 3313.0
-}
-},
-"cash": 0.0,
-"pay": 0.0,
-"volume": 125.52,
-"since": 1798776584.6331463,
-"share": 0.12959660415941066
-},
-"KXCHINAAILAW-28JAN01-28JAN01": {
-"yes": 0.0,
-"no": 0.0,
-"orders": {
-"yes": {
-"price": 0.74,
-"left": 300.0,
-"queue": 740.0
-},
-"no": {
 "price": 0.24,
 "left": 300.0,
-"queue": 5052.0
+"queue": 722.0
+},
+"no": {
+"price": 0.72,
+"left": 300.0,
+"queue": 2155.0
 }
 },
 "cash": 0.0,
 "pay": 0.0,
-"volume": 0.0,
-"since": 1798776584.6331463,
-"share": 0.17225767506036563
+"volume": 5858.31,
+"since": 1798779893.844843,
+"share": 0.2078708335160083
 },
-"KXTHYAOM-26DEC31LF-T84": {
+"KXYTVIEWSHIGH-TAT27FEB-4.7M": {
 "yes": 0.0,
 "no": 0.0,
 "orders": {
 "yes": {
-"price": 0.59,
+"price": 0.05,
 "left": 300.0,
-"queue": 300.0
+"queue": 1005.6
 },
 "no": {
-"price": 0.31,
-"left": 300.0,
-"queue": 312.0
-}
-},
-"cash": 0.0,
-"pay": 0.0,
-"volume": 0.0,
-"since": 1798776584.6331463,
-"share": 0.3083662034612001
-},
-"KXVOTETRUMPIMPEACH-26DEC-FEB01": {
-"yes": 0.0,
-"no": 0.0,
-"orders": {
-"yes": {
-"price": 0.22,
-"left": 300.0,
-"queue": 375.0
-},
-"no": {
-"price": 0.74,
-"left": 300.0,
-"queue": 100.0
-}
-},
-"cash": 0.0,
-"pay": 0.0,
-"volume": 35.0,
-"since": 1798776584.6331463,
-"share": 0.39339954413034295
-},
-"KXELECTRONICSADS-10JAN27-T116P5": {
-"yes": 0.0,
-"no": 0.0,
-"orders": {
-"yes": {
-"price": 0.2,
-"left": 300.0,
-"queue": 2357.16
-},
-"no": {
-"price": 0.45,
-"left": 300.0,
-"queue": 45.0
-}
-},
-"cash": 0.0,
-"pay": 0.0,
-"volume": 17.0,
-"since": 1798776584.6331463,
-"share": 0.3610909107546895
-},
-"KXOSSOFFWARNOCKFIRST-28NOV07-RWAR": {
-"yes": 0.0,
-"no": 0.0,
-"orders": {
-"yes": {
-"price": 0.39,
-"left": 300.0,
-"queue": 100.0
-},
-"no": {
-"price": 0.6,
-"left": 300.0,
-"queue": 9111.0
-}
-},
-"cash": 0.0,
-"pay": 0.0,
-"volume": 0.0,
-"since": 1798776584.6331463,
-"share": 0.1491537150981439
-},
-"KXCLCPIYOY-27JAN08-T5.0": {
-"yes": 0.0,
-"no": 0.0,
-"orders": {
-"yes": {
-"price": 0.43,
-"left": 300.0,
-"queue": 250.0
-},
-"no": {
-"price": 0.47,
-"left": 300.0,
-"queue": 343.0
-}
-},
-"cash": 0.0,
-"pay": 0.0,
-"volume": 0.0,
-"since": 1798776584.6331463,
-"share": 0.41992167186279933
-},
-"KXNKEEARN-Q32027-19MAR27": {
-"yes": 0.0,
-"no": 0.0,
-"orders": {
-"yes": {
-"price": 0.06,
-"left": 300.0,
-"queue": 17576.15
-},
-"no": {
-"price": 0.9,
-"left": 300.0,
-"queue": 741.12
-}
-},
-"cash": 0.0,
-"pay": 0.0,
-"volume": 0.0,
-"since": 1798776584.6331463,
-"share": 0.1524666794272291
-},
-"KXCLCPIYOY-27JAN08-T4.9": {
-"yes": 0.0,
-"no": 0.0,
-"orders": {
-"yes": {
-"price": 0.62,
-"left": 300.0,
-"queue": 380.0
-},
-"no": {
-"price": 0.34,
+"price": 0.04,
 "left": 300.0,
 "queue": 400.0
 }
@@ -1554,73 +336,640 @@
 "cash": 0.0,
 "pay": 0.0,
 "volume": 0.0,
-"since": 1798776584.6331463,
-"share": 0.4348489143234615
+"since": 1798779893.844843,
+"share": 0.26471441097739173
 },
-"KXABNBEARN-Q42026-05FEB27": {
-"yes": 0.0,
-"no": 0.0,
-"orders": {
-"yes": {
-"price": 0.03,
-"left": 300.0,
-"queue": 33866.17
-},
-"no": {
-"price": 0.95,
-"left": 300.0,
-"queue": 718.15
-}
-},
-"cash": 0.0,
-"pay": 0.0,
-"volume": 567.02,
-"since": 1798776584.6331463,
-"share": 0.15171634023246652
-},
-"KXYTVIEWSHIGH-POS27JAN-8.0M": {
+"KXRT-KAR-80": {
 "yes": 0.0,
 "no": 0.0,
 "orders": {
 "yes": {
 "price": 0.06,
 "left": 300.0,
-"queue": 105.33
+"queue": 871.17
 },
 "no": {
-"price": 0.05,
+"price": 0.9,
 "left": 300.0,
-"queue": 1266.0
+"queue": 2366.11
 }
 },
 "cash": 0.0,
 "pay": 0.0,
-"volume": 1820.75,
-"since": 1798776584.6331463,
-"share": 0.10791544898134683
+"volume": 2953.0,
+"since": 1798779893.844843,
+"share": 0.18433879579316764
 },
-"KXTKC-26DECSUBS-45200000": {
+"KXVIDEOGAMESADS-10JAN27-T84": {
 "yes": 0.0,
 "no": 0.0,
 "orders": {
 "yes": {
-"price": 0.76,
+"price": 0.27,
 "left": 300.0,
-"queue": 565.0
+"queue": 55.84
 },
 "no": {
-"price": 0.16,
+"price": 0.17,
 "left": 300.0,
-"queue": 250.0
+"queue": 65.06
+}
+},
+"cash": 0.0,
+"pay": 0.0,
+"volume": 86.6,
+"since": 1798779893.844843,
+"share": 0.5856273460868795
+},
+"KXYTVIEWSHIGH-TAT27FEB-4.6M": {
+"yes": 0.0,
+"no": 0.0,
+"orders": {
+"yes": {
+"price": 0.05,
+"left": 300.0,
+"queue": 1375.2
+},
+"no": {
+"price": 0.04,
+"left": 300.0,
+"queue": 400.0
 }
 },
 "cash": 0.0,
 "pay": 0.0,
 "volume": 0.0,
-"since": 1798776584.6331463,
-"share": 0.2928686130011944
+"since": 1798779893.844843,
+"share": 0.23936625237297576
 },
-"KXDKSCC-05JAN27B-T84P5": {
+"KXYTVIEWSHIGH-WEE27FEB-24.0M": {
+"yes": 0.0,
+"no": 0.0,
+"orders": {
+"yes": {
+"price": 0.05,
+"left": 300.0,
+"queue": 100.0
+},
+"no": {
+"price": 0.1,
+"left": 300.0,
+"queue": 686.0
+}
+},
+"cash": 0.0,
+"pay": 0.0,
+"volume": 20.0,
+"since": 1798779893.844843,
+"share": 0.3987754044767507
+},
+"KXTRUMPVETONEXT-27-27MAR01": {
+"yes": 0.0,
+"no": 0.0,
+"orders": {
+"yes": {
+"price": 0.84,
+"left": 300.0,
+"queue": 100.0
+},
+"no": {
+"price": 0.08,
+"left": 300.0,
+"queue": 972.12
+}
+},
+"cash": 0.0,
+"pay": 0.0,
+"volume": 0.0,
+"since": 1798779893.844843,
+"share": 0.4929134043947158
+},
+"KXOPENSOURCESHARE-03JAN27-T69P8": {
+"yes": 0.0,
+"no": 0.0,
+"orders": {
+"yes": {
+"price": 0.13,
+"left": 300.0,
+"queue": 998.85
+},
+"no": {
+"price": 0.15,
+"left": 300.0,
+"queue": 337.0
+}
+},
+"cash": 0.0,
+"pay": 0.0,
+"volume": 0.0,
+"since": 1798779893.844843,
+"share": 0.3464836545622195
+},
+"KXYTVIEWSHIGH-MOR27FEB-7.75M": {
+"yes": 0.0,
+"no": 0.0,
+"orders": {
+"yes": {
+"price": 0.07,
+"left": 300.0,
+"queue": 100.0
+},
+"no": {
+"price": 0.21,
+"left": 300.0,
+"queue": 302.0
+}
+},
+"cash": 0.0,
+"pay": 0.0,
+"volume": 0.0,
+"since": 1798779893.844843,
+"share": 0.5838714764041986
+},
+"KXYTVIEWSHIGH-TAY27FEB-16.4M": {
+"yes": 0.0,
+"no": 0.0,
+"orders": {
+"yes": {
+"price": 0.04,
+"left": 300.0,
+"queue": 1471.0
+},
+"no": {
+"price": 0.11,
+"left": 300.0,
+"queue": 56.54
+}
+},
+"cash": 0.0,
+"pay": 0.0,
+"volume": 0.0,
+"since": 1798779893.844843,
+"share": 0.2935725174281315
+},
+"KXFITNESSADS-10JAN27-T113P5": {
+"yes": 0.0,
+"no": 0.0,
+"orders": {
+"yes": {
+"price": 0.48,
+"left": 300.0,
+"queue": 51.83
+},
+"no": {
+"price": 0.15,
+"left": 300.0,
+"queue": 58.07
+}
+},
+"cash": 0.0,
+"pay": 0.0,
+"volume": 2427.65,
+"since": 1798779893.844843,
+"share": 0.6166372380782046
+},
+"KXFASTARRAY-10JAN27-T98P5": {
+"yes": 0.0,
+"no": 0.0,
+"orders": {
+"yes": {
+"price": 0.37,
+"left": 300.0,
+"queue": 50.0
+},
+"no": {
+"price": 0.24,
+"left": 300.0,
+"queue": 187.8
+}
+},
+"cash": 0.0,
+"pay": 0.0,
+"volume": 13502.42,
+"since": 1798779893.844843,
+"share": 0.5968054526734752
+},
+"KXARCPIYOY-27JAN14-T30.2": {
+"yes": 0.0,
+"no": 0.0,
+"orders": {
+"yes": {
+"price": 0.47,
+"left": 300.0,
+"queue": 230.0
+},
+"no": {
+"price": 0.43,
+"left": 300.0,
+"queue": 100.0
+}
+},
+"cash": 0.0,
+"pay": 0.0,
+"volume": 0.0,
+"since": 1798779893.844843,
+"share": 0.6071711842083751
+},
+"KXNFCI-27JAN27-T-0.52": {
+"yes": 0.0,
+"no": 0.0,
+"orders": {
+"yes": {
+"price": 0.74,
+"left": 300.0,
+"queue": 100.0
+},
+"no": {
+"price": 0.07,
+"left": 300.0,
+"queue": 1000.05
+}
+},
+"cash": 0.0,
+"pay": 0.0,
+"volume": 0.0,
+"since": 1798779893.844843,
+"share": 0.49033030524491744
+},
+"KXCMGFT-06JAN27-T117P5": {
+"yes": 0.0,
+"no": 0.0,
+"orders": {
+"yes": {
+"price": 0.49,
+"left": 300.0,
+"queue": 64.0
+},
+"no": {
+"price": 0.21,
+"left": 300.0,
+"queue": 52.01
+}
+},
+"cash": 0.0,
+"pay": 0.0,
+"volume": 1990.87,
+"since": 1798779893.844843,
+"share": 0.5914654482259039
+},
+"KXARCPIYOY-27JAN14-T30.4": {
+"yes": 0.0,
+"no": 0.0,
+"orders": {
+"yes": {
+"price": 0.24,
+"left": 300.0,
+"queue": 159.38
+},
+"no": {
+"price": 0.66,
+"left": 300.0,
+"queue": 100.0
+}
+},
+"cash": 0.0,
+"pay": 0.0,
+"volume": 0.0,
+"since": 1798779893.844843,
+"share": 0.530855457676654
+},
+"KXCRMREV-27Q4-12220M": {
+"yes": 0.0,
+"no": 0.0,
+"orders": {
+"yes": {
+"price": 0.59,
+"left": 300.0,
+"queue": 100.0
+},
+"no": {
+"price": 0.31,
+"left": 300.0,
+"queue": 100.0
+}
+},
+"cash": 0.0,
+"pay": 0.0,
+"volume": 184.0,
+"since": 1798779893.844843,
+"share": 0.7453119945860281
+},
+"KXCRMREV-27Q4-12260M": {
+"yes": 0.0,
+"no": 0.0,
+"orders": {
+"yes": {
+"price": 0.38,
+"left": 300.0,
+"queue": 100.0
+},
+"no": {
+"price": 0.52,
+"left": 300.0,
+"queue": 100.0
+}
+},
+"cash": 0.0,
+"pay": 0.0,
+"volume": 257.54,
+"since": 1798779893.844843,
+"share": 0.7451859922155599
+},
+"KXTRUMPVETONEXT-27-27APR01": {
+"yes": 0.0,
+"no": 0.0,
+"orders": {
+"yes": {
+"price": 0.88,
+"left": 300.0,
+"queue": 100.0
+},
+"no": {
+"price": 0.04,
+"left": 300.0,
+"queue": 4706.78
+}
+},
+"cash": 0.0,
+"pay": 0.0,
+"volume": 0.0,
+"since": 1798779893.844843,
+"share": 0.31567306243751453
+},
+"KXMCDCC-05JAN27B-T94P5": {
+"yes": 0.0,
+"no": 0.0,
+"orders": {
+"yes": {
+"price": 0.47,
+"left": 300.0,
+"queue": 45.01
+},
+"no": {
+"price": 0.26,
+"left": 300.0,
+"queue": 333.0
+}
+},
+"cash": 0.0,
+"pay": 0.0,
+"volume": 8527.95,
+"since": 1798779893.844843,
+"share": 0.5888084138894536
+},
+"KXCOSTREV-27Q2-76590M": {
+"yes": 0.0,
+"no": 0.0,
+"orders": {
+"yes": {
+"price": 0.31,
+"left": 300.0,
+"queue": 100.0
+},
+"no": {
+"price": 0.6,
+"left": 300.0,
+"queue": 100.0
+}
+},
+"cash": 0.0,
+"pay": 0.0,
+"volume": 1456.97,
+"since": 1798779893.844843,
+"share": 0.7278004426592107
+},
+"KXNFCI-27JAN27-T-0.44": {
+"yes": 0.0,
+"no": 0.0,
+"orders": {
+"yes": {
+"price": 0.14,
+"left": 300.0,
+"queue": 190.07
+},
+"no": {
+"price": 0.66,
+"left": 300.0,
+"queue": 325.0
+}
+},
+"cash": 0.0,
+"pay": 0.0,
+"volume": 0.0,
+"since": 1798779893.844843,
+"share": 0.4466543717575163
+},
+"KXCRMREV-27Q4-12200M": {
+"yes": 0.0,
+"no": 0.0,
+"orders": {
+"yes": {
+"price": 0.66,
+"left": 300.0,
+"queue": 100.0
+},
+"no": {
+"price": 0.24,
+"left": 300.0,
+"queue": 115.01
+}
+},
+"cash": 0.0,
+"pay": 0.0,
+"volume": 2235.02,
+"since": 1798779893.844843,
+"share": 0.7158031557996496
+},
+"KXFOOTWEARADS-10JAN27-T111": {
+"yes": 0.0,
+"no": 0.0,
+"orders": {
+"yes": {
+"price": 0.56,
+"left": 300.0,
+"queue": 154.0
+},
+"no": {
+"price": 0.29,
+"left": 300.0,
+"queue": 100.0
+}
+},
+"cash": 0.0,
+"pay": 0.0,
+"volume": 0.02,
+"since": 1798779893.844843,
+"share": 0.6675183263361019
+},
+"KXRT-KAR-50": {
+"yes": 0.0,
+"no": 0.0,
+"orders": {
+"yes": {
+"price": 0.57,
+"left": 300.0,
+"queue": 1733.01
+},
+"no": {
+"price": 0.41,
+"left": 300.0,
+"queue": 4013.02
+}
+},
+"cash": 0.0,
+"pay": 0.0,
+"volume": 1453.31,
+"since": 1798779893.844843,
+"share": 0.10766435834142835
+},
+"KXNFCI-27JAN27-T-0.40": {
+"yes": 0.0,
+"no": 0.0,
+"orders": {
+"yes": {
+"price": 0.04,
+"left": 300.0,
+"queue": 1725.25
+},
+"no": {
+"price": 0.78,
+"left": 300.0,
+"queue": 100.0
+}
+},
+"cash": 0.0,
+"pay": 0.0,
+"volume": 0.0,
+"since": 1798779893.844843,
+"share": 0.44906310176268555
+},
+"KXTGTCC-05JAN27B-T96": {
+"yes": 0.0,
+"no": 0.0,
+"orders": {
+"yes": {
+"price": 0.67,
+"left": 300.0,
+"queue": 162.0
+},
+"no": {
+"price": 0.14,
+"left": 300.0,
+"queue": 267.0
+}
+},
+"cash": 0.0,
+"pay": 0.0,
+"volume": 5787.21,
+"since": 1798779893.844843,
+"share": 0.586334521325163
+},
+"KXULTACC-05JAN27B-T90P5": {
+"yes": 0.0,
+"no": 0.0,
+"orders": {
+"yes": {
+"price": 0.08,
+"left": 300.0,
+"queue": 110.0
+},
+"no": {
+"price": 0.68,
+"left": 300.0,
+"queue": 51.0
+}
+},
+"cash": 0.0,
+"pay": 0.0,
+"volume": 561.0,
+"since": 1798779893.844843,
+"share": 0.5406164726579606
+},
+"KXCAVAFT-06JAN27-T112": {
+"yes": 0.0,
+"no": 0.0,
+"orders": {
+"yes": {
+"price": 0.58,
+"left": 300.0,
+"queue": 50.0
+},
+"no": {
+"price": 0.25,
+"left": 300.0,
+"queue": 310.04
+}
+},
+"cash": 0.0,
+"pay": 0.0,
+"volume": 1500.0,
+"since": 1798779893.844843,
+"share": 0.589981362366299
+},
+"KXCOSTREV-27Q2-76440M": {
+"yes": 0.0,
+"no": 0.0,
+"orders": {
+"yes": {
+"price": 0.48,
+"left": 300.0,
+"queue": 100.0
+},
+"no": {
+"price": 0.45,
+"left": 300.0,
+"queue": 150.0
+}
+},
+"cash": 0.0,
+"pay": 0.0,
+"volume": 1072.8,
+"since": 1798779893.844843,
+"share": 0.6505627059428498
+},
+"KXARCPIYOY-27JAN14-T30.8": {
+"yes": 0.0,
+"no": 0.0,
+"orders": {
+"yes": {
+"price": 0.04,
+"left": 300.0,
+"queue": 375.1
+},
+"no": {
+"price": 0.87,
+"left": 300.0,
+"queue": 200.0
+}
+},
+"cash": 0.0,
+"pay": 0.0,
+"volume": 0.0,
+"since": 1798779893.844843,
+"share": 0.4391212045802576
+},
+"KXAVGOREV-27Q1-39350M": {
+"yes": 0.0,
+"no": 0.0,
+"orders": {
+"yes": {
+"price": 0.27,
+"left": 300.0,
+"queue": 100.0
+},
+"no": {
+"price": 0.63,
+"left": 300.0,
+"queue": 100.0
+}
+},
+"cash": 0.0,
+"pay": 0.0,
+"volume": 60.0,
+"since": 1798779893.844843,
+"share": 0.6038819995431342
+},
+"KXCOSTREV-27Q2-75710M": {
 "yes": 0.0,
 "no": 0.0,
 "orders": {
@@ -1630,144 +979,1292 @@
 "queue": 100.0
 },
 "no": {
-"price": 0.07,
+"price": 0.21,
 "left": 300.0,
-"queue": 429.14
+"queue": 150.02
 }
 },
 "cash": 0.0,
 "pay": 0.0,
-"volume": 12145.82,
-"since": 1798776584.6331463,
-"share": 0.3963606019219609
+"volume": 1442.2,
+"since": 1798779893.844843,
+"share": 0.6113713268854433
 },
-"KXHIVISITORSPEND-27JAN29-T21.7531": {
+"KXILCPIYOY-27JAN15-T1.2": {
 "yes": 0.0,
 "no": 0.0,
 "orders": {
 "yes": {
+"price": 0.76,
+"left": 300.0,
+"queue": 200.01
+},
+"no": {
+"price": 0.14,
+"left": 300.0,
+"queue": 271.07
+}
+},
+"cash": 0.0,
+"pay": 0.0,
+"volume": 0.0,
+"since": 1798779893.844843,
+"share": 0.3566569329469519
+},
+"KXFASTARRAY-10JAN27-T100P5": {
+"yes": 0.0,
+"no": 0.0,
+"orders": {
+"yes": {
+"price": 0.06,
+"left": 300.0,
+"queue": 85.33
+},
+"no": {
+"price": 0.62,
+"left": 300.0,
+"queue": 63.05
+}
+},
+"cash": 0.0,
+"pay": 0.0,
+"volume": 17774.25,
+"since": 1798779893.844843,
+"share": 0.41170751978878306
+},
+"KXADBEREV-27Q1-7430M": {
+"yes": 0.0,
+"no": 0.0,
+"orders": {
+"yes": {
+"price": 0.15,
+"left": 300.0,
+"queue": 166.0
+},
+"no": {
+"price": 0.75,
+"left": 300.0,
+"queue": 100.0
+}
+},
+"cash": 0.0,
+"pay": 0.0,
+"volume": 500.09,
+"since": 1798779893.844843,
+"share": 0.5428725508931393
+},
+"KXVIDEOGAMESADS-10JAN27-T81": {
+"yes": 0.0,
+"no": 0.0,
+"orders": {
+"yes": {
+"price": 0.49,
+"left": 300.0,
+"queue": 64.0
+},
+"no": {
+"price": 0.04,
+"left": 300.0,
+"queue": 83.5
+}
+},
+"cash": 0.0,
+"pay": 0.0,
+"volume": 30.0,
+"since": 1798779893.844843,
+"share": 0.31465907333428467
+},
+"KXCASINOADS-10JAN27-T70P5": {
+"yes": 0.0,
+"no": 0.0,
+"orders": {
+"yes": {
+"price": 0.08,
+"left": 300.0,
+"queue": 85.0
+},
+"no": {
+"price": 0.36,
+"left": 300.0,
+"queue": 52.55
+}
+},
+"cash": 0.0,
+"pay": 0.0,
+"volume": 23.0,
+"since": 1798779893.844843,
+"share": 0.2599750583147919
+},
+"KXILNHSALES-27JAN14-T3000": {
+"yes": 0.0,
+"no": 0.0,
+"orders": {
+"yes": {
+"price": 0.76,
+"left": 300.0,
+"queue": 393.01
+},
+"no": {
+"price": 0.14,
+"left": 300.0,
+"queue": 400.12
+}
+},
+"cash": 0.0,
+"pay": 0.0,
+"volume": 0.0,
+"since": 1798779893.844843,
+"share": 0.33175783299486217
+},
+"KXADBEREV-27Q1-7390M": {
+"yes": 0.0,
+"no": 0.0,
+"orders": {
+"yes": {
+"price": 0.47,
+"left": 300.0,
+"queue": 810.02
+},
+"no": {
 "price": 0.43,
 "left": 300.0,
-"queue": 834.0
+"queue": 100.0
+}
+},
+"cash": 0.0,
+"pay": 0.0,
+"volume": 1566.31,
+"since": 1798779893.844843,
+"share": 0.51000768553784
+},
+"KXILCPIYOY-27JAN15-T1.4": {
+"yes": 0.0,
+"no": 0.0,
+"orders": {
+"yes": {
+"price": 0.36,
+"left": 300.0,
+"queue": 600.02
+},
+"no": {
+"price": 0.54,
+"left": 300.0,
+"queue": 461.01
+}
+},
+"cash": 0.0,
+"pay": 0.0,
+"volume": 0.0,
+"since": 1798779893.844843,
+"share": 0.32131571986139396
+},
+"KXCOCPIYOY-27JAN08-T6.9": {
+"yes": 0.0,
+"no": 0.0,
+"orders": {
+"yes": {
+"price": 0.37,
+"left": 300.0,
+"queue": 292.02
+},
+"no": {
+"price": 0.53,
+"left": 300.0,
+"queue": 442.01
+}
+},
+"cash": 0.0,
+"pay": 0.0,
+"volume": 0.0,
+"since": 1798779893.844843,
+"share": 0.3533514125823556
+},
+"KXWMTCC-05JAN27B-T94": {
+"yes": 0.0,
+"no": 0.0,
+"orders": {
+"yes": {
+"price": 0.46,
+"left": 300.0,
+"queue": 111.83
+},
+"no": {
+"price": 0.37,
+"left": 300.0,
+"queue": 131.09
+}
+},
+"cash": 0.0,
+"pay": 0.0,
+"volume": 615.62,
+"since": 1798779893.844843,
+"share": 0.4536427117498535
+},
+"KXILNHSALES-27JAN14-T3600": {
+"yes": 0.0,
+"no": 0.0,
+"orders": {
+"yes": {
+"price": 0.34,
+"left": 300.0,
+"queue": 509.02
+},
+"no": {
+"price": 0.56,
+"left": 300.0,
+"queue": 400.01
+}
+},
+"cash": 0.0,
+"pay": 0.0,
+"volume": 0.0,
+"since": 1798779893.844843,
+"share": 0.3087428178161337
+},
+"KXHOBHOME-31DEC26-GT1152500": {
+"yes": 0.0,
+"no": 0.0,
+"orders": {
+"yes": {
+"price": 0.36,
+"left": 300.0,
+"queue": 145.0
+},
+"no": {
+"price": 0.41,
+"left": 300.0,
+"queue": 959.06
+}
+},
+"cash": 0.0,
+"pay": 0.0,
+"volume": 109.44,
+"since": 1798779893.844843,
+"share": 0.4062834532530279
+},
+"KXHOBHOME-31DEC26-GT1142500": {
+"yes": 0.0,
+"no": 0.0,
+"orders": {
+"yes": {
+"price": 0.54,
+"left": 300.0,
+"queue": 100.0
+},
+"no": {
+"price": 0.43,
+"left": 300.0,
+"queue": 693.02
+}
+},
+"cash": 0.0,
+"pay": 0.0,
+"volume": 40.68,
+"since": 1798779893.844843,
+"share": 0.5116851749068941
+},
+"KXILNHSALES-27JAN14-T3800": {
+"yes": 0.0,
+"no": 0.0,
+"orders": {
+"yes": {
+"price": 0.2,
+"left": 300.0,
+"queue": 657.16
+},
+"no": {
+"price": 0.7,
+"left": 300.0,
+"queue": 400.01
+}
+},
+"cash": 0.0,
+"pay": 0.0,
+"volume": 0.0,
+"since": 1798779893.844843,
+"share": 0.3000920704272383
+},
+"KXSBUXCC-05JAN27B-T98": {
+"yes": 0.0,
+"no": 0.0,
+"orders": {
+"yes": {
+"price": 0.57,
+"left": 300.0,
+"queue": 270.06
 },
 "no": {
 "price": 0.2,
 "left": 300.0,
-"queue": 431.0
+"queue": 722.0
 }
 },
 "cash": 0.0,
 "pay": 0.0,
-"volume": 46977.9,
-"since": 1798776584.6331463,
-"share": 0.3198428163380187
+"volume": 9604.23,
+"since": 1798779893.844843,
+"share": 0.39676735909082356
 },
-"KXSPORTSBOOKADS-10JAN27-T86": {
+"KXFOOTWEARADS-10JAN27-T118": {
 "yes": 0.0,
 "no": 0.0,
 "orders": {
 "yes": {
+"price": 0.04,
+"left": 300.0,
+"queue": 2852.09
+},
+"no": {
+"price": 0.6,
+"left": 300.0,
+"queue": 59.98
+}
+},
+"cash": 0.0,
+"pay": 0.0,
+"volume": 20.51,
+"since": 1798779893.844843,
+"share": 0.3264422233275607
+},
+"KXRIRESPOWER-27FEB28-T30.0": {
+"yes": 0.0,
+"no": 0.0,
+"orders": {
+"yes": {
+"price": 0.6,
+"left": 300.0,
+"queue": 276.01
+},
+"no": {
 "price": 0.11,
 "left": 300.0,
-"queue": 55.0
-},
-"no": {
-"price": 0.64,
-"left": 300.0,
-"queue": 880.64
+"queue": 1158.3
 }
 },
 "cash": 0.0,
 "pay": 0.0,
-"volume": 39.39,
-"since": 1798776584.6331463,
-"share": 0.40661811699427736
+"volume": 46922.64,
+"since": 1798779893.844843,
+"share": 0.360579172728102
 },
-"KXMUEARN-Q22027-19MAR27": {
+"KXCASINOADS-10JAN27-T68": {
 "yes": 0.0,
 "no": 0.0,
 "orders": {
 "yes": {
-"price": 0.08,
+"price": 0.49,
 "left": 300.0,
-"queue": 4874.11
+"queue": 194.0
 },
 "no": {
-"price": 0.86,
+"price": 0.21,
 "left": 300.0,
-"queue": 1085.9
+"queue": 669.01
+}
+},
+"cash": 0.0,
+"pay": 0.0,
+"volume": 133.0,
+"since": 1798779893.844843,
+"share": 0.35381326601146584
+},
+"KXSNOWDAYS-01DEC26-01APR27-STL": {
+"yes": 0.0,
+"no": 0.0,
+"orders": {
+"yes": {
+"price": 0.196,
+"left": 300.0,
+"queue": 3908.05
+},
+"no": {
+"price": 0.762,
+"left": 300.0,
+"queue": 100.0
+}
+},
+"cash": 0.0,
+"pay": 0.0,
+"volume": 18360.81,
+"since": 1798779893.844843,
+"share": 0.23301178266353667
+},
+"KXCFILCC-05JAN27B-T96P5": {
+"yes": 0.0,
+"no": 0.0,
+"orders": {
+"yes": {
+"price": 0.6,
+"left": 300.0,
+"queue": 246.0
+},
+"no": {
+"price": 0.25,
+"left": 300.0,
+"queue": 552.0
+}
+},
+"cash": 0.0,
+"pay": 0.0,
+"volume": 963.97,
+"since": 1798779893.844843,
+"share": 0.4276568122679649
+},
+"KXILCPIYOY-27JAN15-T1.3": {
+"yes": 0.0,
+"no": 0.0,
+"orders": {
+"yes": {
+"price": 0.65,
+"left": 300.0,
+"queue": 501.01
+},
+"no": {
+"price": 0.25,
+"left": 300.0,
+"queue": 520.04
 }
 },
 "cash": 0.0,
 "pay": 0.0,
 "volume": 0.0,
-"since": 1798776584.6331463,
-"share": 0.13722341028887478
+"since": 1798779893.844843,
+"share": 0.28485523458296935
 },
-"KXCMGFT-06JAN27-T116P5": {
+"KXSPORTSBOOKADS-10JAN27-T78": {
 "yes": 0.0,
 "no": 0.0,
 "orders": {
 "yes": {
-"price": 0.75,
+"price": 0.52,
 "left": 300.0,
-"queue": 50.0
+"queue": 154.29
 },
 "no": {
-"price": 0.08,
+"price": 0.06,
 "left": 300.0,
-"queue": 2485.12
+"queue": 56.92
 }
 },
 "cash": 0.0,
 "pay": 0.0,
-"volume": 12121.16,
-"since": 1798776584.6331463,
-"share": 0.41491918698101116
+"volume": 31.76,
+"since": 1798779893.844843,
+"share": 0.28654402212991825
 },
-"KXYTVIEWSHIGH-TAT27FEB-4.8M": {
+"KXSNOWDAYS-01DEC26-01APR27-PDX": {
 "yes": 0.0,
 "no": 0.0,
 "orders": {
 "yes": {
-"price": 0.19,
+"price": 0.207,
 "left": 300.0,
-"queue": 400.05
+"queue": 345.04
 },
 "no": {
-"price": 0.03,
+"price": 0.788,
 "left": 300.0,
-"queue": 24803.33
+"queue": 6870.01
 }
 },
 "cash": 0.0,
 "pay": 0.0,
-"volume": 0.0,
-"since": 1798776584.6331463,
-"share": 0.2202441627320543
+"volume": 3172.33,
+"since": 1798779893.844843,
+"share": 0.23673539004133556
 },
-"KXYTVIEWSW-FUT27JAN03-7.5M": {
+"KXSNOWDAYS-01DEC26-01APR27-PIT": {
+"yes": 0.0,
+"no": 0.0,
+"orders": {
+"yes": {
+"price": 0.127,
+"left": 300.0,
+"queue": 500.07
+},
+"no": {
+"price": 0.872,
+"left": 300.0,
+"queue": 1200.0
+}
+},
+"cash": 0.0,
+"pay": 0.0,
+"volume": 39329.55,
+"since": 1798779893.844843,
+"share": 0.2363549592298672
+},
+"KXADBEREV-27Q1-7470M": {
 "yes": 0.0,
 "no": 0.0,
 "orders": {
 "yes": {
 "price": 0.05,
 "left": 300.0,
-"queue": 12202.47
+"queue": 1359.2
 },
 "no": {
-"price": 0.1,
+"price": 0.9,
 "left": 300.0,
-"queue": 1668.18
+"queue": 100.0
+}
+},
+"cash": 0.0,
+"pay": 0.0,
+"volume": 1544.01,
+"since": 1798779893.844843,
+"share": 0.46540499219073417
+},
+"KXUALCC-05JAN27B-T99P5": {
+"yes": 0.0,
+"no": 0.0,
+"orders": {
+"yes": {
+"price": 0.66,
+"left": 300.0,
+"queue": 100.0
+},
+"no": {
+"price": 0.22,
+"left": 300.0,
+"queue": 103.0
+}
+},
+"cash": 0.0,
+"pay": 0.0,
+"volume": 1474.4,
+"since": 1798779893.844843,
+"share": 0.43082573853686335
+},
+"KXSTREAMINGADS-10JAN27-T99P5": {
+"yes": 0.0,
+"no": 0.0,
+"orders": {
+"yes": {
+"price": 0.06,
+"left": 300.0,
+"queue": 90.33
+},
+"no": {
+"price": 0.79,
+"left": 300.0,
+"queue": 251.0
+}
+},
+"cash": 0.0,
+"pay": 0.0,
+"volume": 3947.31,
+"since": 1798779893.844843,
+"share": 0.41407140637752865
+},
+"KXCAHSR-26AUG-27FEB01": {
+"yes": 0.0,
+"no": 0.0,
+"orders": {
+"yes": {
+"price": 0.08,
+"left": 300.0,
+"queue": 832.75
+},
+"no": {
+"price": 0.9,
+"left": 300.0,
+"queue": 2530.7
+}
+},
+"cash": 0.0,
+"pay": 0.0,
+"volume": 8805.89,
+"since": 1798779893.844843,
+"share": 0.1854115254914202
+},
+"KXCAZEVRIVNR2-26Q4-GE3000": {
+"yes": 0.0,
+"no": 0.0,
+"orders": {
+"yes": {
+"price": 0.76,
+"left": 300.0,
+"queue": 100.0
+},
+"no": {
+"price": 0.19,
+"left": 300.0,
+"queue": 1417.05
+}
+},
+"cash": 0.0,
+"pay": 0.0,
+"volume": 19239.26,
+"since": 1798779893.844843,
+"share": 0.46151540765989185
+},
+"KXNHLSEASONPPTS-27C90-CHUTSON44": {
+"yes": 0.0,
+"no": 0.0,
+"orders": {
+"yes": {
+"price": 0.04,
+"left": 300.0,
+"queue": 1917.42
+},
+"no": {
+"price": 0.21,
+"left": 300.0,
+"queue": 2451.0
+}
+},
+"cash": 0.0,
+"pay": 0.0,
+"volume": 17210.7,
+"since": 1798779893.844843,
+"share": 0.12068463768918082
+},
+"KXCOCPIYOY-27JAN08-T7.0": {
+"yes": 0.0,
+"no": 0.0,
+"orders": {
+"yes": {
+"price": 0.07,
+"left": 300.0,
+"queue": 1175.14
+},
+"no": {
+"price": 0.83,
+"left": 300.0,
+"queue": 200.01
 }
 },
 "cash": 0.0,
 "pay": 0.0,
 "volume": 0.0,
-"since": 1798776584.6331463,
-"share": 0.08607329487768768
+"since": 1798779893.844843,
+"share": 0.30167915062632644
+},
+"KXLUVA-27JANFARE-230": {
+"yes": 0.0,
+"no": 0.0,
+"orders": {
+"yes": {
+"price": 0.91,
+"left": 300.0,
+"queue": 100.0
+},
+"no": {
+"price": 0.05,
+"left": 300.0,
+"queue": 986.06
 }
 },
-"closed": [],
-"time": 1798776584.6331463
+"cash": 0.0,
+"pay": 0.0,
+"volume": 7723.51,
+"since": 1798779893.844843,
+"share": 0.4553334759707345
+},
+"KXCAZEVRIVNR2-26Q4-GE4000": {
+"yes": 0.0,
+"no": 0.0,
+"orders": {
+"yes": {
+"price": 0.3,
+"left": 300.0,
+"queue": 106.0
+},
+"no": {
+"price": 0.65,
+"left": 300.0,
+"queue": 450.01
+}
+},
+"cash": 0.0,
+"pay": 0.0,
+"volume": 6096.12,
+"since": 1798779893.844843,
+"share": 0.45056230219460586
+},
+"KXMELIA-28JANITEMS-3450000000.0": {
+"yes": 0.0,
+"no": 0.0,
+"orders": {
+"yes": {
+"price": 0.03,
+"left": 300.0,
+"queue": 1149.33
+},
+"no": {
+"price": 0.91,
+"left": 300.0,
+"queue": 144.0
+}
+},
+"cash": 0.0,
+"pay": 0.0,
+"volume": 13999.68,
+"since": 1798779893.844843,
+"share": 0.44133393603490806
+},
+"KXLUVCC-05JAN27B-T95P5": {
+"yes": 0.0,
+"no": 0.0,
+"orders": {
+"yes": {
+"price": 0.74,
+"left": 300.0,
+"queue": 113.0
+},
+"no": {
+"price": 0.14,
+"left": 300.0,
+"queue": 1572.0
+}
+},
+"cash": 0.0,
+"pay": 0.0,
+"volume": 0.0,
+"since": 1798779893.844843,
+"share": 0.4102089983459483
+},
+"KXLOWCC-05JAN27B-T98": {
+"yes": 0.0,
+"no": 0.0,
+"orders": {
+"yes": {
+"price": 0.18,
+"left": 300.0,
+"queue": 1218.0
+},
+"no": {
+"price": 0.3,
+"left": 300.0,
+"queue": 867.0
+}
+},
+"cash": 0.0,
+"pay": 0.0,
+"volume": 20.0,
+"since": 1798779893.844843,
+"share": 0.21603319964948892
+},
+"KXHOBHOME-31DEC26-GT1222500": {
+"yes": 0.0,
+"no": 0.0,
+"orders": {
+"yes": {
+"price": 0.04,
+"left": 300.0,
+"queue": 4618.25
+},
+"no": {
+"price": 0.81,
+"left": 300.0,
+"queue": 123.01
+}
+},
+"cash": 0.0,
+"pay": 0.0,
+"volume": 268.83,
+"since": 1798779893.844843,
+"share": 0.36901906693374753
+},
+"KXVTPERMITS-27MAY03-T1600": {
+"yes": 0.0,
+"no": 0.0,
+"orders": {
+"yes": {
+"price": 0.42,
+"left": 300.0,
+"queue": 704.02
+},
+"no": {
+"price": 0.42,
+"left": 300.0,
+"queue": 25.0
+}
+},
+"cash": 0.0,
+"pay": 0.0,
+"volume": 31944.1,
+"since": 1798779893.844843,
+"share": 0.3605923501169402
+},
+"KXBIGBOXARRAY-10JAN27-T98P5": {
+"yes": 0.0,
+"no": 0.0,
+"orders": {
+"yes": {
+"price": 0.03,
+"left": 300.0,
+"queue": 71.38
+},
+"no": {
+"price": 0.68,
+"left": 300.0,
+"queue": 52.49
+}
+},
+"cash": 0.0,
+"pay": 0.0,
+"volume": 55.0,
+"since": 1798779893.844843,
+"share": 0.3031711645190153
+},
+"KXCOCPIYOY-27JAN08-T7.1": {
+"yes": 0.0,
+"no": 0.0,
+"orders": {
+"yes": {
+"price": 0.03,
+"left": 300.0,
+"queue": 3375.1
+},
+"no": {
+"price": 0.88,
+"left": 300.0,
+"queue": 350.0
+}
+},
+"cash": 0.0,
+"pay": 0.0,
+"volume": 0.0,
+"since": 1798779893.844843,
+"share": 0.2712036964884634
+},
+"KXPALISADESHOME-31DEC26-GT3220000": {
+"yes": 0.0,
+"no": 0.0,
+"orders": {
+"yes": {
+"price": 0.61,
+"left": 300.0,
+"queue": 1164.53
+},
+"no": {
+"price": 0.29,
+"left": 300.0,
+"queue": 206.0
+}
+},
+"cash": 0.0,
+"pay": 0.0,
+"volume": 0.0,
+"since": 1798779893.844843,
+"share": 0.3718330681832388
+},
+"KXSPORTGOODSADS-10JAN27-T63": {
+"yes": 0.0,
+"no": 0.0,
+"orders": {
+"yes": {
+"price": 0.03,
+"left": 300.0,
+"queue": 1305.23
+},
+"no": {
+"price": 0.79,
+"left": 300.0,
+"queue": 100.0
+}
+},
+"cash": 0.0,
+"pay": 0.0,
+"volume": 52.02,
+"since": 1798779893.844843,
+"share": 0.3327203006700513
+},
+"KXJOINCLUB-27SEP01EHAALAND-BAR": {
+"yes": 0.0,
+"no": 0.0,
+"orders": {
+"yes": {
+"price": 0.18,
+"left": 300.0,
+"queue": 1992.91
+},
+"no": {
+"price": 0.78,
+"left": 300.0,
+"queue": 100.0
+}
+},
+"cash": 0.0,
+"pay": 0.0,
+"volume": 22650.13,
+"since": 1798779893.844843,
+"share": 0.3860898491867667
+}
+},
+"closed": [
+[
+"KXYTVIEWSW-TAT27JAN03-4.1M",
+0.0,
+0.0
+],
+[
+"KXSODAARRAY-10JAN27-T98P5",
+0.21,
+0.0
+],
+[
+"KXVENDBENCHSCORE-01MAR27-GT100000",
+0.0,
+0.0
+],
+[
+"KXALKEARN-Q42026-29JAN27",
+0.0,
+0.0
+],
+[
+"KXGOOGAGI-GOOGLE-01JAN29",
+0.0,
+0.0
+],
+[
+"KXSTATELEGSPECIALMOV-27FEB02TXH093UD-D-P5",
+0.0,
+0.0
+],
+[
+"KXCBDARMENIA-27FEB02-HOLD",
+0.0,
+0.0
+],
+[
+"KXALTASNOW-27JAN-100",
+0.0,
+0.0
+],
+[
+"KXPHILSNOWM-27JAN-6",
+0.0,
+0.0
+],
+[
+"KXCBDARMENIA-27FEB02-H25",
+0.0,
+0.0
+],
+[
+"KXTMBRSALES-26DEC31BRSALES-T12300",
+0.0,
+0.0
+],
+[
+"KXSTATELEGSPECIALMOV-27FEB02TXH093UD-D-P9",
+0.0,
+0.0
+],
+[
+"KXHEGSETHIMPEACHARTICLES-28JAN01-AL6",
+0.0,
+0.0
+],
+[
+"KXTKC-26DECSUBS-45400000",
+0.0,
+0.0
+],
+[
+"KXYTVIEWSW-TAY27JAN03-14.6M",
+0.0,
+0.0
+],
+[
+"KXYTVIEWSW-WEE27JAN03-24.0M",
+0.0,
+0.0
+],
+[
+"KXANTAGI-ANTHROPIC-01JAN29",
+0.0,
+0.0
+],
+[
+"KXFLCOUNTYMERGER-28JAN01",
+0.0,
+0.0
+],
+[
+"KXSTATELEGSPECIALMOV-27FEB02TXH093UD-D-P7",
+0.0,
+0.0
+],
+[
+"KXFEARN-Q42026-12FEB27",
+0.0,
+0.0
+],
+[
+"KXTMBRSALES-26DEC31BRSALES-T16800",
+0.0,
+0.0
+],
+[
+"KXALTASNOW-27JAN-70",
+0.0,
+0.0
+],
+[
+"KXVOTETRUMPIMPEACH-26DEC-JUN01",
+0.0,
+0.0
+],
+[
+"KXALTASNOW-27JAN-80",
+0.0,
+0.0
+],
+[
+"KXNYCSNOWM-27JAN-12",
+0.0,
+0.0
+],
+[
+"KXAMCPI-27JAN11-T4.1",
+0.0,
+0.0
+],
+[
+"KXYTVIEWSHIGH-FUE27JAN-53.0M",
+0.0,
+0.0
+],
+[
+"KXYTVIEWSW-TAY27JAN03-14.9M",
+0.0,
+0.0
+],
+[
+"KXGOOGLEARN-Q42026-05FEB27",
+0.0,
+0.0
+],
+[
+"KXVOTETRUMPIMPEACH-26DEC-MAY01",
+0.0,
+0.0
+],
+[
+"KXTXICEREVOKE-26DEC-27APR01",
+0.0,
+0.0
+],
+[
+"KXSNAPELECTIONMYS-27NOV06",
+0.0,
+0.0
+],
+[
+"KXCLTSNOWM-27JAN-3",
+0.0,
+0.0
+],
+[
+"KXMUEARN-Q22027-26MAR27",
+0.0,
+0.0
+],
+[
+"KXHEGSETHIMPEACHARTICLES-28JAN01-AL2",
+0.0,
+0.0
+],
+[
+"KXTMBRSALES-26DEC31BRSALES-T17900",
+0.0,
+0.0
+],
+[
+"KXYTVIEWSW-MOR27JAN03-5.5M",
+0.0,
+0.0
+],
+[
+"KXNYCSNOWWIN-01JAN27-31MAR27-25",
+0.0,
+0.0
+],
+[
+"KXSILVERHIT-31DEC272359-39D5V44D25-YES",
+0.0,
+0.0
+],
+[
+"KXEPSTEINCONGRESSSUIT-28-27JUL01",
+0.0,
+0.0
+],
+[
+"KXAMCPI-27JAN11-T4.3",
+0.0,
+0.0
+],
+[
+"KXAMCPI-27JAN11-T4.5",
+0.0,
+0.0
+],
+[
+"KXYTVIEWSW-TAY27JAN03-15.6M",
+0.0,
+0.0
+],
+[
+"KXEPSTEINCONGRESSSUIT-28-28JAN01",
+0.0,
+0.0
+],
+[
+"KXMEARN-Q42026-19MAR27",
+0.0,
+0.0
+],
+[
+"KXUKSERVCPI-27JAN20-T3.9",
+0.0,
+0.0
+],
+[
+"KXHEGSETHIMPEACHARTICLES-28JAN01-AL3",
+0.0,
+0.0
+],
+[
+"KXSEASNOWWIN-01JAN27-31MAR27-1",
+0.0,
+0.0
+],
+[
+"KXCCLEARN-Q12027-02APR27",
+0.0,
+0.0
+],
+[
+"KXIDCPIYOY-27JAN03-T3.00",
+0.0,
+0.0
+],
+[
+"KXYTVIEWSW-ARI27JAN03-16.5M",
+0.0,
+0.0
+],
+[
+"KXYTVIEWSHIGH-TAY27JAN-15.6M",
+0.0,
+0.0
+],
+[
+"KXCBDMALAYSIA-27JAN21-H25",
+0.0,
+0.0
+],
+[
+"KXRAINNAPAM-01JAN27-31JAN27-T8",
+0.0,
+0.0
+],
+[
+"KXCLTSNOWM-27JAN-4",
+0.0,
+0.0
+],
+[
+"KXTHYAOM-26DEC31LF-T85",
+0.0,
+0.0
+],
+[
+"KXTXICEREVOKE-26DEC-27FEB01",
+0.0,
+0.0
+],
+[
+"KXMEARN-Q42026-26MAR27",
+0.0,
+0.0
+],
+[
+"KXNKEEARN-Q32027-02APR27",
+0.0,
+0.0
+],
+[
+"KXSNAPELECTIONGRC-27APR04",
+0.0,
+0.0
+],
+[
+"KXCHINAAILAW-28JAN01-28JAN01",
+0.0,
+0.0
+],
+[
+"KXTHYAOM-26DEC31LF-T84",
+0.0,
+0.0
+],
+[
+"KXVOTETRUMPIMPEACH-26DEC-FEB01",
+0.0,
+0.0
+],
+[
+"KXELECTRONICSADS-10JAN27-T116P5",
+0.34,
+0.0
+],
+[
+"KXOSSOFFWARNOCKFIRST-28NOV07-RWAR",
+0.0,
+0.0
+],
+[
+"KXCLCPIYOY-27JAN08-T5.0",
+0.0,
+0.0
+],
+[
+"KXNKEEARN-Q32027-19MAR27",
+0.0,
+0.0
+],
+[
+"KXCLCPIYOY-27JAN08-T4.9",
+0.0,
+0.0
+],
+[
+"KXABNBEARN-Q42026-05FEB27",
+0.0,
+0.0
+],
+[
+"KXYTVIEWSHIGH-POS27JAN-8.0M",
+0.0,
+0.0
+],
+[
+"KXTKC-26DECSUBS-45200000",
+0.0,
+0.0
+],
+[
+"KXHIVISITORSPEND-27JAN29-T21.7531",
+0.0,
+0.0
+],
+[
+"KXMUEARN-Q22027-19MAR27",
+0.0,
+0.0
+],
+[
+"KXYTVIEWSW-FUT27JAN03-7.5M",
+0.0,
+0.0
+]
+],
+"time": 1798779893.844843
 }
