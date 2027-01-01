@@ -471,6 +471,15 @@ def build_round2():
     write("rounds", lessons)
 
 
+PAPER_GOALS = [
+    {"account": "Kalshi resting orders, $20,000", "must_show": "At least $21,000 if everything were sold at once, up in at least 6 of its 8 weeks, and no single event behind more than a quarter of the gain",
+     "by": "March 1, 2027", "stop": "It falls below $19,000, or Kalshi changes or ends the program", "then": "Worth a small real try, until the program ends on June 1, 2027. It can never show several years."},
+    {"account": "The candidate: trend plus Bitcoin option sales", "must_show": "20% a year or more on average after costs over two years, with a worst drop under 30%. At one year, January 1, 2028, at least 10% ahead",
+     "by": "January 1, 2029", "stop": "It falls 30% from its high; its worst tested drop was 25%", "then": "Good evidence, still with no limit on a crash loss. At its tested pace the strict luck count on 2018 onward would only pass around mid 2030."},
+    {"account": "The variant with a smaller trend part", "must_show": "The same as the candidate", "by": "January 1, 2029", "stop": "It falls 25% from its high; its worst tested drop was 19%",
+     "then": "It counts on its own only from January 1, 2027, because its size was picked after the fact."}]
+
+
 def build_rounds10to13(lessons):
     """Rounds 10-13: rechecks, new crypto ideas, and the candidate (trend plus Bitcoin option sales) with every attempt to break it."""
     cols = ("2022_24", "2025", "2026", "2022_26", "worst_drop")
@@ -539,6 +548,13 @@ def build_rounds10to13(lessons):
         write("account_tests", [{"test": "The variant" if r["rule"].startswith("THE ACCOUNT") else r["rule"][0].upper() + r["rule"][1:], "to_2021": _f(r["to_2021"]), **{x: _f(r[x]) for x in cols}, "y2023": _f(r["y2023"]),
                                  "expected_lucky": round(float(r["expected_lucky"]), 3)} for r in a.to_dict("records")])
         write("account_years", [{"year": str(y), "account": _f(top[f"y{y}"]), "without_trend": _f(a[a.rule == "without the trend"].iloc[0][f"y{y}"]), "candidate": _f(c.iloc[0][f"y{y}"]) if len(c) else None} for y in range(2018, 2027)])
+    h, lp = rd("round19/fill_costs.csv"), rd("round19/live_pay.csv")
+    if len(h) and len(lp):
+        row = lambda g, how: h[(h.traded_day_before == g) & (h.filled_when == how)].iloc[0]  # noqa: E731
+        write("resting_orders", [{"market": g[0].upper() + g[1:], "markets": int(x.markets), "pay": _f(x.pay_per_money_mean), "market_days": int(row(g, "through").market_days),
+                                  "harsh": _f(row(g, "through").result_at_middle), "sold": _f(row(g, "through").result_if_sold), "kind": _f(row(g, "touch").result_at_middle)}
+                                 for g, x in lp.set_index("traded_day_before").iterrows()])
+    write("paper_goals", PAPER_GOALS)
     done = {x["round"] for x in lessons}
     add = [{"round": 10, "date": "2026-12-31", "tried": "Rechecked rounds 1 to 9 for errors, then trend with all 30 rules at once, long-short momentum on coins US accounts can short, Bitcoin against altcoins, staking hedges and a 14-market trend",
             "learned": "Three errors changed earlier answers. The Binance momentum leader's +34% in 2026 was wrong: without Binance's stock and metal contracts and with real position sizes it lost 12%, with a 53% worst drop. All 270 breakout versions in round 1 had crashed and were counted as tested; fixed, they behave like the other trend rules. And crypto futures in the US cost far less than round 7 assumed. Among new ideas, only holding all 30 trend rules at once on Bitcoin and Ether, long and short, made money every year since 2018, about 18% a year since 2022.",
@@ -562,9 +578,15 @@ def build_rounds10to13(lessons):
            {"round": 16, "date": "2026-12-31", "tried": "Kalshi's 15-minute and hourly Bitcoin, Ether, Solana and XRP contracts, from the side that posts a price and waits; buying after sudden crashes on older years",
             "learned": "No usable edge. Across every trade of 159 markets, the side that waits earned less than a tenth of a cent a contract, and lost over a cent from the back of the line. One rule, offering unlikely outcomes in the hourly contracts, looked like 3 cents a contract even on hours it hadn't seen, but that came from averaging hour by hour: losing hours hold many trades and winning hours few. Judged on an account, little is left. Buying after crashes lost money in 2018 to 2020.",
             "next": "Finish 2,600 more hours of the hourly contracts, and try slower Kalshi markets where speed matters less."},
+           {"round": 17, "date": "2026-12-31", "tried": "The same fixed rule, posting a price and waiting, on slower Kalshi markets: daily weather, smaller sports games, stock indexes, currencies, gold and oil",
+            "learned": "No edge. Across 9,646 bets in 25,000 markets, weather and small sports come out around zero and the financial markets lose about 7% of the money risked. Contracts that pay if Bitcoin touches a price within a month or year lose after fees too. From Codex's last ideas: selling around Strategy's share sales has only two episodes, and free data can't test forced sales in crypto lending. Buying the stock market a day later after the fear gauge (VIX) spikes barely changes round 9's rule: 4.4% a year instead of 4.6% in 2005 to 2021, 7.6% instead of 7.8% in 2022 to 2024, 20% instead of 14% in 2025 and 18% instead of 23% in 2026.",
+            "next": "Stop looking for mispriced contracts there, and look for income that someone pays openly."},
            {"round": 18, "date": "2026-12-31", "tried": "One account from the pieces that held up: the trend at 60%, Bitcoin options sold on three days a week, and calls far above the price, inside a US broker's cash rules",
             "learned": "About 20% a year in every period after costs: 22% in 2022 to 2024, 20% in 2025 and 19% in 2026, with a worst drop of 19%. It is a variant of the same candidate, not a find: I picked the trend size after seeing the results, so a luck count of 0.04 isn't a real pass, and the loss has no limit. Higher costs hurt: options sold 6% under the traded price or hedging at double the cost take it to about 16% a year, and both together with late trades to about 11%. Hedged staked Ether helps on paper but a broker's cash rules leave no room for it.",
-            "next": "No more tuning of this family. The paper accounts decide from here."}]
+            "next": "No more tuning of this family. The paper accounts decide from here."},
+           {"round": 19, "date": "2027-01-01", "tried": "Getting paid for resting orders: Kalshi pays US members a fixed daily amount for keeping orders near the best price, about $145,000 a day across 6,800 markets",
+            "learned": "The pay is real and public, and it is the first idea that doesn't need a forecast. The danger is being filled just before bad news. On 785 past days of markets nobody had traded the day before, that cost 0.3% to 0.8% of the money in use a day, about what the average quiet market pays, so only the better-paying quiet markets could be worth it. In busier markets the fills cost more than the pay unless every order were first in line. Past order books aren't public, so history can't settle it.",
+            "next": "A $20,000 paper account started on January 1, 2027, with a rule that was fixed before any result. It looks twice an hour."}]
     for x in add:
         if x["round"] not in done:
             lessons.append(x)
