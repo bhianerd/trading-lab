@@ -55,14 +55,14 @@ def taker_fee(p: float) -> float:
 
 
 def programs(now: float) -> dict:
-    """Market -> (dollars a day, target size) for every market that pays for resting orders right now."""
+    """Market -> (dollars a day, target size, start, end) for every market that pays for resting orders right now."""
     out, cur = {}, None
     for _ in range(60):
         r = get("/incentive_programs", status="active", limit=1000, **({"cursor": cur} if cur else {}))
         for p in r.get("incentive_programs", []):
             a, b, target = when(p["start_date"]), when(p["end_date"]), p.get("target_size_fp") or p.get("target_size")
             if p.get("incentive_type") == "liquidity" and target and a <= now < b:
-                out[p["market_ticker"]] = (p["period_reward"] / 1e4 / max((b - a) / 86400, 1e-6), float(target))
+                out[p["market_ticker"]] = (p["period_reward"] / 1e4 / max((b - a) / 86400, 1e-6), float(target), a, b)
         cur = r.get("next_cursor") or r.get("cursor")
         if not cur:
             break
@@ -214,6 +214,14 @@ def our(h: dict, side: str):
     return (o["price"], o["left"]) if o and o["left"] > EPS else None
 
 
+def earned(old, new, before: float, after: float, last: float, now: float) -> float:
+    """Pay since the last look, in dollars. A program that ended in between pays up to its end, and one that began in between pays from its start."""
+    if old and new and list(old) == list(new):
+        return new[0] * (before + after) / 2 * (now - last) / 86400
+    pay = old[0] * before * max(min(now, old[3]) - last, 0.0) / 86400 if old else 0.0
+    return pay + (new[0] * after * max(now - max(last, new[2]), 0.0) / 86400 if new else 0.0)
+
+
 def step(state: dict, now: float) -> dict:
     """One look: pay, fills, settlements, then new orders. Returns the line for the log."""
     P, H = programs(now), state["held"]
@@ -231,9 +239,8 @@ def step(state: dict, now: float) -> dict:
                 h["cash"] += cash
                 log.append([ts, t, side, price, n])
             h["volume"] = vol
-        if t in P:
-            after = share(b, P[t][1], our(h, "yes"), our(h, "no"))
-            pay = P[t][0] * (before + after) / 2 * (now - last) / 86400
+        pay = earned(h.get("program"), P.get(t), before, share(b, P[t][1], our(h, "yes"), our(h, "no")) if t in P else 0.0, last, now)
+        if pay:
             state["cash"] += pay
             state["pay"] += pay
             h["pay"] += pay
@@ -287,6 +294,7 @@ def step(state: dict, now: float) -> dict:
             ev[e], se[s] = ev.get(e, 0) + 1, se.get(s, 0) + 1
     for t, h in H.items():
         h["share"] = share(Bk.get(t, ([], [])), P[t][1], our(h, "yes"), our(h, "no")) if t in P else 0.0
+        h["program"] = list(P[t]) if t in P else None
     state["time"] = now
     state["fills"] += sum(1 for x in log if x[2] in ("yes", "no"))
     sold, mid = (state["cash"] + sum(worth(h, Bk.get(t, ([], [])), k) for t, h in H.items()) for k in (False, True))
