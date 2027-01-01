@@ -1,0 +1,6 @@
+traded_day_before,markets,paid_a_day,pay_per_money_mean,pay_per_money_median
+no trades the day before,3605,64519.0,0.00595,0.00249
+1 to 100 contracts,698,15850.0,0.01459,0.01119
+"100 to 1,000",638,16516.0,0.01343,0.0066
+"1,000 to 10,000",474,17200.0,0.02167,0.01145
+"over 10,000",65,4158.0,0.03487,0.01555

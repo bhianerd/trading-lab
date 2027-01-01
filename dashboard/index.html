@@ -61,7 +61,7 @@
   <header id="top">
     <span class="safe">Research and paper trading only. No real money is traded.</span>
     <h1 style="margin-top: var(--cds-gap-sm)">Can an algorithm make money trading crypto?</h1>
-    <p class="lede" id="summary">More than 13,000 versions of trading strategies tested in 18 rounds, and <b>nothing is proven yet</b>. One candidate made about 20% a year or more in every test period after costs: <b>follow the trend in Bitcoin and Ether, and sell Bitcoin options every week</b>. It made <b data-draw="cand2224" data-source="candidate_tests" data-field="2022_24" data-where="test=The candidate">—</b> a year in 2022 to 2024, <b data-draw="cand25" data-source="candidate_tests" data-field="2025" data-where="test=The candidate">—</b> in 2025 and <b data-draw="cand26" data-source="candidate_tests" data-field="2026" data-where="test=The candidate">—</b> in 2026. It misses the strict check for luck on 2018 to 2026, and a crash could cost it most of the account. It's being tried with pretend money from January 1, 2027.</p>
+    <p class="lede" id="summary">More than 13,000 versions of trading strategies tested in 19 rounds, and <b>nothing is proven yet</b>. One candidate made about 20% a year or more in every test period after costs: <b>follow the trend in Bitcoin and Ether, and sell Bitcoin options every week</b>. It made <b data-draw="cand2224" data-source="candidate_tests" data-field="2022_24" data-where="test=The candidate">—</b> a year in 2022 to 2024, <b data-draw="cand25" data-source="candidate_tests" data-field="2025" data-where="test=The candidate">—</b> in 2025 and <b data-draw="cand26" data-source="candidate_tests" data-field="2026" data-where="test=The candidate">—</b> in 2026. It misses the strict check for luck on 2018 to 2026, and a crash could cost it most of the account. It's being tried with pretend money from January 1, 2027, next to a newer and very different idea: getting paid by Kalshi for resting orders.</p>
     <p class="lede"><b>Correction:</b> the earlier leader, momentum long-short, did not make +34% in 2026. With two mistakes fixed it lost about 12%. Details are below.</p>
     <p class="muted" style="margin-top: var(--cds-gap-xs)">Updated after each test run on GitHub. Code: <a href="https://github.com/bhianerd/trading-lab/tree/backtest-study" target="_blank" rel="noopener">bhianerd/trading-lab</a>.</p>
   </header>
@@ -127,6 +127,30 @@
     <div class="tablewrap"><table data-source="sudden_moves" data-row-key="version">
       <thead><tr><th data-field="version">Version</th><th class="n" data-field="usual_loss">Usual day</th><th class="n" data-field="worst_1pct_loss">Worst 1% of days</th><th class="n" data-field="worst_loss">Worst day</th></tr></thead>
       <tbody data-draw="sudden_moves"></tbody></table></div>
+  </section>
+
+  <section class="card" id="goals-card" data-embeddable>
+    <h2>What the paper accounts must show, and by when</h2>
+    <p>More tests on the same past years can't prove anything now, so these accounts decide. The goals were set on January 1, 2027, before any of them had a result.</p>
+    <div class="tablewrap"><table data-source="paper_goals" data-row-key="account">
+      <thead><tr><th data-field="account">Account</th><th data-field="must_show">It must show</th><th data-field="by">By</th><th data-field="stop">Give up earlier if</th><th data-field="then">What that would mean</th></tr></thead>
+      <tbody data-draw="paper_goals"></tbody></table></div>
+    <p class="muted">One good year proves little: at the candidate's tested pace, a year that good turns up by luck between 1 time in 10 and 1 in 5.</p>
+  </section>
+
+  <section class="card" id="resting-card" data-embeddable>
+    <h2>Round 19: getting paid for resting orders on Kalshi</h2>
+    <p>Kalshi pays US members a fixed amount a day in thousands of markets for keeping buy orders near the best price on both sides. The pay is split by size. <b>It isn't proven:</b> the record is brand new, and the risk is that orders get filled just before bad news.</p>
+    <div class="tablewrap"><table data-source="resting_orders" data-row-key="market">
+      <thead><tr><th data-field="market">Traded the day before</th><th class="n" data-field="markets">Paying markets now</th><th class="n" data-field="pay">Pay a day, on the money in use</th><th class="n" data-field="market_days">Past days checked</th><th class="n" data-field="harsh">Result of fills a day, harsh</th><th class="n" data-field="sold">The same, if sold that night</th><th class="n" data-field="kind">Result of fills a day, first in line</th></tr></thead>
+      <tbody data-draw="resting_orders"></tbody></table></div>
+    <p class="muted">Pay is one look at the order books on December 31, 2026, for 300 contracts a side. The results of fills come from random days since May 2026, without the pay. Harsh counts a fill only when someone traded at a worse price than ours. First in line counts it as soon as someone traded at ours, which a small account can't expect.</p>
+    <ul>
+      <li><b>The paper account:</b> $20,000, up to about 80 quiet markets that pay at least 0.5% a day, 300 contracts a side, at prices where others already rest 100 or more. It looks twice an hour, and its rule doesn't change.</li>
+      <li><b>Why it may look too good:</b> other members would react to our orders, and the paper account can't show that. The pay also shrinks when more people join.</li>
+      <li><b>It can't pass the full bar:</b> the program began in September 2025 and is announced to end on June 1, 2027, so it can't hold across several years. It also isn't crypto, and it only fits a small account.</li>
+      <li><b>Record:</b> <a href="https://github.com/bhianerd/trading-lab/blob/paper-rewards-data/account.csv" target="_blank" rel="noopener">the account, look by look</a>.</li>
+    </ul>
   </section>
 
   <section class="card" id="account-card" data-embeddable>
@@ -799,6 +823,7 @@ TL.simple = (id, cols) => dash.draw(id, (tb) => {
       const v = r[field];
       if (kind === 'pct') TL.pctCell(tr, v, TL.pct);
       else if (kind === 'dd') TL.cell(tr, v == null ? '—' : TL.dd(v), 'n');
+      else if (kind === 'pct1') TL.pctCell(tr, v, d3.format('+.1%'));
       else if (kind === 'share') TL.cell(tr, v == null ? '—' : d3.format('.0%')(v), 'n');
       else if (kind === 'num3') TL.pctCell(tr, v, d3.format('+.3f'));
       else if (kind === 'int') TL.cell(tr, v == null ? '—' : d3.format(',')(v), 'n');
@@ -859,6 +884,8 @@ TL.simple('candidate_luck', [['stretch'], ['excess_per_year', 'pct'], ['t', 'cor
 TL.simple('account_years', [['year'], ['account', 'pct'], ['without_trend', 'pct'], ['candidate', 'pct']]);
 TL.simple('account_tests', [['test'], ['to_2021', 'pct'], ['2022_24', 'pct'], ['2025', 'pct'], ['2026', 'pct'], ['y2023', 'pct'], ['worst_drop', 'dd'], ['expected_lucky', 'corr']]);
 TL.simple('capped_tests', [['version'], ['2022_24', 'pct'], ['2025', 'pct'], ['2026', 'pct'], ['2022_26', 'pct'], ['y2023', 'pct'], ['without_best_5_months_2022_26', 'pct'], ['worst_drop', 'dd']]);
+TL.simple('paper_goals', [['account'], ['must_show'], ['by'], ['stop'], ['then']]);
+TL.simple('resting_orders', [['market'], ['markets', 'int'], ['pay', 'pct1'], ['market_days', 'int'], ['harsh', 'pct1'], ['sold', 'pct1'], ['kind', 'pct1']]);
 TL.simple('sudden_moves', [['version'], ['usual_loss', 'dd'], ['worst_1pct_loss', 'dd'], ['worst_loss', 'dd']]);
 TL.simple('leader_correction', [['version'], ['2022_24', 'pct'], ['2025', 'pct'], ['2026', 'pct'], ['worst_drop', 'dd']]);
 TL.simple('round10_tests', [['strategy'], ['round', 'int'], ['2022_24', 'pct'], ['2025', 'pct'], ['2026', 'pct'], ['worst_drop', 'dd'], ['verdict']]);
