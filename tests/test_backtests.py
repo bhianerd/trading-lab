@@ -553,7 +553,7 @@ def test_option_sale_known_answer():
     from tradelab import round11 as E11
     from tradelab import round12 as Z
     h = pd.Series(100.0, index=pd.date_range("2024-01-01", "2024-03-01", freq="h", tz="UTC"))
-    cash = pd.Series(0.0, index=pd.date_range("2024-01-01", "2024-03-01", freq="D", tz="UTC"))
+    cash = pd.Series(0.0, index=pd.date_range("2023-12-31", "2024-03-01", freq="D", tz="UTC"))
     day, exp = pd.Timestamp("2024-01-08", tz="UTC"), pd.Timestamp("2024-02-02 08:00", tz="UTC")
     r, n = Z.run_legs({day: (exp, 100.0, [(100.0, True, -1, 0.5), (100.0, False, -1, 0.5)])}, h, cash, size=0.25, hedge_bps=0.0)
     T = (exp - day - pd.Timedelta(days=1)).total_seconds() / 86400 / 365
