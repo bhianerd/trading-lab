@@ -61,7 +61,7 @@
   <header id="top">
     <span class="safe">Research and paper trading only. No real money is traded.</span>
     <h1 style="margin-top: var(--cds-gap-sm)">Can an algorithm make money trading crypto?</h1>
-    <p class="lede" id="summary">More than 13,000 versions of trading strategies tested in 13 rounds. One combination now reaches about 20% a year in every test period after costs: <b>follow the trend in Bitcoin and Ether, and sell Bitcoin options every week</b>. It made <b data-draw="cand2224" data-source="candidate_tests" data-field="2022_24" data-where="test=The candidate">—</b> a year in 2022 to 2024, <b data-draw="cand25" data-source="candidate_tests" data-field="2025" data-where="test=The candidate">—</b> in 2025 and <b data-draw="cand26" data-source="candidate_tests" data-field="2026" data-where="test=The candidate">—</b> in 2026. It isn't proven yet: the strictest check for luck is split, and it can lose a lot in a crash. It's being tried with pretend money from January 1, 2027.</p>
+    <p class="lede" id="summary">More than 13,000 versions of trading strategies tested in 14 rounds. One combination now reaches about 20% a year in every test period after costs: <b>follow the trend in Bitcoin and Ether, and sell Bitcoin options every week</b>. It made <b data-draw="cand2224" data-source="candidate_tests" data-field="2022_24" data-where="test=The candidate">—</b> a year in 2022 to 2024, <b data-draw="cand25" data-source="candidate_tests" data-field="2025" data-where="test=The candidate">—</b> in 2025 and <b data-draw="cand26" data-source="candidate_tests" data-field="2026" data-where="test=The candidate">—</b> in 2026. It passes the strictest check for luck using Bitcoin's whole history since 2011, though not on 2018 to 2026 alone, and it can lose a lot in a crash. It's being tried with pretend money from January 1, 2027.</p>
     <p class="lede"><b>Correction:</b> the earlier leader, momentum long-short, did not make +34% in 2026. With two mistakes fixed it lost about 12%. Details are below.</p>
     <p class="muted" style="margin-top: var(--cds-gap-xs)">Updated after each test run on GitHub. Code: <a href="https://github.com/bhianerd/trading-lab/tree/backtest-study" target="_blank" rel="noopener">bhianerd/trading-lab</a>.</p>
   </header>
@@ -103,15 +103,16 @@
       <thead><tr><th data-field="test">Version</th><th class="n" data-field="to_2021">Per year, 2018 to 2021</th><th class="n" data-field="2022_24">Per year, 2022 to 2024</th><th class="n" data-field="2025">2025</th><th class="n" data-field="2026">2026</th><th class="n" data-field="worst_drop">Worst drop</th></tr></thead>
       <tbody data-draw="candidate_tests"></tbody></table></div>
     <h3>Could it be luck?</h3>
-    <p class="muted">The last column asks: if none of the roughly 13,200 versions tried in all rounds had any real edge, how many would still look this good by chance? Under 0.05 is a pass. The last two rows are stretches no earlier choice had seen, so there the ordinary t-value is the fair test, and about 2 or more is good.</p>
+    <p class="muted">The last column asks: if nothing tried so far had any real edge, how many versions would still look this good by chance? It counts all 13,300 versions tried in every round, or just one where the stretch had never been looked at before. Under 0.05 is a pass. Before July 2018 only the trend part could be tested, and hardly anyone could short Bitcoin then, so those years show the rule works, not money anyone could have made.</p>
     <div class="tablewrap"><table data-source="candidate_luck" data-row-key="stretch">
-      <thead><tr><th data-field="stretch">Stretch</th><th class="n" data-field="excess_per_year">Above T-bills, per year</th><th class="n" data-field="t">t-value</th><th class="n" data-field="expected_lucky">Lucky ones expected</th></tr></thead>
+      <thead><tr><th data-field="stretch">Stretch</th><th class="n" data-field="excess_per_year">Above T-bills, per year</th><th class="n" data-field="t">t-value</th><th class="n" data-field="tries_counted">Tries counted</th><th class="n" data-field="expected_lucky">Lucky ones expected</th></tr></thead>
       <tbody data-draw="candidate_luck"></tbody></table></div>
     <h3>What could go wrong</h3>
     <ul>
       <li><b>A crash or a spike:</b> the options are sold without protection, so losses have no limit. In March 2020 the option part alone lost 11% in a day, and roughly a quarter of the account at the worst moment.</li>
       <li><b>A shrinking edge:</b> the option sales lost about 3% in 2026, the first losing year. The trend part carried it.</li>
-      <li><b>Lean years:</b> 2023 made only about 9%.</li>
+      <li><b>Lean years:</b> 2023 made only about 9%. Redrawing 2022 to 2026 at random gives anything from about 3% to 53% a year.</li>
+      <li><b>Margin:</b> the broker's safety cushion for the options usually takes about a quarter of the account, but reached 77% when Bitcoin doubled in June 2019.</li>
       <li><b>Prices:</b> if the options sold for 10% less than they traded at, most of the edge would be gone.</li>
       <li><b>What it needs:</b> a broker that allows selling uncovered options, a US futures account for the shorts, and about $12,000 to sell one set a week (about $3,000 for one set a month). Taxes are not counted.</li>
     </ul>
@@ -126,7 +127,7 @@
   </section>
 
   <section class="card" id="round10-card" data-embeddable>
-    <h2>Rounds 10 to 13: new crypto ideas</h2>
+    <h2>Rounds 10 to 14: new crypto ideas</h2>
     <p class="muted">All can be run from a US account, after US costs. 2026 had been looked at before, so it isn't a clean test year any more.</p>
     <div class="tablewrap"><table data-source="round10_tests" data-row-key="strategy">
       <thead><tr><th data-field="strategy">Strategy</th><th class="n" data-field="round">Round</th><th class="n" data-field="2022_24">Per year, 2022 to 2024</th><th class="n" data-field="2025">2025</th><th class="n" data-field="2026">2026</th><th class="n" data-field="worst_drop">Worst drop</th><th data-field="verdict">Verdict</th></tr></thead>
@@ -818,7 +819,7 @@ TL.one('old26', 'leader_correction', '2026', ['version', 'All three corrections 
 TL.one('old26was', 'leader_correction', '2026', ['version', 'As first reported']);
 TL.simple('candidate_years', [['year'], ['candidate', 'pct'], ['trend_alone', 'pct'], ['options_alone', 'pct']]);
 TL.simple('candidate_tests', [['test'], ['to_2021', 'pct'], ['2022_24', 'pct'], ['2025', 'pct'], ['2026', 'pct'], ['worst_drop', 'dd']]);
-TL.simple('candidate_luck', [['stretch'], ['excess_per_year', 'pct'], ['t', 'corr'], ['expected_lucky', 'corr']]);
+TL.simple('candidate_luck', [['stretch'], ['excess_per_year', 'pct'], ['t', 'corr'], ['tries_counted', 'int'], ['expected_lucky', 'corr']]);
 TL.simple('leader_correction', [['version'], ['2022_24', 'pct'], ['2025', 'pct'], ['2026', 'pct'], ['worst_drop', 'dd']]);
 TL.simple('round10_tests', [['strategy'], ['round', 'int'], ['2022_24', 'pct'], ['2025', 'pct'], ['2026', 'pct'], ['worst_drop', 'dd'], ['verdict']]);
 TL.simple('round9_tests', [['strategy'], ['time_in_market', 'share'], ['per_year_early', 'pct'], ['matched_early', 'pct'], ['per_year_2022_24', 'pct'], ['per_year_2025', 'pct'], ['per_year_2026', 'pct'], ['verdict']]);

@@ -95,7 +95,7 @@ def main():
     (OUT / "options_today.json").write_text(json.dumps({"as_of": str(h.index[-1]), "trend_position": now, "open_option_sets": [
         {"sold": b.monday, "expires": b.expiry[:10], "strike": b.strike, "share_of_account": 0.25} for b in live]}, indent=1))
     lines = ["", "## Trend plus Bitcoin option sales (pretend $100)", "",
-             "Started Jan 1 2027. The strongest strategy found so far, but the strictest luck check is split, so this account is the real test. It sells options without protection, which can lose a lot in a crash.",
+             "Started Jan 1 2027. The strongest strategy found so far. It passes the strict luck check on all years since 2011 but not on 2018-26 alone, so this account is the real test. It sells options without protection, which can lose a lot in a crash.",
              f"- Now: Bitcoin trend {now['BTC'] * 100:+.0f}%, Ether trend {now['ETH'] * 100:+.0f}% of the account; {len(live)} option sets open."]
     for k, nm in (("candidate_usd", "Trend plus option sales"), ("options_usd", "Option sales alone")):
         if len(eq):
