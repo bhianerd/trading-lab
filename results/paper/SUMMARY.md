@@ -25,8 +25,8 @@ Funding for the current month is counted once Binance publishes the month's fund
 ## Hedged staked Ether (pretend $100)
 
 Staked Ether held on Coinbase, the same amount shorted on Coinbase's US Ether future; rules frozen Dec 31 2026.
-Today's read: future ETP-20DEC30-CDE, premium over spot -0.030%, published funding fields {"funding_interval": "3600s", "funding_rate": "-0.000007", "funding_time": "2027-01-01T03:00:00Z", "perpetual_details.funding_rate": "", "perpetual_details.funding_time": null}.
-- Paper account: $99.41 after 1 days
+Today's read: future ETP-20DEC30-CDE, premium over spot +0.052%, published funding fields {"funding_interval": "3600s", "funding_rate": "0.000009", "funding_time": "2027-01-01T11:00:00Z", "perpetual_details.funding_rate": "", "perpetual_details.funding_time": null}.
+- Paper account: $99.44 after 1 days
 - Funding used today: Coinbase's published rate
 
 ## Round 9's two stock edges (pretend $100 each)
@@ -44,4 +44,4 @@ Started Jan 1 2027. Both were chosen after seeing 2026, so only what happens fro
 ## Trend plus Bitcoin option sales (pretend $100)
 
 Started Jan 1 2027. The strongest strategy found so far. It passes the strict luck check on all years since 2011 but not on 2018-26 alone, so this account is the real test. It sells options without protection, which can lose a lot in a crash.
-- Now: Bitcoin trend -11%, Ether trend -10% of the account; 3 option sets open.
+- Now: Bitcoin trend -11%, Ether trend -10% of the account; 2 option sets open.
