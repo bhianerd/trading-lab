@@ -1,0 +1,67 @@
+{
+ "after_close_of": "2026-12-31",
+ "paper_days": 10,
+ "strategies": 369,
+ "ahead": 247,
+ "middle": 0.0012,
+ "up_20_or_more": 1,
+ "coin_flips": 50,
+ "coin_flips_up_20_or_more": 0,
+ "holding": {
+  "BTC": 0.0229,
+  "ETH": 0.0289,
+  "SPY": -0.0076,
+  "QQQ": -0.0103,
+  "GLD": -0.0089,
+  "6040": -0.0098,
+  "COINS": -0.0198
+ },
+ "families": {
+  "Coins against each other": {
+   "strategies": 60,
+   "middle": 0.0012
+  },
+  "Comparison: coin flips": {
+   "strategies": 50,
+   "middle": 0.0053
+  },
+  "Comparison: just holding": {
+   "strategies": 7,
+   "middle": -0.0089
+  },
+  "Crypto next to gold and stocks": {
+   "strategies": 7,
+   "middle": 0.0006
+  },
+  "Crypto steered by other markets": {
+   "strategies": 30,
+   "middle": 0.0234
+  },
+  "Crypto stocks": {
+   "strategies": 21,
+   "middle": 0.0012
+  },
+  "Funding": {
+   "strategies": 6,
+   "middle": -0.0026
+  },
+  "Funds": {
+   "strategies": 40,
+   "middle": 0.0012
+  },
+  "Funds against each other": {
+   "strategies": 14,
+   "middle": -0.0015
+  },
+  "One coin, one rule": {
+   "strategies": 167,
+   "middle": 0.0012
+  },
+  "Pairs": {
+   "strategies": 24,
+   "middle": -0.0005
+  }
+ },
+ "first_judging_day": "2028-01-01",
+ "verdict": "No verdict before January 1, 2028."
+}
