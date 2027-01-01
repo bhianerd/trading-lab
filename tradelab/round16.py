@@ -156,7 +156,7 @@ def part_crash():
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--part", required=True, choices=["hourly", "crash", "btchours", "ethhours"])
+    ap.add_argument("--part", required=True, choices=["hourly", "crash", "btchours1", "btchours2", "btchours3", "ethhours1"])
     ap.add_argument("--series", default="KXBTCD")
     ap.add_argument("--hours", type=int, default=600)
     ap.add_argument("--seed", type=int, default=1)
@@ -167,4 +167,4 @@ if __name__ == "__main__":
     elif a.part == "hourly":
         part_hourly(a.series, a.hours, a.seed, a.start)
     else:  # the large samples that run on GitHub
-        part_hourly("KXBTCD" if a.part == "btchours" else "KXETHD", 1600, 21, "2025-01-15")
+        part_hourly("KXBTCD" if a.part.startswith("btc") else "KXETHD", 500, 20 + int(a.part[-1]), "2025-01-15")
