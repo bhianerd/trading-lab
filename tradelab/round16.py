@@ -90,9 +90,29 @@ def part_hourly(series="KXBTCD", hours=600, seed=1, start="2025-11-01"):
         P = pd.concat([d for d in ex.map(lambda i: one_hour(series, H[i]), pick) if len(d)], ignore_index=True)
     F = pd.concat([offers(P, how=h).assign(fill=h) for h in ("through", "touch")])
     F.to_csv(OUT / f"hourly_{series}_{seed}.csv.gz", index=False)
+    pd.Series(sorted(P.close.unique())).to_csv(OUT / f"hours_{series}_{seed}.csv", index=False)
     for h, g in F.groupby("fill"):
-        e = (g.price - g.happened).groupby(g.close).mean()
-        print(series, h, len(e), "hours", round(100 * e.mean(), 2), "cents a contract, t", round(e.mean() / e.std() * len(e) ** 0.5, 2))
+        for w, W in ((0.0025, 0.03), (0.01, 0.03)):
+            e = account(g, w, W).reindex(P.close.unique()).fillna(0.0)
+            print(series, h, w, W, len(e), "hours", round(1e4 * e.mean(), 2), "hundredths of a percent an hour, t", round(e.mean() / e.std() * len(e) ** 0.5, 2))
+
+
+def account(F: pd.DataFrame, w: float = 0.0025, W: float = 0.03) -> pd.Series:
+    """Profit per hour as a share of the account: each strike and side may risk w, the hour W, first come first served.
+
+    Never average the profit per contract hour by hour instead: an outcome that is about to happen trades through our price again and again, so
+    the losing hours hold many fills and the winning ones few, and the average of averages looks good even when there is no edge at all."""
+    out = {}
+    for c, g in F.sort_values(["close", "minute"]).groupby("close"):
+        used, total, pnl = {}, 0.0, 0.0
+        for t, side, price, lost in zip(g.ticker, g.side, g.price, g.happened):
+            room = min(w - used.get((t, side), 0.0), W - total)
+            if room > 1e-9:
+                used[(t, side)] = used.get((t, side), 0.0) + room
+                total += room
+                pnl += room * (price - lost) / (1 - price)
+        out[c] = pnl
+    return pd.Series(out)
 
 
 def part_crash():
@@ -122,10 +142,15 @@ def part_crash():
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--part", required=True, choices=["hourly", "crash"])
+    ap.add_argument("--part", required=True, choices=["hourly", "crash", "btchours", "ethhours"])
     ap.add_argument("--series", default="KXBTCD")
     ap.add_argument("--hours", type=int, default=600)
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--start", default="2025-11-01")
     a = ap.parse_args()
-    part_crash() if a.part == "crash" else part_hourly(a.series, a.hours, a.seed, a.start)
+    if a.part == "crash":
+        part_crash()
+    elif a.part == "hourly":
+        part_hourly(a.series, a.hours, a.seed, a.start)
+    else:  # the large samples that run on GitHub
+        part_hourly("KXBTCD" if a.part == "btchours" else "KXETHD", 2600, 21, "2025-01-15")

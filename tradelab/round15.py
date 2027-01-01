@@ -76,9 +76,11 @@ class Book:
         return out
 
 
-def simulate(sets, h, trend_pos, limit=9.0, shock=0.3, size=0.25, cut=0.03, over=0.02, dearer=1.15, hedge_bps=8.0):
+def simulate(sets, h, trend_pos, limit=9.0, shock=0.3, size=0.25, cut=0.03, over=0.02, dearer=1.15, hedge_bps=8.0, cash=None, spare=0.0, far=0.02):
     """Day by day, written apart from round12.run_legs so that each checks the other. Returns daily P&L above T-bills, and for each
-    midnight what an instant `shock` either way would cost trend and options together."""
+    midnight what an instant `shock` either way would cost trend and options together. With `cash`, the sets must also fit a US broker's standard
+    cushion for uncovered options (20% of the price less the distance to the strike, at least 10%; the larger side) plus 30% of all futures, kept
+    under `cash` of the account; `spare` is a cushion other positions already use."""
     daily = h[h.index.hour == 0]
     daily = daily[daily.index >= "2018-07-09"]
     idx, X, n = list(daily.index), daily.to_numpy(), len(daily)
@@ -100,6 +102,7 @@ def simulate(sets, h, trend_pos, limit=9.0, shock=0.3, size=0.25, cut=0.03, over
             T = (b["exp"] - d).total_seconds() / 86400 / 365
             q = [(sg, *E.bs(S0, K, T, v, c)) for K, c, sg, v in b["L"]]
             b["v"], b["dl"] = sum(sg * a for sg, a, _ in q), sum(sg * e for sg, _, e in q)
+            b["side"] = {k: b["u"] * sum(max(0.2 * S0 - max((K - S0) if c else (S0 - K), 0.0), 0.1 * (S0 if c else K)) for K, c, sg, _ in b["L"] if c == k and sg < 0) for k in (True, False)}
             b["hit"] = {m: b["u"] * (sum(sg * E.bs(S0 * (1 + m), K, T, min(v * 1.5, 3.0), c)[0] for K, c, sg, v in b["L"]) - b["v"] - b["dl"] * S0 * m) for m in moves}
 
         for b in book:
@@ -107,9 +110,12 @@ def simulate(sets, h, trend_pos, limit=9.0, shock=0.3, size=0.25, cut=0.03, over
             mark(b)
             pnl[i] += b["u"] * (b["v"] - was)
         worst = lambda B: min((t0 * m + sum(b["hit"][m] for b in B), m) for m in moves)  # noqa: E731
-        while book and worst(book)[0] < -limit:
+        need = lambda B: max(sum(b["side"][k] for b in B) for k in (True, False)) + 0.3 * (abs(sum(b["u"] * b["dl"] for b in B)) * S0 + abs(t0) + spare) if B else 0.0  # noqa: E731
+        fits = lambda B: cash is None or need(B) <= cash  # noqa: E731
+        while book and (worst(book)[0] < -limit or not fits(book)):
             m = worst(book)[1]
-            b = book.pop(min(range(len(book)), key=lambda j: book[j]["hit"][m]))
+            j = min(range(len(book)), key=lambda j: book[j]["hit"][m]) if worst(book)[0] < -limit else max(range(len(book)), key=lambda j: max(book[j]["side"].values()))
+            b = book.pop(j)
             T = (b["exp"] - d).total_seconds() / 86400 / 365
             out = sum(sg * E.bs(S0, K, T, min(v * (dearer if sg < 0 else 1.0), 4.0), c)[0] * (1 + over if sg < 0 else 1 - over) for K, c, sg, v in b["L"])
             pnl[i] += b["u"] * (out - b["v"])
@@ -120,8 +126,8 @@ def simulate(sets, h, trend_pos, limit=9.0, shock=0.3, size=0.25, cut=0.03, over
             for f in (1.0, 0.5):
                 b = {"exp": exp, "L": L, "u": size * f / S_}
                 mark(b)
-                if worst(book + [b])[0] >= -limit:
-                    got = sum(sg * E.bs(S0, K, T, v, c)[0] * (1.02 + cut if sg > 0 else 1 - cut if abs(K / S0 - 1) < 0.05 else 0.98 - cut) for K, c, sg, v in L)
+                if worst(book + [b])[0] >= -limit and fits(book + [b]):
+                    got = sum(sg * E.bs(S0, K, T, v, c)[0] * (1.02 + cut if sg > 0 else 1 - cut if abs(K / S0 - 1) < 0.05 else 1 - far - cut) for K, c, sg, v in L)
                     pnl[i] += b["u"] * (b["v"] - got)
                     book.append(b)
                     sold += f

@@ -61,16 +61,16 @@
   <header id="top">
     <span class="safe">Research and paper trading only. No real money is traded.</span>
     <h1 style="margin-top: var(--cds-gap-sm)">Can an algorithm make money trading crypto?</h1>
-    <p class="lede" id="summary">More than 13,000 versions of trading strategies tested in 15 rounds. One combination now reaches about 20% a year in every test period after costs: <b>follow the trend in Bitcoin and Ether, and sell Bitcoin options every week</b>. It made <b data-draw="cand2224" data-source="candidate_tests" data-field="2022_24" data-where="test=The candidate">—</b> a year in 2022 to 2024, <b data-draw="cand25" data-source="candidate_tests" data-field="2025" data-where="test=The candidate">—</b> in 2025 and <b data-draw="cand26" data-source="candidate_tests" data-field="2026" data-where="test=The candidate">—</b> in 2026. It passes the strictest check for luck using Bitcoin's whole history since 2011, though not on 2018 to 2026 alone, and it can lose a lot in a crash. It's being tried with pretend money from January 1, 2027.</p>
+    <p class="lede" id="summary">More than 13,000 versions of trading strategies tested in 18 rounds. One account now reaches about 20% a year in every test period after costs, and narrowly passes the strictest check for luck: <b>follow the trend in Bitcoin and Ether, and sell Bitcoin options three days a week</b>. It made <b data-draw="acc2224" data-source="account_tests" data-field="2022_24" data-where="test=The account">—</b> a year in 2022 to 2024, <b data-draw="acc25" data-source="account_tests" data-field="2025" data-where="test=The account">—</b> in 2025 and <b data-draw="acc26" data-source="account_tests" data-field="2026" data-where="test=The account">—</b> in 2026. Higher trading costs would take it well under that, so it's on paper first, from January 1, 2027.</p>
     <p class="lede"><b>Correction:</b> the earlier leader, momentum long-short, did not make +34% in 2026. With two mistakes fixed it lost about 12%. Details are below.</p>
     <p class="muted" style="margin-top: var(--cds-gap-xs)">Updated after each test run on GitHub. Code: <a href="https://github.com/bhianerd/trading-lab/tree/backtest-study" target="_blank" rel="noopener">bhianerd/trading-lab</a>.</p>
   </header>
 
   <section class="tiles" id="headline">
     <div class="card tile" id="tile-lead" data-embeddable>
-      <div class="muted">Trend plus Bitcoin option sales, per year, 2022 to 2026</div>
-      <div class="big" data-draw="cand5" data-source="candidate_tests" data-field="2022_26" data-where="test=The candidate">—</div>
-      <div class="muted">After costs, before taxes. Worst drop <span data-draw="cand_dd" data-source="candidate_tests" data-field="worst_drop" data-where="test=The candidate">—</span>.</div>
+      <div class="muted">Round 18's account, per year, 2022 to 2026</div>
+      <div class="big" data-draw="acc5" data-source="account_tests" data-field="2022_26" data-where="test=The account">—</div>
+      <div class="muted">After costs, before taxes. Worst drop <span data-draw="acc_dd" data-source="account_tests" data-field="worst_drop" data-where="test=The account">—</span>.</div>
     </div>
     <div class="card tile" id="tile-hundred" data-embeddable>
       <div class="muted">The earlier leader's 2026, corrected</div>
@@ -90,8 +90,32 @@
     <ol class="steps" data-draw="steps" data-source="log"></ol>
   </section>
 
+  <section class="card" id="account-card" data-embeddable>
+    <h2>The strongest strategy so far: one account from the pieces that held up</h2>
+    <p><b>Trend, 60% of the account:</b> Bitcoin and Ether, long when prices trend up and short when they trend down, using 30 trend rules at once. <b>Option sales:</b> every Monday, Wednesday and Friday, sell a call and a put on Bitcoin about 25 days out on a twelfth of the account, plus a call about 30% above the price, and cancel the direction once a day. <b>Two limits:</b> sell less, or buy some back, when a sudden 30% move would cost over 60% of the account or a US broker's cash rules wouldn't fit.</p>
+    <h3>Year by year, after costs</h3>
+    <div class="tablewrap"><table data-source="account_years" data-row-key="year">
+      <thead><tr><th data-field="year">Year</th><th class="n" data-field="account">The account</th><th class="n" data-field="without_trend">Option sales alone</th><th class="n" data-field="candidate">The version before it</th></tr></thead>
+      <tbody data-draw="account_years"></tbody></table></div>
+    <p class="muted">2018 starts in July. Option prices are what those options really traded at on Deribit, less 3% (20% for the far calls). A US account would sell the same thing on IBIT, the Bitcoin ETF.</p>
+    <h3>Trying to break it</h3>
+    <p class="muted">The last column asks how many of all 13,600 versions tried would look this good on 2018 to 2026 by luck alone. Under 0.05 is a pass.</p>
+    <div class="tablewrap"><table data-source="account_tests" data-row-key="test">
+      <thead><tr><th data-field="test">Version</th><th class="n" data-field="to_2021">Per year, 2018 to 2021</th><th class="n" data-field="2022_24">Per year, 2022 to 2024</th><th class="n" data-field="2025">2025</th><th class="n" data-field="2026">2026</th><th class="n" data-field="y2023">2023 alone</th><th class="n" data-field="worst_drop">Worst drop</th><th class="n" data-field="expected_lucky">Lucky ones expected</th></tr></thead>
+      <tbody data-draw="account_tests"></tbody></table></div>
+    <h3>What to know before trusting it</h3>
+    <ul>
+      <li><b>The pass is narrow:</b> the trend size was picked after seeing 50%, 75% and 100%. At 75% it makes more but just misses the luck check.</li>
+      <li><b>Costs matter:</b> options sold 6% under the traded price, or hedging at double the cost, leave about 16% a year. All the harsher costs together leave about 11%.</li>
+      <li><b>A few big months:</b> without its five best months it makes about 7% a year since 2022. 62% of months were up.</li>
+      <li><b>A sudden move:</b> an instant 30% jump or fall would usually cost about 30% of the account, and up to 60% on the worst day. Beyond 30% there is no limit.</li>
+      <li><b>Lean years:</b> 2023 made about 12%. Redrawing 2022 to 2026 at random gives anything from about 7% to 37% a year.</li>
+      <li><b>What it needs:</b> a broker that allows selling uncovered options, a US futures account for the shorts, and roughly $35,000 to sell on all three days, or $12,000 for one day a week, which tested about the same. Taxes are not counted.</li>
+    </ul>
+  </section>
+
   <section class="card" id="candidate-card" data-embeddable>
-    <h2>The strongest strategy so far: trend plus Bitcoin option sales</h2>
+    <h2>The version before it: trend plus Bitcoin options sold on Mondays</h2>
     <p>Two parts that don't move together. <b>Trend:</b> half the account on Bitcoin and half on Ether, long when prices trend up and short when they trend down, using 30 trend rules at once so none is picked. <b>Option sales:</b> every Monday, sell a call and a put on Bitcoin about 25 days out on a quarter of the account, and cancel the direction once a day. Buyers usually pay more for that protection than the moves that follow are worth.</p>
     <h3>Year by year, after costs</h3>
     <div class="tablewrap"><table data-source="candidate_years" data-row-key="year">
@@ -821,16 +845,19 @@ TL.one = (key, id, field, match, kind) => dash.draw(key, (el) => {
   if (el.classList.contains('big')) el.className = 'big ' + TL.tone(v);
 });
 TL.CAND = ['test', 'The candidate'];
-TL.one('cand2224', 'candidate_tests', '2022_24', TL.CAND);
-TL.one('cand25', 'candidate_tests', '2025', TL.CAND);
-TL.one('cand26', 'candidate_tests', '2026', TL.CAND);
-TL.one('cand5', 'candidate_tests', '2022_26', TL.CAND);
-TL.one('cand_dd', 'candidate_tests', 'worst_drop', TL.CAND, 'dd');
+TL.ACC = ['test', 'The account'];
+TL.one('acc2224', 'account_tests', '2022_24', TL.ACC);
+TL.one('acc25', 'account_tests', '2025', TL.ACC);
+TL.one('acc26', 'account_tests', '2026', TL.ACC);
+TL.one('acc5', 'account_tests', '2022_26', TL.ACC);
+TL.one('acc_dd', 'account_tests', 'worst_drop', TL.ACC, 'dd');
 TL.one('old26', 'leader_correction', '2026', ['version', 'All three corrections (the honest number)']);
 TL.one('old26was', 'leader_correction', '2026', ['version', 'As first reported']);
 TL.simple('candidate_years', [['year'], ['candidate', 'pct'], ['trend_alone', 'pct'], ['options_alone', 'pct']]);
 TL.simple('candidate_tests', [['test'], ['to_2021', 'pct'], ['2022_24', 'pct'], ['2025', 'pct'], ['2026', 'pct'], ['worst_drop', 'dd']]);
 TL.simple('candidate_luck', [['stretch'], ['excess_per_year', 'pct'], ['t', 'corr'], ['tries_counted', 'int'], ['expected_lucky', 'corr']]);
+TL.simple('account_years', [['year'], ['account', 'pct'], ['without_trend', 'pct'], ['candidate', 'pct']]);
+TL.simple('account_tests', [['test'], ['to_2021', 'pct'], ['2022_24', 'pct'], ['2025', 'pct'], ['2026', 'pct'], ['y2023', 'pct'], ['worst_drop', 'dd'], ['expected_lucky', 'corr']]);
 TL.simple('capped_tests', [['version'], ['2022_24', 'pct'], ['2025', 'pct'], ['2026', 'pct'], ['2022_26', 'pct'], ['y2023', 'pct'], ['without_best_5_months_2022_26', 'pct'], ['worst_drop', 'dd']]);
 TL.simple('sudden_moves', [['version'], ['usual_loss', 'dd'], ['worst_1pct_loss', 'dd'], ['worst_loss', 'dd']]);
 TL.simple('leader_correction', [['version'], ['2022_24', 'pct'], ['2025', 'pct'], ['2026', 'pct'], ['worst_drop', 'dd']]);
