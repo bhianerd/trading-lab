@@ -29,7 +29,7 @@ from . import round12 as Z
 from .data.http import get_bytes
 
 OUT = R.ROOT / "results" / "round14"
-TRIALS = 13300  # every version tried in all rounds, this one included, rounded up
+TRIALS = 13400  # every version tried in all rounds, this one included, rounded up
 DAY = pd.Timedelta(days=1)
 SALE_DAYS = {"W-MON": (25, 32, 18, 39), "W-WED": (30, 23, 37, 16), "W-FRI": (28, 21, 35, 14)}
 
