@@ -1,0 +1,27 @@
+{
+ "as_of": "2027-01-01 01:00:00+00:00",
+ "trend_position": {
+  "BTC": -0.112,
+  "ETH": -0.103
+ },
+ "open_option_sets": [
+  {
+   "sold": "2026-12-14",
+   "expires": "2027-01-01",
+   "strike": 46000.0,
+   "share_of_account": 0.25
+  },
+  {
+   "sold": "2026-12-21",
+   "expires": "2027-01-08",
+   "strike": 45000.0,
+   "share_of_account": 0.25
+  },
+  {
+   "sold": "2026-12-28",
+   "expires": "2027-01-29",
+   "strike": 49000.0,
+   "share_of_account": 0.25
+  }
+ ]
+}

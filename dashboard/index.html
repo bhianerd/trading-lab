@@ -61,23 +61,24 @@
   <header id="top">
     <span class="safe">Research and paper trading only. No real money is traded.</span>
     <h1 style="margin-top: var(--cds-gap-sm)">Can an algorithm make money trading crypto?</h1>
-    <p class="lede" id="summary">I tested <span data-draw="n_versions" data-source="versions_count">—</span> versions of trading strategies on real exchange prices since 2022, after fees. One held up on 2026 data it had never seen: <b>momentum long-short</b> made <b data-draw="lead26" data-source="finalists" data-field="return_2026" data-where="strategy=Momentum long-short, top 100 coins">—</b> while just holding Bitcoin made <b data-draw="btc26" data-source="finalists" data-field="return_2026" data-where="strategy=Bitcoin buy and hold">—</b>. Everything else either lost or did no better than luck. One catch: that strategy trades Binance futures, which US residents can't use, and the version a US resident can trade lost money.</p>
+    <p class="lede" id="summary">More than 13,000 versions of trading strategies tested in 13 rounds. One combination now reaches about 20% a year in every test period after costs: <b>follow the trend in Bitcoin and Ether, and sell Bitcoin options every week</b>. It made <b data-draw="cand2224" data-source="candidate_tests" data-field="2022_24" data-where="test=The candidate">—</b> a year in 2022 to 2024, <b data-draw="cand25" data-source="candidate_tests" data-field="2025" data-where="test=The candidate">—</b> in 2025 and <b data-draw="cand26" data-source="candidate_tests" data-field="2026" data-where="test=The candidate">—</b> in 2026. It isn't proven yet: the strictest check for luck is split, and it can lose a lot in a crash. It's being tried with pretend money from January 1, 2027.</p>
+    <p class="lede"><b>Correction:</b> the earlier leader, momentum long-short, did not make +34% in 2026. With two mistakes fixed it lost about 12%. Details are below.</p>
     <p class="muted" style="margin-top: var(--cds-gap-xs)">Updated after each test run on GitHub. Code: <a href="https://github.com/bhianerd/trading-lab/tree/backtest-study" target="_blank" rel="noopener">bhianerd/trading-lab</a>.</p>
   </header>
 
   <section class="tiles" id="headline">
     <div class="card tile" id="tile-lead" data-embeddable>
-      <div class="muted">Momentum long-short, 2026 (Jan to Nov)</div>
-      <div class="big" data-draw="lead26b" data-source="finalists" data-field="return_2026" data-where="strategy=Momentum long-short, top 100 coins">—</div>
-      <div class="muted">Never seen during testing. Worst drop <span data-draw="lead_dd" data-source="finalists" data-field="worst_drop_2026" data-where="strategy=Momentum long-short, top 100 coins">—</span>.</div>
+      <div class="muted">Trend plus Bitcoin option sales, per year, 2022 to 2026</div>
+      <div class="big" data-draw="cand5" data-source="candidate_tests" data-field="2022_26" data-where="test=The candidate">—</div>
+      <div class="muted">After costs, before taxes. Worst drop <span data-draw="cand_dd" data-source="candidate_tests" data-field="worst_drop" data-where="test=The candidate">—</span>.</div>
     </div>
     <div class="card tile" id="tile-hundred" data-embeddable>
-      <div class="muted">$100 put in January 2022 would be worth</div>
-      <div class="big" data-draw="end_mom" data-source="growth_end" data-field="momentum" data-row="0">—</div>
-      <div class="muted">Bitcoin alone: <span data-draw="end_btc" data-source="growth_end" data-field="bitcoin" data-row="0">—</span>, by <span data-draw="end_month" data-source="growth_end" data-field="month" data-row="0">—</span>.</div>
+      <div class="muted">The earlier leader's 2026, corrected</div>
+      <div class="big" data-draw="old26" data-source="leader_correction" data-field="2026" data-where="version=All three corrections (the honest number)">—</div>
+      <div class="muted">First reported as <span data-draw="old26was" data-source="leader_correction" data-field="2026" data-where="version=As first reported">—</span>, which was wrong.</div>
     </div>
     <div class="card tile" id="tile-tested" data-embeddable>
-      <div class="muted">Versions that beat Treasury bills in both test periods</div>
+      <div class="muted">Round 1 versions that beat Treasury bills in both test periods</div>
       <div class="big" data-draw="n_both" data-source="beat_both_count">—</div>
       <div class="muted">out of <span data-draw="n_versions2" data-source="versions_count">—</span>. With this many tries, a few look good by chance.</div>
     </div>
@@ -89,9 +90,52 @@
     <ol class="steps" data-draw="steps" data-source="log"></ol>
   </section>
 
+  <section class="card" id="candidate-card" data-embeddable>
+    <h2>The strongest strategy so far: trend plus Bitcoin option sales</h2>
+    <p>Two parts that don't move together. <b>Trend:</b> half the account on Bitcoin and half on Ether, long when prices trend up and short when they trend down, using 30 trend rules at once so none is picked. <b>Option sales:</b> every Monday, sell a call and a put on Bitcoin about 25 days out on a quarter of the account, and cancel the direction once a day. Buyers usually pay more for that protection than the moves that follow are worth.</p>
+    <h3>Year by year, after costs</h3>
+    <div class="tablewrap"><table data-source="candidate_years" data-row-key="year">
+      <thead><tr><th data-field="year">Year</th><th class="n" data-field="candidate">Both parts</th><th class="n" data-field="trend_alone">Trend alone</th><th class="n" data-field="options_alone">Option sales alone</th></tr></thead>
+      <tbody data-draw="candidate_years"></tbody></table></div>
+    <p class="muted">Option prices are what those options really traded at on Deribit each Monday, less 3%. A US account would sell the same thing on IBIT, the Bitcoin ETF, whose options only started in November 2024, so the earlier years are a stand-in. 2018 starts in July.</p>
+    <h3>Trying to break it</h3>
+    <div class="tablewrap"><table data-source="candidate_tests" data-row-key="test">
+      <thead><tr><th data-field="test">Version</th><th class="n" data-field="to_2021">Per year, 2018 to 2021</th><th class="n" data-field="2022_24">Per year, 2022 to 2024</th><th class="n" data-field="2025">2025</th><th class="n" data-field="2026">2026</th><th class="n" data-field="worst_drop">Worst drop</th></tr></thead>
+      <tbody data-draw="candidate_tests"></tbody></table></div>
+    <h3>Could it be luck?</h3>
+    <p class="muted">The last column asks: if none of the roughly 13,200 versions tried in all rounds had any real edge, how many would still look this good by chance? Under 0.05 is a pass. The last two rows are stretches no earlier choice had seen, so there the ordinary t-value is the fair test, and about 2 or more is good.</p>
+    <div class="tablewrap"><table data-source="candidate_luck" data-row-key="stretch">
+      <thead><tr><th data-field="stretch">Stretch</th><th class="n" data-field="excess_per_year">Above T-bills, per year</th><th class="n" data-field="t">t-value</th><th class="n" data-field="expected_lucky">Lucky ones expected</th></tr></thead>
+      <tbody data-draw="candidate_luck"></tbody></table></div>
+    <h3>What could go wrong</h3>
+    <ul>
+      <li><b>A crash or a spike:</b> the options are sold without protection, so losses have no limit. In March 2020 the option part alone lost 11% in a day, and roughly a quarter of the account at the worst moment.</li>
+      <li><b>A shrinking edge:</b> the option sales lost about 3% in 2026, the first losing year. The trend part carried it.</li>
+      <li><b>Lean years:</b> 2023 made only about 9%.</li>
+      <li><b>Prices:</b> if the options sold for 10% less than they traded at, most of the edge would be gone.</li>
+      <li><b>What it needs:</b> a broker that allows selling uncovered options, a US futures account for the shorts, and about $12,000 to sell one set a week (about $3,000 for one set a month). Taxes are not counted.</li>
+    </ul>
+  </section>
+
+  <section class="card" id="correction-card" data-embeddable>
+    <h2>Correction: the momentum leader lost money in 2026</h2>
+    <p class="muted">Rounds 1 to 9 called momentum long-short the one strategy that held up. Two mistakes made it look that way: Binance had added stock and metal contracts that were ranked as if they were coins, and the test quietly reset every position to its target size each day. Its paper account keeps running as a record, not as a leading strategy.</p>
+    <div class="tablewrap"><table data-source="leader_correction" data-row-key="version">
+      <thead><tr><th data-field="version">Version</th><th class="n" data-field="2022_24">Per year, 2022 to 2024</th><th class="n" data-field="2025">2025</th><th class="n" data-field="2026">2026</th><th class="n" data-field="worst_drop">Worst drop</th></tr></thead>
+      <tbody data-draw="leader_correction"></tbody></table></div>
+  </section>
+
+  <section class="card" id="round10-card" data-embeddable>
+    <h2>Rounds 10 to 13: new crypto ideas</h2>
+    <p class="muted">All can be run from a US account, after US costs. 2026 had been looked at before, so it isn't a clean test year any more.</p>
+    <div class="tablewrap"><table data-source="round10_tests" data-row-key="strategy">
+      <thead><tr><th data-field="strategy">Strategy</th><th class="n" data-field="round">Round</th><th class="n" data-field="2022_24">Per year, 2022 to 2024</th><th class="n" data-field="2025">2025</th><th class="n" data-field="2026">2026</th><th class="n" data-field="worst_drop">Worst drop</th><th data-field="verdict">Verdict</th></tr></thead>
+      <tbody data-draw="round10_tests"></tbody></table></div>
+  </section>
+
   <section class="card" id="growth-card" data-embeddable>
-    <h2>What $100 would have become</h2>
-    <p class="muted">Value at the end of each month, after fees. The shaded part is 2026, the sealed test year.</p>
+    <h2>Round 1: what $100 would have become</h2>
+    <p class="muted">Value at the end of each month, after fees. The momentum line is as first reported and is wrong for 2025 and 2026; see the correction above. The shaded part is 2026.</p>
     <div class="legend" data-draw="legend" data-source="growth" role="group" aria-label="Lines on the chart"></div>
     <div class="chart" data-draw="growth" data-source="growth"></div>
   </section>
@@ -105,8 +149,8 @@
 
 
   <section class="card" id="luck-card" data-embeddable>
-    <h2>Is the momentum leader just luck?</h2>
-    <p class="muted">Two checks: rebalancing on other days of the month, and 500 random portfolios built the same way (random coins in place of the strongest and weakest). If the leader were luck, other days would fail and many random portfolios would beat it.</p>
+    <h2>Round 3: was the momentum leader just luck?</h2>
+    <p class="muted">Done before the mistakes above were found, so these numbers are wrong too. Two checks: rebalancing on other days of the month, and 500 random portfolios built the same way (random coins in place of the strongest and weakest). If the leader were luck, other days would fail and many random portfolios would beat it.</p>
     <div class="tablewrap">
       <table data-source="leader_checks" data-row-key="check">
         <thead><tr><th data-field="check">Version</th><th class="n" data-field="return_2022_25">2022 to 2025, total</th><th class="n" data-field="return_2026">2026</th></tr></thead>
@@ -391,7 +435,7 @@
   <section id="paper-card" class="card" data-embeddable>
     <h2>Paper trading with a pretend $100</h2>
     <p data-draw="paper_status">—</p>
-    <p hidden id="paper-wait">It starts on January 1, 2027 and updates every day on GitHub. Several accounts run side by side: the US momentum version (Coinbase coins, US fees), which also writes the day's order list for Coinbase, the global version for comparison, and round 9's two stock edges (month-end rebalancing, and buying SPY after the VIX closes at 30 or more). Nothing is bought or sold for real.</p>
+    <p hidden id="paper-wait">It starts on January 1, 2027 and updates every day on GitHub. Several accounts run side by side: the US momentum version (Coinbase coins, US fees), which also writes the day's order list for Coinbase, the global version for comparison, round 9's two stock edges (month-end rebalancing, and buying SPY after the VIX closes at 30 or more), the Bitcoin and Ether trend with shorts on US futures (picked after seeing 2026), and the trend plus Bitcoin option sales. Nothing is bought or sold for real.</p>
     <div class="chart" data-draw="paper" data-source="paper" style="min-height: 0"></div>
   </section>
 
@@ -435,7 +479,7 @@
       <dt>Momentum long-short</dt><dd>Each month, among the 100 most traded coins, bet on the 10% that rose most over 8 weeks and against the 10% that fell most, but only while Bitcoin itself is trending up.</dd>
       <dt>Treasury bills</dt><dd>Safe US government savings paying about 4.5% a year. A strategy that can't beat them isn't worth the risk.</dd>
       <dt>Worst drop</dt><dd>The biggest fall from a high point before recovering. It shows how painful a strategy is to hold.</dd>
-      <dt>Sealed test year</dt><dd>2026 was never used to choose or tune anything, so its result is the most honest guess of future performance.</dd>
+      <dt>Sealed test year</dt><dd>2026 was kept unseen until the end of round 1. Later rounds have all looked at it, so it no longer counts as a clean test. Paper trading from 2027 does.</dd>
       <dt>Beating luck</dt><dd>When thousands of versions are tried, some look great by chance. I correct for the number of tries; none of the 2022-24 leaders passed that bar, which is why the sealed 2026 test matters.</dd>
       <dt>Paper trading</dt><dd>Running the strategy forward on live prices with pretend money, to see whether it keeps working before any real money is involved.</dd>
     </dl>
@@ -468,16 +512,8 @@ function setText(el, id, fn) {
 }
 function finalist(rows, name, field) { const r = rows.find((x) => x.strategy === name); return r ? r[field] : null; }
 
-dash.draw('n_versions', (el) => setText(el, 'versions_count', (n) => d3.format(',')(n)));
 dash.draw('n_versions2', (el) => setText(el, 'versions_count', (n) => d3.format(',')(n)));
 dash.draw('n_both', (el) => setText(el, 'beat_both_count', (n) => d3.format(',')(n)));
-dash.draw('lead26', (el) => setText(el, 'finalists', (r) => TL.pct(finalist(r, TL.LEADER, 'return_2026'))));
-dash.draw('lead26b', (el) => { setText(el, 'finalists', (r) => TL.pct1(finalist(r, TL.LEADER, 'return_2026'))); el.className = 'big ' + (TL.ok('finalists') ? TL.tone(finalist(dash.data('finalists').data, TL.LEADER, 'return_2026')) : ''); });
-dash.draw('btc26', (el) => setText(el, 'finalists', (r) => TL.pct(finalist(r, 'Bitcoin buy and hold', 'return_2026'))));
-dash.draw('lead_dd', (el) => setText(el, 'finalists', (r) => TL.dd(finalist(r, TL.LEADER, 'worst_drop_2026'))));
-dash.draw('end_mom', (el) => setText(el, 'growth_end', (r) => r.length ? TL.usd(r[0].momentum) : '—'));
-dash.draw('end_btc', (el) => setText(el, 'growth_end', (r) => r.length ? TL.usd(r[0].bitcoin) : '—'));
-dash.draw('end_month', (el) => setText(el, 'growth_end', (r) => r.length ? TL.fmtMonth(r[0].month) : '—'));
 
 dash.draw('steps', (el) => {
   const d = dash.data('log');
@@ -495,7 +531,7 @@ dash.draw('steps', (el) => {
 
 <script>
 TL.series = [
-  { key: 'momentum', name: 'Momentum long-short', color: 0 },
+  { key: 'momentum', name: 'Momentum long-short (as first reported, wrong)', color: 0 },
   { key: 'bitcoin', name: 'Just holding Bitcoin', color: 1 },
   { key: 'trend', name: 'Trend following, 5 coins', color: 2 },
 ];
@@ -687,9 +723,12 @@ dash.draw('paper_status', (el) => {
   if (!d.data.length) { el.textContent = 'Not started yet.'; return; }
   const last = d.data[d.data.length - 1];
   const us = last.us_paper_value_usd;
-  el.textContent = (us != null ? `US version: ${d3.format('$,.2f')(us)} (${TL.pct1(us / 100 - 1)}). ` : '') + `Global version: ${d3.format('$,.2f')(last.paper_value_usd)} (${TL.pct1(last.paper_value_usd / 100 - 1)}). `
+  el.textContent = (us != null ? `US momentum version: ${d3.format('$,.2f')(us)} (${TL.pct1(us / 100 - 1)}). ` : '') + `Global momentum version (withdrawn as a leader): ${d3.format('$,.2f')(last.paper_value_usd)} (${TL.pct1(last.paper_value_usd / 100 - 1)}). `
     + (last.month_end_usd != null ? `Month-end rebalancing: ${d3.format('$,.2f')(last.month_end_usd)}. ` : '')
     + (last.vix30_usd != null ? `Buying after VIX 30: ${d3.format('$,.2f')(last.vix30_usd)}. ` : '')
+    + (last.candidate_usd != null ? `Trend plus option sales: ${d3.format('$,.2f')(last.candidate_usd)}. ` : '')
+    + (last.grid_usd != null ? `Trend with shorts, 30 rules: ${d3.format('$,.2f')(last.grid_usd)}. ` : '')
+    + (last.sma50_usd != null ? `Trend with shorts, 50-day: ${d3.format('$,.2f')(last.sma50_usd)}. ` : '')
     + `As of ${last.date.slice(0, 10)}.`;
 });
 dash.draw('paper', (el) => {
@@ -760,6 +799,28 @@ TL.simple('round5_families', [['family'], ['versions', 'int'], ['beat_tbills_bot
 TL.simple('round5_top', [['strategy'], ['yearly_2022_24', 'pct'], ['worst_drop_2022_24', 'dd'], ['return_2025', 'pct'], ['worst_drop_2025', 'dd']]);
 TL.simple('round5_candidates', [['strategy'], ['yearly_2022_24', 'pct'], ['worst_drop_2022_24', 'dd'], ['return_2025', 'pct'], ['return_2026', 'pct'], ['worst_drop_2026', 'dd']]);
 TL.simple('round5_switch_luck', [['check'], ['per_year_2005_21', 'pct'], ['per_year_2022_25', 'pct'], ['per_year_2026', 'pct'], ['worst_drop_2005_26', 'dd']]);
+TL.one = (key, id, field, match, kind) => dash.draw(key, (el) => {
+  const d = dash.data(id);
+  if (d.status !== 'ok') { el.textContent = '—'; return; }
+  const r = d.data.find((x) => x[match[0]] === match[1]);
+  const v = r ? r[field] : null;
+  el.classList.remove('dash-skeleton');
+  el.textContent = v == null ? '—' : kind === 'dd' ? TL.dd(v) : TL.pct(v);
+  if (el.classList.contains('big')) el.className = 'big ' + TL.tone(v);
+});
+TL.CAND = ['test', 'The candidate'];
+TL.one('cand2224', 'candidate_tests', '2022_24', TL.CAND);
+TL.one('cand25', 'candidate_tests', '2025', TL.CAND);
+TL.one('cand26', 'candidate_tests', '2026', TL.CAND);
+TL.one('cand5', 'candidate_tests', '2022_26', TL.CAND);
+TL.one('cand_dd', 'candidate_tests', 'worst_drop', TL.CAND, 'dd');
+TL.one('old26', 'leader_correction', '2026', ['version', 'All three corrections (the honest number)']);
+TL.one('old26was', 'leader_correction', '2026', ['version', 'As first reported']);
+TL.simple('candidate_years', [['year'], ['candidate', 'pct'], ['trend_alone', 'pct'], ['options_alone', 'pct']]);
+TL.simple('candidate_tests', [['test'], ['to_2021', 'pct'], ['2022_24', 'pct'], ['2025', 'pct'], ['2026', 'pct'], ['worst_drop', 'dd']]);
+TL.simple('candidate_luck', [['stretch'], ['excess_per_year', 'pct'], ['t', 'corr'], ['expected_lucky', 'corr']]);
+TL.simple('leader_correction', [['version'], ['2022_24', 'pct'], ['2025', 'pct'], ['2026', 'pct'], ['worst_drop', 'dd']]);
+TL.simple('round10_tests', [['strategy'], ['round', 'int'], ['2022_24', 'pct'], ['2025', 'pct'], ['2026', 'pct'], ['worst_drop', 'dd'], ['verdict']]);
 TL.simple('round9_tests', [['strategy'], ['time_in_market', 'share'], ['per_year_early', 'pct'], ['matched_early', 'pct'], ['per_year_2022_24', 'pct'], ['per_year_2025', 'pct'], ['per_year_2026', 'pct'], ['verdict']]);
 TL.simple('friend', [['strategy'], ['family'], ['return_2026', 'pct'], ['worst_drop_2026', 'dd'], ['per_year_2022_24', 'pct'], ['return_2025', 'pct']]);
 TL.simple('round9_brainstorm', [['idea'], ['why_it_could_work'], ['status']]);

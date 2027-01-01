@@ -224,7 +224,8 @@ def part_cascade(H=None, member=None, cash=None):
         month = pd.Series(close.index.strftime("%Y%m"), index=close.index)
         member = (rk <= 25).where(month != month.shift()).ffill().fillna(False).astype(bool)
         use = [c for c in member.columns if member[c].any()]
-        H = pd.DataFrame({c: B.klines(c, "1h", "2020-08", B.today_month(), market="um").get("close", pd.Series(dtype=float)) for c in use}).dropna(axis=1, how="all")
+        K = {c: B.klines(c, "1h", "2020-08", B.today_month(), market="um") for c in use}
+        H = pd.DataFrame({c: k["close"] for c, k in K.items() if len(k)}).dropna(axis=1, how="all")
     use = list(H.columns)
     ret = H.pct_change(fill_method=None)
     sd = ret.rolling(720, min_periods=360).std().shift(1)

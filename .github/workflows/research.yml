@@ -82,4 +82,4 @@ jobs:
           git add results
           git diff --cached --quiet && exit 0
           git commit -m "Research results"
-          for i in 1 2 3 4 5; do git pull --rebase -q && git push && break; sleep $((i * 5)); done
+          for i in 1 2 3 4 5; do git pull --rebase -X theirs -q && git push && break; sleep $((i * 5)); done
