@@ -137,17 +137,43 @@ def hedge_share(u, legs, b, daily, last):
     return -u * sum(sg * E.bs(S0, K, T, max(float(x.iv) / 100, 0.05), call)[1] for K, call, sg, x in legs)
 
 
-def part_realopt():
+def part_realopt_early():
+    """The same rule on 2018-20, years no earlier test of option selling here has seen."""
+    part_realopt("2018-07-02", "2020-12-31", "real_options_early")
+
+
+def part_ibit():
+    """Today's real Bitcoin ETF options (Cboe's delayed quotes): volatility and bid-ask spread next to Deribit's index."""
+    from .data import deribit
+    js = get_json("https://cdn.cboe.com/api/global/delayed_quotes/options/IBIT.json", cache=False)["data"]
+    S0, rows = float(js["current_price"]), []
+    for o in js["options"]:
+        nm = o["option"][4:]
+        exp, call, K = pd.Timestamp("20" + nm[:6], tz="UTC"), nm[6] == "C", int(nm[7:]) / 1000
+        dte = (exp - pd.Timestamp.now(tz="UTC").normalize()).days
+        if 14 <= dte <= 60 and 0.65 <= K / S0 <= 1.35:
+            rows.append({"expiry": str(exp.date()), "days": dte, "call": call, "strike": K, "moneyness": K / S0, "bid": o["bid"], "ask": o["ask"], "iv": o["iv"] * 100,
+                         "open_interest": o["open_interest"], "volume": o["volume"]})
+    df = pd.DataFrame(rows)
+    df["spread_pct_of_mid"] = (df.ask - df.bid) / ((df.ask + df.bid) / 2)
+    dv = deribit.dvol_daily("BTC").iloc[-1]
+    print("IBIT price", S0, "Deribit index", dv)
+    near = df[(df.moneyness - 1).abs() < 0.04]
+    print(near.groupby("expiry")[["days", "iv", "spread_pct_of_mid", "open_interest"]].mean().round(3).to_string())
+    save("ibit_snapshot", df.assign(ibit_price=S0, dvol=dv).to_dict("records"))
+
+
+def part_realopt(start="2021-01-04", stop=None, name="real_options"):
     from .data import deribit
     cash = E.setup()
     rows, series, info = [], {}, []
     for cur in ("BTC", "ETH"):
-        h = B.klines(f"{cur}USDT", "1h", "2020-12", B.today_month())["open"]  # the price at the start of each hour
+        h = B.klines(f"{cur}USDT", "1h", str(pd.Timestamp(start) - pd.Timedelta(days=40))[:7], "2021-03" if stop else B.today_month())["open"]  # the price at the start of each hour
         idx = pd.date_range(h.index[0], h.index[-1], freq="h")
         h = h.reindex(idx).ffill()
-        dv = deribit.dvol_daily(cur)
+        dv = deribit.dvol_daily(cur) if not stop else pd.Series(dtype=float)
         picks = {}
-        for day in pd.date_range(pd.Timestamp("2021-01-04", tz="UTC"), h.index[-1].normalize() - pd.Timedelta(days=45), freq="W-MON"):
+        for day in pd.date_range(pd.Timestamp(start, tz="UTC"), pd.Timestamp(stop, tz="UTC") if stop else h.index[-1].normalize() - pd.Timedelta(days=45), freq="W-MON"):
             try:
                 picks[day] = pick(option_trades(cur, day + pd.Timedelta(hours=12), day + pd.Timedelta(hours=24)), day + pd.Timedelta(hours=18))
             except Exception as e:  # noqa: BLE001
@@ -161,18 +187,20 @@ def part_realopt():
                              "up_iv": round(float(b["up"][1].iv), 2) if "up" in b else np.nan, "down_iv": round(float(b["dn"][1].iv), 2) if "dn" in b else np.nan})
         for w in (False, True):
             r, n = run_real(picks, h, cash, w)
-            r = r[r.index >= "2021-01-05"]
+            r = r[(r.index >= pd.Timestamp(start, tz="UTC")) & (r.index <= (pd.Timestamp(stop, tz="UTC") if stop else r.index[-1]))]
             nm = f"{cur}: {'straddle with real wings' if w else 'straddle, no wings'}, real traded prices"
             series[nm] = r
             rows.append(E.line(nm, r, cash, sales=n))
     f = pd.DataFrame(info)
     OUT.mkdir(parents=True, exist_ok=True)
-    f.to_csv(OUT / "option_sales.csv", index=False)
+    f.to_csv(OUT / f"{name}_sales.csv", index=False)
     f["y"] = f.day.str[:4]
     for c in ("atm_iv", "up_iv", "down_iv"):
         f[c + "_minus_dvol"] = f[c] - f["dvol"]
     print(f.groupby(["coin", "y"])[["atm_iv", "dvol", "atm_iv_minus_dvol", "up_iv_minus_dvol", "down_iv_minus_dvol"]].mean().round(1).to_string())
-    save("real_options", rows, series)
+    save(name, rows, series)
+    for k, r in series.items():
+        print(k, {str(y): round(float((1 + x).prod() - 1), 3) for y, x in r.groupby(r.index.year)})
 
 
 def part_premium(data=None, cash=None):
@@ -238,7 +266,7 @@ def part_smoke():
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--part", required=True, choices=["realopt", "premium", "smoke"])
+    ap.add_argument("--part", required=True, choices=["realopt", "realopt_early", "ibit", "premium", "smoke"])
     globals()[f"part_{ap.parse_args().part}"]()
 
 

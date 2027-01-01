@@ -803,8 +803,8 @@ def stack(legs: dict, cash: pd.Series, target: float, cap=3.0):
         mix[i] = (A[i - 364: i + 1] @ w.iloc[i].to_numpy()).std() * math.sqrt(365)
     lev = (target / pd.Series(mix, index=X.index)).clip(upper=cap)
     W = w.mul(lev, axis=0)
-    me = X.index.to_series().dt.to_period("M")
-    W = W.where((me != me.shift(-1)).to_numpy()[:, None]).ffill()
+    me = pd.Series(X.index.strftime("%Y%m"), index=X.index)
+    W = W.where(np.repeat((me != me.shift(-1)).to_numpy()[:, None], W.shape[1], axis=1)).ffill()
     H = W.shift(1)
     r = cash.reindex(X.index) + (H * ex).sum(axis=1, min_count=1) - (H.sum(axis=1) - 1).clip(lower=0) * 0.015 / 365
     r = r - W.diff().abs().sum(axis=1).fillna(0.0) * 0.0010
