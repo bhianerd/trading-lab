@@ -147,7 +147,7 @@ def part_realopt():
         h = h.reindex(idx).ffill()
         dv = deribit.dvol_daily(cur)
         picks = {}
-        for day in pd.date_range("2021-01-04", h.index[-1] - pd.Timedelta(days=45), freq="W-MON", tz="UTC"):
+        for day in pd.date_range(pd.Timestamp("2021-01-04", tz="UTC"), h.index[-1].normalize() - pd.Timedelta(days=45), freq="W-MON"):
             try:
                 picks[day] = pick(option_trades(cur, day + pd.Timedelta(hours=12), day + pd.Timedelta(hours=24)), day + pd.Timedelta(hours=18))
             except Exception as e:  # noqa: BLE001
