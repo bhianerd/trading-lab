@@ -268,21 +268,22 @@ def near_strike(cur, S0, m, call, exp, day, h, tol=0.06):
     return None
 
 
-def run_legs(pos: dict, h: pd.Series, cash: pd.Series, size=0.25, hedge_bps=8.0, hedged=True):
+def run_legs(pos: dict, h: pd.Series, cash: pd.Series, size=0.25, hedge_bps=8.0, hedged=True, cut=0.03, hour=0, late=0):
     """pos: day -> (expiry, spot, [(strike, is call, side, volatility)]). Sold 3% under the traded price at the money and 5% under
-    away from it; bought 5% over. Same bookkeeping as run_real."""
-    daily = h[h.index.hour == 0]
+    away from it; bought 5% over. Same bookkeeping as run_real. cut: how far under the traded price an at-the-money option is sold;
+    hour: when the hedge is redone (UTC); late: days between seeing the price and selling (the volatility seen, the later spot)."""
+    daily = h[h.index.hour == hour]
     out, hedge, n = pd.Series(0.0, index=daily.index), pd.Series(0.0, index=daily.index), 0
     for day, (exp, S0, legs) in pos.items():
-        t0, u = day + pd.Timedelta(days=1), size / S0
+        t0, u = day + pd.Timedelta(days=1 + late, hours=hour), size / S0
         days = daily.index[(daily.index >= t0) & (daily.index < exp)]
         if not len(days) or exp not in h.index:
             continue
         n += 1
         cost = 0.0
         for K, call, sg, v in legs:
-            q = E.bs(S0, K, (exp - t0).total_seconds() / 86400 / 365, v, call)[0]
-            cost += sg * q * (1.05 if sg > 0 else 0.97 if abs(K / S0 - 1) < 0.05 else 0.95)
+            q = E.bs(S0 if not (late or hour) else float(daily[days[0]]), K, (exp - t0).total_seconds() / 86400 / 365, v, call)[0]
+            cost += sg * q * (1.02 + cut if sg > 0 else 1 - cut if abs(K / S0 - 1) < 0.05 else 0.98 - cut)
         prev, last, dl = cost, None, 0.0
         for t in days:
             T, px = (exp - t).total_seconds() / 86400 / 365, float(daily[t])
@@ -294,6 +295,8 @@ def run_legs(pos: dict, h: pd.Series, cash: pd.Series, size=0.25, hedge_bps=8.0,
             if hedged:
                 hedge[t] -= u * dl
             prev, last = val, t
+        if last != days[0] and (exp - last).total_seconds() >= 86400:
+            continue  # the price series ends before expiry
         SX, nx = float(h[exp]), last + pd.Timedelta(days=1)
         if nx in out.index:
             out[nx] += u * (sum(sg * max((SX - K) if call else (K - SX), 0.0) for K, call, sg, _ in legs) - prev)

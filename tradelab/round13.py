@@ -38,7 +38,11 @@ def save(name, rows, series=None):
 
 
 def chain_fees(slug):
-    js = get_json(f"https://api.llama.fi/summary/fees/{slug}?dataType=dailyFees", missing_ok=True) or {}
+    try:
+        js = get_json(f"https://api.llama.fi/summary/fees/{slug}?dataType=dailyFees", missing_ok=True) or {}
+    except RuntimeError as e:
+        print(slug, str(e)[-40:])
+        js = {}
     t = js.get("totalDataChart") or []
     s = pd.Series({pd.Timestamp(int(a), unit="s", tz="UTC").normalize(): float(b) for a, b in t if b is not None}, dtype=float)
     return s[~s.index.duplicated(keep="last")].sort_index()
