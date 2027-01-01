@@ -561,3 +561,22 @@ def test_option_sale_known_answer():
     assert n == 1
     assert abs(r.sum() - 0.25 / 100 * price * 0.97) < 1e-9
     assert (r[r.index < day] == 0).all()
+
+
+def test_round19_share_fills_and_cash():
+    from tradelab import round19 as Q
+
+    # alone at the reference price with the target size filled by others one cent lower: 300 of 300 + 700 at half weight
+    ok, s = Q.side_share([(0.40, 1000.0)], 1000.0, 0.41, 300.0)
+    assert ok and abs(s - 300 / (300 + 0.5 * 1000)) < 1e-9
+    assert Q.side_share([(0.40, 500.0)], 1000.0, 0.41, 300.0) == (False, 0.0)  # the target size is not there, so nobody is paid
+    assert Q.join([(0.50, 0.1), (0.40, 120.0)]) == (0.40, 120.0) and Q.join([(0.50, 99.0)]) is None
+
+    h = {"yes": 0.0, "no": 0.0, "orders": {"yes": {"price": 0.40, "left": 300.0, "queue": 100.0}, "no": {"price": 0.50, "left": 300.0, "queue": 10.0}}}
+    got = Q.fills(h, [(1, 0.41, 50.0, "no"), (2, 0.40, 150.0, "no"), (3, 0.55, 5.0, "yes"), (4, 0.39, 1.0, "no")])
+    # better price than ours: not us; at our price: 100 ahead, then 50; yes at 55 means no at 45, below our 50: the whole order; lastly through our price
+    assert [(x[1], x[3]) for x in got] == [("yes", 50.0), ("no", 300.0), ("yes", 250.0)]
+    cash = sum(Q.book_fill(h, side, price, n) for _, side, price, n in got)
+    assert h["yes"] == h["no"] == 0.0
+    fees = 300 * (Q.maker_fee(0.40) + Q.maker_fee(0.50))
+    assert abs(cash - (300 * 0.10 - fees)) < 1e-9  # bought both sides for 90 cents, handed back for a dollar

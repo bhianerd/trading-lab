@@ -1,0 +1,43 @@
+name: paper-rewards
+# Round 19's paper account: pretends to rest orders in Kalshi markets that pay for them, and looks again twice an hour.
+# Reads public data only; never signs in and never places orders. Its record lives on the branch "paper-rewards-data".
+on:
+  schedule:
+    - cron: "7,37 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: paper-rewards
+  cancel-in-progress: false
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch the record so far
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          code=0; git ls-remote --exit-code origin refs/heads/paper-rewards-data > /dev/null || code=$?
+          if [ "$code" = 0 ]; then
+            git fetch -q origin paper-rewards-data
+            git worktree add -q -B paper-rewards-data record FETCH_HEAD
+          elif [ "$code" = 2 ]; then   # no such branch yet: the first look
+            git worktree add -q --orphan -b paper-rewards-data record
+          else
+            exit 1   # could not ask: never start a second record
+          fi
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python3 -m tradelab.round19 --state record
+      - name: Save the record
+        working-directory: record
+        run: |
+          git add state.json account.csv
+          [ -f fills.csv ] && git add fills.csv
+          git commit -q -m "Resting-order paper account $(date -u +'%F %H:%M')"
+          for i in 1 2 3; do git push -q origin paper-rewards-data && exit 0; sleep $((i * 5)); done
+          exit 1
