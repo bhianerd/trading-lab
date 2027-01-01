@@ -161,18 +161,40 @@ def summary() -> dict:
            "holding": {s["id"][5:]: round(float(last[s["id"]]), 4) for s in S if s["id"].startswith("hold-")},
            "families": {k: {"strategies": len(v), "middle": round(float(last[v].median()), 4)} for k, v in pd.Series({s["id"]: s["family"] for s in S}).groupby(lambda i: next(s["family"] for s in S if s["id"] == i)).groups.items()},
            "first_judging_day": str(JUDGED.date()), "verdict": "No verdict before January 1, 2028."}
-    if A.index[-1] >= JUDGED - pd.Timedelta(days=1):
-        R = A.pct_change().iloc[1:]
-        P, _ = FW.panel(FW.HISTORY, f"{A.index[-1]:%Y-%m-%d}")
+    out["verdict"] = verdicts(A, cand, L) or out["verdict"]
+    (FW.OUT / "summary.json").write_text(json.dumps(out, indent=1) + "\n")
+    return out
+
+
+def verdicts(A: pd.DataFrame, cand: list, L: dict) -> dict | None:
+    """Each verdict is reached once, on the first run that has the whole year, and never again."""
+    first, second = FW.OUT / "verdict_2027.csv", FW.OUT / "verdict_2028.csv"
+
+    def judged(ids, a, b):
+        X = A.loc[FW.day(a) - pd.Timedelta(days=1):FW.day(b), ids]
+        R = X.pct_change().iloc[1:]
+        P, _ = FW.panel(FW.HISTORY, b)
         tb = (P["^IRX"] / 100 / 365).ffill().reindex(R.index)
         M = P[["BTC", "SPY"]].pct_change(fill_method=None).reindex(R.index).fillna(0.0)
-        s = score(R[cand], tb, M)
+        return score(R, tb, M)
+
+    if not first.exists() and A.index[-1] >= JUDGED - pd.Timedelta(days=1):
+        s = judged(cand, "2027-01-02", "2027-12-31")
         s["passes"] = passes(s, L["limit_all"])
         near = s[(s.per_year >= GOAL) & (s.first_half > 0) & (s.second_half > 0) & (s.worst_drop < WORST) & ~s.passes]
         s["shortlist"] = s.index.isin(near.sort_values("t", ascending=False).index[:10])
-        s.sort_values("t", ascending=False).round(4).to_csv(FW.OUT / "verdict.csv")
-        out["verdict"] = {"passed": list(s.index[s.passes]), "shortlist_for_2028": list(s.index[s.shortlist])}
-    (FW.OUT / "summary.json").write_text(json.dumps(out, indent=1) + "\n")
+        s.sort_values("t", ascending=False).round(4).to_csv(first)
+    if not first.exists():
+        return None
+    s = pd.read_csv(first, index_col=0)
+    out = {"passed": list(s.index[s.passes]), "shortlist_for_2028": list(s.index[s.shortlist])}
+    if out["shortlist_for_2028"] and not second.exists() and A.index[-1] >= FW.day("2028-12-31"):
+        z = judged(out["shortlist_for_2028"], "2028-01-01", "2028-12-31")
+        z["passes"] = passes(z, L["limit_shortlist_of_10"])
+        z.round(4).to_csv(second)
+    if second.exists():
+        z = pd.read_csv(second, index_col=0)
+        out["passed_in_2028"] = list(z.index[z.passes])
     return out
 
 

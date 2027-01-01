@@ -30,7 +30,7 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "results" / "forward"
 ADV = "https://api.coinbase.com/api/v3/brokerage/market"
 HISTORY = "2024-01-01"                       # prices are always read from here, so a rule sees the same past every day
-FIRST, LAST = "2027-01-01", "2027-12-31"     # the close of the first decision; orders fill at the next close
+FIRST, LAST = "2027-01-01", "2028-12-31"     # the close of the first decision; orders fill at the next close. Judged on 2027; 2028 is for the shortlist
 FILES = ["forward_rules.py", "forward.py", "forward_judge.py"]
 FUNDING_IF_UNKNOWN = 0.00024                 # a day, about 9% a year: Coinbase's usual rate
 NYSE_CLOSED = ["2027-01-01", "2027-01-18", "2027-02-15", "2027-03-26", "2027-05-31", "2027-06-18", "2027-07-05", "2027-09-06", "2027-11-25", "2027-12-24"]
@@ -50,10 +50,22 @@ def fingerprints() -> dict:
 
 # --------------------------------------------------------------------------------------------------------------- prices
 
+def candles(coin: str, start: str, end: str) -> pd.DataFrame:
+    """Coinbase's daily closes and dollar volumes. A failed request stops the run instead of leaving a hole; the next day's run catches up."""
+    out, t, b = [], day(start), day(end)
+    while t <= b:
+        u = min(t + pd.Timedelta(days=299), b)
+        js = get_json(f"{CB.API}/products/{coin}-USD/candles?granularity=86400&start={t:%Y-%m-%dT00:00:00Z}&end={u:%Y-%m-%dT00:00:00Z}", cache=u < pd.Timestamp.now(tz="UTC") - pd.Timedelta(days=5), missing_ok=True)
+        out += js or []
+        t = u + pd.Timedelta(days=1)
+    d = pd.DataFrame(out, columns=["time", "low", "high", "open", "close", "volume"]).drop_duplicates("time").sort_values("time").astype(float)
+    return pd.DataFrame({"close": d.close.to_numpy(), "usd_volume": (d.close * d.volume).to_numpy()}, index=pd.to_datetime(d.time.astype("int64"), unit="s", utc=True))
+
+
 def crypto(start: str, end: str):
     coins = list(dict.fromkeys(Q.PERPS + Q.SPOT))
     with cf.ThreadPoolExecutor(6) as ex:
-        D = dict(zip(coins, ex.map(lambda c: CB.candles(f"{c}-USD", start, end), coins)))
+        D = dict(zip(coins, ex.map(lambda c: candles(c, start, end), coins)))
     idx = pd.date_range(day(start), day(end), freq="D")
     C = pd.DataFrame({c: d["close"] for c, d in D.items() if len(d)}).reindex(index=idx, columns=coins).ffill()
     V = pd.DataFrame({c: d["usd_volume"] for c, d in D.items() if len(d)}).reindex(index=idx, columns=coins)
@@ -221,7 +233,7 @@ def cmd_freeze():
     pd.DataFrame({"market": NAMES, "cost_each_way_percent": COST * 100}).to_csv(OUT / "costs.csv", index=False)
     (OUT / "FROZEN.json").write_text(json.dumps({"frozen_at": pd.Timestamp.now(tz="UTC").strftime("%Y-%m-%d %H:%M UTC"), "strategies": sum(not Q.is_control(s) for s in S),
                                                 "comparisons": sum(Q.is_control(s) for s in S), "first_decision": f"{FIRST} close", "first_orders_fill": str((day(FIRST) + pd.Timedelta(days=1)).date()) + " close",
-                                                "last_day": LAST, "sha256": fingerprints()}, indent=1) + "\n")
+                                                "judged_on": "2027-01-02 to 2027-12-31", "last_day": LAST, "sha256": fingerprints()}, indent=1) + "\n")
     print((OUT / "FROZEN.json").read_text())
 
 
