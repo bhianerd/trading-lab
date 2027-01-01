@@ -234,11 +234,11 @@ def chart_pick(cur, day, h, tenor=(25, 32, 18, 39)):
     return None
 
 
-def chart_picks(cur, start, stop, h, weekday="W-MON"):
+def chart_picks(cur, start, stop, h, weekday="W-MON", tenor=(25, 32, 18, 39)):
     from concurrent.futures import ThreadPoolExecutor
     days = list(pd.date_range(pd.Timestamp(start, tz="UTC"), pd.Timestamp(stop, tz="UTC"), freq=weekday))
     with ThreadPoolExecutor(12) as ex:
-        return dict(zip(days, ex.map(lambda d: chart_pick(cur, d, h), days)))
+        return dict(zip(days, ex.map(lambda d: chart_pick(cur, d, h, tenor), days)))
 
 
 # ---- which options to sell: fixed list of structures, every one reported
@@ -277,7 +277,7 @@ def run_legs(pos: dict, h: pd.Series, cash: pd.Series, size=0.25, hedge_bps=8.0,
     for day, (exp, S0, legs) in pos.items():
         t0, u = day + pd.Timedelta(days=1 + late, hours=hour), size / S0
         days = daily.index[(daily.index >= t0) & (daily.index < exp)]
-        if not len(days) or exp not in h.index:
+        if not len(days) or (exp <= h.index[-1] and exp not in h.index):
             continue
         n += 1
         cost = 0.0
@@ -295,8 +295,8 @@ def run_legs(pos: dict, h: pd.Series, cash: pd.Series, size=0.25, hedge_bps=8.0,
             if hedged:
                 hedge[t] -= u * dl
             prev, last = val, t
-        if last != days[0] and (exp - last).total_seconds() >= 86400:
-            continue  # the price series ends before expiry
+        if exp > h.index[-1]:
+            continue  # still open at the end: marked at the volatility it was sold at
         SX, nx = float(h[exp]), last + pd.Timedelta(days=1)
         if nx in out.index:
             out[nx] += u * (sum(sg * max((SX - K) if call else (K - SX), 0.0) for K, call, sg, _ in legs) - prev)
@@ -366,6 +366,113 @@ def part_chartopt(start="2018-07-02", stop="2026-11-20", name="real_options_hour
     save(name, rows, series)
     for k, r in series.items():
         print(k, {str(y): round(float((1 + x).prod() - 1), 3) for y, x in r.groupby(r.index.year)})
+
+
+# ---- the candidate: the whole trend grid plus Bitcoin option sales, and every attempt to break it
+
+PRIOR_TRIALS = 13200  # versions tried in all rounds up to here, rounded up
+
+
+def straddles(picks):
+    return {d: (b["exp"], b["S0"], [(b["K"], True, -1, b["call"].iv / 100), (b["K"], False, -1, b["put"].iv / 100)]) for d, b in picks.items() if b}
+
+
+def btc_hours():
+    """Bitcoin at the start of every hour: Binance's archive, then Coinbase for the days the archive lacks."""
+    h = B.klines("BTCUSDT", "1h", "2018-05", B.today_month())["open"]
+    rows, now = [], pd.Timestamp.now(tz="UTC").floor("h")
+    for a in pd.date_range(h.index[-1] - pd.Timedelta(days=2), now, freq="12D"):
+        z = min(a + pd.Timedelta(days=12), now)
+        rows += get_json(f"https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=3600&start={a:%Y-%m-%dT%H:%M:%SZ}&end={z:%Y-%m-%dT%H:%M:%SZ}", cache=False)
+    c = pd.DataFrame(rows, columns=["t", "low", "high", "open", "close", "volume"]).drop_duplicates("t")
+    s = pd.Series(c.open.astype(float).to_numpy(), index=pd.to_datetime(c.t, unit="s", utc=True)).sort_index()
+    h = pd.concat([h, s[s.index > h.index[-1]]])
+    return h.reindex(pd.date_range(h.index[0], h.index[-1], freq="h")).ffill()
+
+
+def hac(y, X, lags=20):
+    """Yearly intercept and its t-value, allowing for returns that lean on each other for up to 20 days (Newey-West)."""
+    b = np.linalg.lstsq(X, y, rcond=None)[0]
+    e, XX = y - X @ b, np.linalg.inv(X.T @ X)
+    Q = X * e[:, None]
+    V = Q.T @ Q
+    for k in range(1, lags + 1):
+        G = Q[k:].T @ Q[:-k]
+        V = V + (1 - k / (lags + 1)) * (G + G.T)
+    return float(b[0] * 365), float(b[0] / math.sqrt((XX @ V @ XX)[0, 0]))
+
+
+def part_candidate():
+    from statistics import NormalDist
+    irx = R.yahoo("^IRX")["close"]
+    cash = R.tbills(irx, R.drange("2014-01-01"))
+    cash = cash.reindex(pd.date_range(cash.index[0], pd.Timestamp.now(tz="UTC").normalize(), freq="D")).ffill()
+    h, now = btc_hours(), pd.Timestamp.now(tz="UTC").normalize()
+    last = f"{now - pd.Timedelta(days=2):%Y-%m-%d}"
+    picks = {wd: chart_picks("BTC", "2018-07-02", last, h, wd, tenor) for wd, tenor in
+             (("W-MON", (25, 32, 18, 39)), ("W-WED", (30, 23, 37, 16)), ("W-FRI", (28, 21, 35, 14)))}
+    px = {c: CB.candles(f"{c}-USD", a, f"{now:%Y-%m-%d}")["close"].dropna() for c, a in (("BTC", "2015-07-20"), ("ETH", "2016-05-20"))}
+    px = {c: x[x.index < now] for c, x in px.items()}
+    fund = {}
+    for c in px:
+        f = B.funding(f"{c}USDT", "2020-01", B.today_month())
+        fund[c] = f.groupby(f.index.floor("D")).sum()
+
+    def trend(futures=False, extra=0.0, **kw):
+        out = []
+        for c, x in px.items():
+            p = R.grid_average(x, True)
+            r = R.trend_returns(x, p, fund[c], cash, **kw)
+            if futures:  # longs through futures too: the cash stays in T-bills, longs pay funding
+                lo = p.shift(1).fillna(0.0).clip(lower=0)
+                r = r + lo * (0.0025 / 365 + cash.reindex(x.index).ffill() - fund[c].reindex(x.index).fillna(0.0) - extra / 365)
+            out.append(r)
+        return ((out[0] + out[1]).dropna() / 2)
+
+    ex = lambda r: (r - cash.reindex(r.index)).rename(None)  # noqa: E731
+
+    def sold(wd, **kw):
+        r, _ = run_legs(straddles(picks[wd]), h, cash, **kw)
+        r.index = r.index.floor("D")
+        return ex(r)
+
+    T, O = ex(trend()), {wd: sold(wd) for wd in picks}
+    avg = pd.concat(O, axis=1).mean(axis=1)
+    tests = {
+        "THE CANDIDATE: trend plus Bitcoin option sales, sold Mondays": (T, O["W-MON"]),
+        "sold Wednesdays instead": (T, O["W-WED"]), "sold Fridays instead": (T, O["W-FRI"]), "sold on all three days, a third each": (T, avg),
+        "option sale a day late": (T, sold("W-MON", late=1)), "option sale three days late": (T, sold("W-MON", late=3)),
+        "hedged at 12:00 UTC instead of midnight": (T, sold("W-MON", hour=12)), "hedged at 20:00 UTC (US afternoon)": (T, sold("W-MON", hour=20)),
+        "options sold 6% under the traded price, not 3%": (T, sold("W-MON", cut=0.06)), "options sold 10% under the traded price": (T, sold("W-MON", cut=0.10)),
+        "hedging costs tripled": (T, sold("W-MON", hedge_bps=24)), "trend traded a day late": (ex(trend(lag=2)), O["W-MON"]),
+        "trend costs 0.25% a trade": (ex(trend(long_cost=25, short_cost=25)), O["W-MON"]),
+        "trend longs through futures, paying funding": (ex(trend(True)), O["W-MON"]), "the same, with funding 5% a year dearer": (ex(trend(True, 0.05)), O["W-MON"]),
+        "half the options": (T, O["W-MON"] * 0.5), "one and a half times the options": (T, O["W-MON"] * 1.5),
+        "the trend alone": (T, O["W-MON"] * 0), "the option sales alone": (T * 0, O["W-MON"])}
+    rows, series, t0 = [], {}, pd.Timestamp("2018-07-09", tz="UTC")
+    for nm, (a, b) in tests.items():
+        m = (a + b.reindex(a.index).fillna(0.0))[t0:]
+        r = m + cash.reindex(m.index)
+        series[nm] = r
+        rows.append({**E.line(nm, r, cash), **{f"y{y}": float((1 + r[str(y)]).prod() - 1) for y in range(2018, 2027)}, "hac_t": hac(m.to_numpy(), np.ones((len(m), 1)))[1]})
+    save("candidate", rows, series)
+
+    # luck: the strict count over every version tried, and the stretches no earlier choice had seen
+    y = R.yahoo("BTC-USD")["close"]
+    y = y[~y.index.duplicated()]
+    early = ex(R.trend_returns(y, R.grid_average(y, True), pd.Series(0.0, index=y.index), cash, long_cost=25, short_cost=25))["2015-04-01":"2018-07-08"]
+    main = series[next(iter(tests))] - cash
+    main, hold, one = main.dropna(), ex(y.pct_change(fill_method=None).fillna(0.0)), lambda n: np.ones((n, 1))
+    luck = []
+    for nm, x in {"candidate, Jul 2018 to 2026": main, "candidate, 2022 to 2026": main["2022":], "with Bitcoin trend alone before Jul 2018 (from Apr 2015)": pd.concat([early, main]),
+                  "never looked at before: option sales, Jul 2018 to Mar 2021": O["W-MON"]["2018-07-09":"2021-03-23"],
+                  "never looked at before: the trend grid on Bitcoin, Apr 2015 to Jul 2018": early}.items():
+        d = pd.concat([x.rename("x"), hold.rename("m")], axis=1, sort=True).dropna().to_numpy()
+        a, t = hac(d[:, 0], one(len(d)))
+        al, at = hac(d[:, 0], np.c_[one(len(d)), d[:, 1]])
+        p = 1 - NormalDist().cdf(t)
+        luck.append({"stretch": nm, "excess_per_year": a, "t": t, "beyond_holding_per_year": al, "beyond_holding_t": at, "chance_if_luck": p, "expected_lucky_among_all_tries": p * PRIOR_TRIALS})
+    save("candidate_luck", luck)
 
 
 def part_realopt_early():
@@ -499,7 +606,7 @@ def part_smoke():
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--part", required=True, choices=["chartopt", "shapes", "realopt", "realopt_early", "ibit", "premium", "smoke"])
+    ap.add_argument("--part", required=True, choices=["candidate", "chartopt", "shapes", "realopt", "realopt_early", "ibit", "premium", "smoke"])
     globals()[f"part_{ap.parse_args().part}"]()
 
 
