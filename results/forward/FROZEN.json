@@ -1,14 +1,14 @@
 {
- "frozen_at": "2027-01-01 17:34 UTC",
+ "frozen_at": "2027-01-01 17:36 UTC",
  "strategies": 369,
  "comparisons": 57,
- "first_decision": "2026-12-21 close",
- "first_orders_fill": "2026-12-22 close",
+ "first_decision": "2027-01-01 close",
+ "first_orders_fill": "2027-01-02 close",
  "judged_on": "2027-01-02 to 2027-12-31",
  "last_day": "2028-12-31",
  "sha256": {
   "forward_rules.py": "b321616557eef823edaddf90c9dba97d6800564e7f31e9b6e6997fc3405ba86f",
-  "forward.py": "3a644ab2c0b9ee4ed8fbfe8dc7e7cdde58d368668ea7973bf3f5c07472fd580f",
+  "forward.py": "3d052445ddea2eda57f03d7c62a8f35ae6d73f1602a62523d3602f7c286d4ecb",
   "forward_judge.py": "e1b733ea5a071cf21f5993495d5047ca5b12a683646fde32d605224d11ca1a51",
   "strategies.csv": "ed9b98654584c4b3d7ae3cd4f9fb5051bea558b634d68418e1033d549b30b6ea",
   "luck.json": "3627951f3667782d5542afd766c5130dea2f215715b17fa70301ffd8be878071"

@@ -199,7 +199,7 @@ def save(books: Books, S: list, t):
     def pack(row):
         return {NAMES[j]: round(float(row[j]), 6) for j in np.flatnonzero(~np.isnan(row) & (np.abs(np.nan_to_num(row)) > 1e-9))}
     st = {s["id"]: {"money": round(float(books.money[i]), 6), "held": pack(books.held[i]), "target": pack(books.target[i]),
-                    "waiting": [NAMES[j] for j in np.flatnonzero(~np.isnan(books.order[i]))], "order": pack(books.order[i])} for i, s in enumerate(S)}
+                    "waiting": [NAMES[j] for j in np.flatnonzero(~np.isnan(books.order[i]) & ((np.abs(np.nan_to_num(books.order[i])) > 1e-9) | (np.abs(books.held[i]) > 1e-9)))], "order": pack(books.order[i])} for i, s in enumerate(S)}
     (OUT / "accounts.json").write_text("{\"after_close_of\": \"" + str(t.date()) + "\", \"accounts\": {\n" + ",\n".join(f"{json.dumps(k)}: {json.dumps(v)}" for k, v in st.items()) + "\n}}\n")
 
 

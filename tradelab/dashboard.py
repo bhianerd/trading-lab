@@ -478,7 +478,9 @@ PAPER_GOALS = [
     {"account": "The candidate: trend plus Bitcoin option sales", "must_show": "20% a year or more on average after costs over two years, with a worst drop under 30%. At one year, January 1, 2028, at least 10% ahead",
      "by": "January 1, 2029", "stop": "It falls 30% from its high; its worst tested drop was 25%", "then": "Good evidence, still with no limit on a crash loss. At its tested pace the strict luck count on 2018 onward would only pass around mid 2030."},
     {"account": "The variant with a smaller trend part", "must_show": "The same as the candidate", "by": "January 1, 2029", "stop": "It falls 25% from its high; its worst tested drop was 19%",
-     "then": "It counts on its own only from January 1, 2027, because its size was picked after the fact."}]
+     "then": "It counts on its own only from January 1, 2027, because its size was picked after the fact."},
+    {"account": "The 369 strategies of round 20", "must_show": "Each one: 20% a year after costs, beyond what Bitcoin and US stocks explain and too big for luck among all of them, both halves of 2027 up, worst drop under 35%",
+     "by": "January 1, 2028", "stop": "Nothing is dropped early", "then": "A find worth a small real try. The 10 nearest misses get a second test on 2028 alone."}]
 
 
 def build_forward(lessons):
