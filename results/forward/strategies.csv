@@ -1,0 +1,427 @@
+id,family,counts,what it does
+ts-BTC-ma50-ls,"One coin, one rule",True,BTC: above or below its 50-day average; long or short
+ts-BTC-ma50-long,"One coin, one rule",True,BTC: above or below its 50-day average; long or cash
+ts-BTC-ma200-ls,"One coin, one rule",True,BTC: above or below its 200-day average; long or short
+ts-BTC-ma200-long,"One coin, one rule",True,BTC: above or below its 200-day average; long or cash
+ts-BTC-cross-ls,"One coin, one rule",True,BTC: 20-day average against the 100-day average; long or short
+ts-BTC-cross-long,"One coin, one rule",True,BTC: 20-day average against the 100-day average; long or cash
+ts-BTC-break20-ls,"One coin, one rule",True,"BTC: new 20-day highs and lows, out at the 10-day ones; long or short"
+ts-BTC-break20-long,"One coin, one rule",True,"BTC: new 20-day highs and lows, out at the 10-day ones; long or cash"
+ts-BTC-break55-ls,"One coin, one rule",True,"BTC: new 55-day highs and lows, out at the 27-day ones; long or short"
+ts-BTC-break55-long,"One coin, one rule",True,"BTC: new 55-day highs and lows, out at the 27-day ones; long or cash"
+ts-BTC-mom7-ls,"One coin, one rule",True,BTC: direction of the last 7 days; long or short
+ts-BTC-mom7-long,"One coin, one rule",True,BTC: direction of the last 7 days; long or cash
+ts-BTC-mom30-ls,"One coin, one rule",True,BTC: direction of the last 30 days; long or short
+ts-BTC-mom30-long,"One coin, one rule",True,BTC: direction of the last 30 days; long or cash
+ts-BTC-mom90-ls,"One coin, one rule",True,BTC: direction of the last 90 days; long or short
+ts-BTC-mom90-long,"One coin, one rule",True,BTC: direction of the last 90 days; long or cash
+ts-BTC-mom365-ls,"One coin, one rule",True,BTC: direction of the last year; long or short
+ts-BTC-mom365-long,"One coin, one rule",True,BTC: direction of the last year; long or cash
+ts-BTC-macd-ls,"One coin, one rule",True,BTC: MACD against its signal line; long or short
+ts-BTC-macd-long,"One coin, one rule",True,BTC: MACD against its signal line; long or cash
+ts-BTC-slope-ls,"One coin, one rule",True,BTC: a 60-day trend line that fits; long or short
+ts-BTC-slope-long,"One coin, one rule",True,BTC: a 60-day trend line that fits; long or cash
+ts-BTC-high-ls,"One coin, one rule",True,"BTC: near its yearly high, or under half of it; long or short"
+ts-BTC-high-long,"One coin, one rule",True,"BTC: near its yearly high, or under half of it; long or cash"
+ts-BTC-clean-ls,"One coin, one rule",True,BTC: ten days that mostly went one way; long or short
+ts-BTC-clean-long,"One coin, one rule",True,BTC: ten days that mostly went one way; long or cash
+ts-BTC-speed-ls,"One coin, one rule",True,BTC: a month's move that is speeding up; long or short
+ts-BTC-speed-long,"One coin, one rule",True,BTC: a month's move that is speeding up; long or cash
+ts-BTC-boll-ls,"One coin, one rule",True,BTC: back to the 20-day average after a two-sigma stretch; long or short
+ts-BTC-boll-long,"One coin, one rule",True,BTC: back to the 20-day average after a two-sigma stretch; long or cash
+ts-BTC-rsi14-ls,"One coin, one rule",True,"BTC: RSI(14) under 30 or over 70, until 50; long or short"
+ts-BTC-rsi14-long,"One coin, one rule",True,"BTC: RSI(14) under 30 or over 70, until 50; long or cash"
+ts-BTC-rsi2-ls,"One coin, one rule",True,"BTC: a two-day dip inside a 200-day uptrend, and the mirror image; long or short"
+ts-BTC-rsi2-long,"One coin, one rule",True,"BTC: a two-day dip inside a 200-day uptrend, and the mirror image; long or cash"
+ts-BTC-rev7-ls,"One coin, one rule",True,BTC: against the last 7 days; long or short
+ts-BTC-rev7-long,"One coin, one rule",True,BTC: against the last 7 days; long or cash
+ts-BTC-fade-ls,"One coin, one rule",True,BTC: against an unusually large day; long or short
+ts-BTC-fade-long,"One coin, one rule",True,BTC: against an unusually large day; long or cash
+ts-BTC-follow-ls,"One coin, one rule",True,"BTC: with an unusually large day, for five days; long or short"
+ts-BTC-follow-long,"One coin, one rule",True,"BTC: with an unusually large day, for five days; long or cash"
+ts-BTC-quiet-ls,"One coin, one rule",True,"BTC: long when calmer than usual, short when wilder; long or short"
+ts-BTC-grid-ls,"One coin, one rule",True,"BTC: 30 trend rules at once, smaller when prices are wild; long or short"
+ts-BTC-grid-long,"One coin, one rule",True,"BTC: 30 trend rules at once, smaller when prices are wild; long or cash"
+ts-BTC-dip-long,"One coin, one rule",True,"BTC: buy 25% under the 90-day high, sell 5% under it"
+ts-BTC-sized-long,"One coin, one rule",True,"BTC: always held, sized to 30% swings a year"
+ts-BTC-weekend-long,"One coin, one rule",True,BTC: held over weekends only
+ts-BTC-weekdays-long,"One coin, one rule",True,BTC: held on weekdays only
+ts-BTC-turn-long,"One coin, one rule",True,BTC: held around the turn of the month only
+ts-ETH-ma50-ls,"One coin, one rule",True,ETH: above or below its 50-day average; long or short
+ts-ETH-ma200-ls,"One coin, one rule",True,ETH: above or below its 200-day average; long or short
+ts-ETH-cross-ls,"One coin, one rule",True,ETH: 20-day average against the 100-day average; long or short
+ts-ETH-break20-ls,"One coin, one rule",True,"ETH: new 20-day highs and lows, out at the 10-day ones; long or short"
+ts-ETH-break55-ls,"One coin, one rule",True,"ETH: new 55-day highs and lows, out at the 27-day ones; long or short"
+ts-ETH-mom7-ls,"One coin, one rule",True,ETH: direction of the last 7 days; long or short
+ts-ETH-mom30-ls,"One coin, one rule",True,ETH: direction of the last 30 days; long or short
+ts-ETH-mom90-ls,"One coin, one rule",True,ETH: direction of the last 90 days; long or short
+ts-ETH-mom365-ls,"One coin, one rule",True,ETH: direction of the last year; long or short
+ts-ETH-macd-ls,"One coin, one rule",True,ETH: MACD against its signal line; long or short
+ts-ETH-slope-ls,"One coin, one rule",True,ETH: a 60-day trend line that fits; long or short
+ts-ETH-high-ls,"One coin, one rule",True,"ETH: near its yearly high, or under half of it; long or short"
+ts-ETH-clean-ls,"One coin, one rule",True,ETH: ten days that mostly went one way; long or short
+ts-ETH-speed-ls,"One coin, one rule",True,ETH: a month's move that is speeding up; long or short
+ts-ETH-boll-ls,"One coin, one rule",True,ETH: back to the 20-day average after a two-sigma stretch; long or short
+ts-ETH-rsi14-ls,"One coin, one rule",True,"ETH: RSI(14) under 30 or over 70, until 50; long or short"
+ts-ETH-rsi2-ls,"One coin, one rule",True,"ETH: a two-day dip inside a 200-day uptrend, and the mirror image; long or short"
+ts-ETH-rev7-ls,"One coin, one rule",True,ETH: against the last 7 days; long or short
+ts-ETH-fade-ls,"One coin, one rule",True,ETH: against an unusually large day; long or short
+ts-ETH-follow-ls,"One coin, one rule",True,"ETH: with an unusually large day, for five days; long or short"
+ts-ETH-quiet-ls,"One coin, one rule",True,"ETH: long when calmer than usual, short when wilder; long or short"
+ts-ETH-grid-ls,"One coin, one rule",True,"ETH: 30 trend rules at once, smaller when prices are wild; long or short"
+ts-ETH-dip-long,"One coin, one rule",True,"ETH: buy 25% under the 90-day high, sell 5% under it"
+ts-ETH-sized-long,"One coin, one rule",True,"ETH: always held, sized to 30% swings a year"
+ts-ETH-weekend-long,"One coin, one rule",True,ETH: held over weekends only
+ts-ETH-weekdays-long,"One coin, one rule",True,ETH: held on weekdays only
+ts-ETH-turn-long,"One coin, one rule",True,ETH: held around the turn of the month only
+ts-SOL-ma50-ls,"One coin, one rule",True,SOL: above or below its 50-day average; long or short
+ts-SOL-ma200-ls,"One coin, one rule",True,SOL: above or below its 200-day average; long or short
+ts-SOL-cross-ls,"One coin, one rule",True,SOL: 20-day average against the 100-day average; long or short
+ts-SOL-break20-ls,"One coin, one rule",True,"SOL: new 20-day highs and lows, out at the 10-day ones; long or short"
+ts-SOL-break55-ls,"One coin, one rule",True,"SOL: new 55-day highs and lows, out at the 27-day ones; long or short"
+ts-SOL-mom7-ls,"One coin, one rule",True,SOL: direction of the last 7 days; long or short
+ts-SOL-mom30-ls,"One coin, one rule",True,SOL: direction of the last 30 days; long or short
+ts-SOL-mom90-ls,"One coin, one rule",True,SOL: direction of the last 90 days; long or short
+ts-SOL-mom365-ls,"One coin, one rule",True,SOL: direction of the last year; long or short
+ts-SOL-macd-ls,"One coin, one rule",True,SOL: MACD against its signal line; long or short
+ts-SOL-slope-ls,"One coin, one rule",True,SOL: a 60-day trend line that fits; long or short
+ts-SOL-high-ls,"One coin, one rule",True,"SOL: near its yearly high, or under half of it; long or short"
+ts-SOL-clean-ls,"One coin, one rule",True,SOL: ten days that mostly went one way; long or short
+ts-SOL-speed-ls,"One coin, one rule",True,SOL: a month's move that is speeding up; long or short
+ts-SOL-boll-ls,"One coin, one rule",True,SOL: back to the 20-day average after a two-sigma stretch; long or short
+ts-SOL-rsi14-ls,"One coin, one rule",True,"SOL: RSI(14) under 30 or over 70, until 50; long or short"
+ts-SOL-rsi2-ls,"One coin, one rule",True,"SOL: a two-day dip inside a 200-day uptrend, and the mirror image; long or short"
+ts-SOL-rev7-ls,"One coin, one rule",True,SOL: against the last 7 days; long or short
+ts-SOL-fade-ls,"One coin, one rule",True,SOL: against an unusually large day; long or short
+ts-SOL-follow-ls,"One coin, one rule",True,"SOL: with an unusually large day, for five days; long or short"
+ts-SOL-quiet-ls,"One coin, one rule",True,"SOL: long when calmer than usual, short when wilder; long or short"
+ts-SOL-grid-ls,"One coin, one rule",True,"SOL: 30 trend rules at once, smaller when prices are wild; long or short"
+ts-XRP-ma50-ls,"One coin, one rule",True,XRP: above or below its 50-day average; long or short
+ts-XRP-ma200-ls,"One coin, one rule",True,XRP: above or below its 200-day average; long or short
+ts-XRP-cross-ls,"One coin, one rule",True,XRP: 20-day average against the 100-day average; long or short
+ts-XRP-break20-ls,"One coin, one rule",True,"XRP: new 20-day highs and lows, out at the 10-day ones; long or short"
+ts-XRP-break55-ls,"One coin, one rule",True,"XRP: new 55-day highs and lows, out at the 27-day ones; long or short"
+ts-XRP-mom7-ls,"One coin, one rule",True,XRP: direction of the last 7 days; long or short
+ts-XRP-mom30-ls,"One coin, one rule",True,XRP: direction of the last 30 days; long or short
+ts-XRP-mom90-ls,"One coin, one rule",True,XRP: direction of the last 90 days; long or short
+ts-XRP-mom365-ls,"One coin, one rule",True,XRP: direction of the last year; long or short
+ts-XRP-macd-ls,"One coin, one rule",True,XRP: MACD against its signal line; long or short
+ts-XRP-slope-ls,"One coin, one rule",True,XRP: a 60-day trend line that fits; long or short
+ts-XRP-high-ls,"One coin, one rule",True,"XRP: near its yearly high, or under half of it; long or short"
+ts-XRP-clean-ls,"One coin, one rule",True,XRP: ten days that mostly went one way; long or short
+ts-XRP-speed-ls,"One coin, one rule",True,XRP: a month's move that is speeding up; long or short
+ts-XRP-boll-ls,"One coin, one rule",True,XRP: back to the 20-day average after a two-sigma stretch; long or short
+ts-XRP-rsi14-ls,"One coin, one rule",True,"XRP: RSI(14) under 30 or over 70, until 50; long or short"
+ts-XRP-rsi2-ls,"One coin, one rule",True,"XRP: a two-day dip inside a 200-day uptrend, and the mirror image; long or short"
+ts-XRP-rev7-ls,"One coin, one rule",True,XRP: against the last 7 days; long or short
+ts-XRP-fade-ls,"One coin, one rule",True,XRP: against an unusually large day; long or short
+ts-XRP-follow-ls,"One coin, one rule",True,"XRP: with an unusually large day, for five days; long or short"
+ts-XRP-quiet-ls,"One coin, one rule",True,"XRP: long when calmer than usual, short when wilder; long or short"
+ts-XRP-grid-ls,"One coin, one rule",True,"XRP: 30 trend rules at once, smaller when prices are wild; long or short"
+ts-ALL-ma50-ls,"One coin, one rule",True,"23 coins, each by its own signal: above or below its 50-day average; long or short"
+ts-ALL-ma50-long,"One coin, one rule",True,"23 coins, each by its own signal: above or below its 50-day average; long or cash"
+ts-ALL-ma200-ls,"One coin, one rule",True,"23 coins, each by its own signal: above or below its 200-day average; long or short"
+ts-ALL-ma200-long,"One coin, one rule",True,"23 coins, each by its own signal: above or below its 200-day average; long or cash"
+ts-ALL-cross-ls,"One coin, one rule",True,"23 coins, each by its own signal: 20-day average against the 100-day average; long or short"
+ts-ALL-cross-long,"One coin, one rule",True,"23 coins, each by its own signal: 20-day average against the 100-day average; long or cash"
+ts-ALL-break20-ls,"One coin, one rule",True,"23 coins, each by its own signal: new 20-day highs and lows, out at the 10-day ones; long or short"
+ts-ALL-break20-long,"One coin, one rule",True,"23 coins, each by its own signal: new 20-day highs and lows, out at the 10-day ones; long or cash"
+ts-ALL-break55-ls,"One coin, one rule",True,"23 coins, each by its own signal: new 55-day highs and lows, out at the 27-day ones; long or short"
+ts-ALL-break55-long,"One coin, one rule",True,"23 coins, each by its own signal: new 55-day highs and lows, out at the 27-day ones; long or cash"
+ts-ALL-mom7-ls,"One coin, one rule",True,"23 coins, each by its own signal: direction of the last 7 days; long or short"
+ts-ALL-mom7-long,"One coin, one rule",True,"23 coins, each by its own signal: direction of the last 7 days; long or cash"
+ts-ALL-mom30-ls,"One coin, one rule",True,"23 coins, each by its own signal: direction of the last 30 days; long or short"
+ts-ALL-mom30-long,"One coin, one rule",True,"23 coins, each by its own signal: direction of the last 30 days; long or cash"
+ts-ALL-mom90-ls,"One coin, one rule",True,"23 coins, each by its own signal: direction of the last 90 days; long or short"
+ts-ALL-mom90-long,"One coin, one rule",True,"23 coins, each by its own signal: direction of the last 90 days; long or cash"
+ts-ALL-mom365-ls,"One coin, one rule",True,"23 coins, each by its own signal: direction of the last year; long or short"
+ts-ALL-mom365-long,"One coin, one rule",True,"23 coins, each by its own signal: direction of the last year; long or cash"
+ts-ALL-macd-ls,"One coin, one rule",True,"23 coins, each by its own signal: MACD against its signal line; long or short"
+ts-ALL-macd-long,"One coin, one rule",True,"23 coins, each by its own signal: MACD against its signal line; long or cash"
+ts-ALL-slope-ls,"One coin, one rule",True,"23 coins, each by its own signal: a 60-day trend line that fits; long or short"
+ts-ALL-slope-long,"One coin, one rule",True,"23 coins, each by its own signal: a 60-day trend line that fits; long or cash"
+ts-ALL-high-ls,"One coin, one rule",True,"23 coins, each by its own signal: near its yearly high, or under half of it; long or short"
+ts-ALL-high-long,"One coin, one rule",True,"23 coins, each by its own signal: near its yearly high, or under half of it; long or cash"
+ts-ALL-clean-ls,"One coin, one rule",True,"23 coins, each by its own signal: ten days that mostly went one way; long or short"
+ts-ALL-clean-long,"One coin, one rule",True,"23 coins, each by its own signal: ten days that mostly went one way; long or cash"
+ts-ALL-speed-ls,"One coin, one rule",True,"23 coins, each by its own signal: a month's move that is speeding up; long or short"
+ts-ALL-speed-long,"One coin, one rule",True,"23 coins, each by its own signal: a month's move that is speeding up; long or cash"
+ts-ALL-boll-ls,"One coin, one rule",True,"23 coins, each by its own signal: back to the 20-day average after a two-sigma stretch; long or short"
+ts-ALL-boll-long,"One coin, one rule",True,"23 coins, each by its own signal: back to the 20-day average after a two-sigma stretch; long or cash"
+ts-ALL-rsi14-ls,"One coin, one rule",True,"23 coins, each by its own signal: RSI(14) under 30 or over 70, until 50; long or short"
+ts-ALL-rsi14-long,"One coin, one rule",True,"23 coins, each by its own signal: RSI(14) under 30 or over 70, until 50; long or cash"
+ts-ALL-rsi2-ls,"One coin, one rule",True,"23 coins, each by its own signal: a two-day dip inside a 200-day uptrend, and the mirror image; long or short"
+ts-ALL-rsi2-long,"One coin, one rule",True,"23 coins, each by its own signal: a two-day dip inside a 200-day uptrend, and the mirror image; long or cash"
+ts-ALL-rev7-ls,"One coin, one rule",True,"23 coins, each by its own signal: against the last 7 days; long or short"
+ts-ALL-rev7-long,"One coin, one rule",True,"23 coins, each by its own signal: against the last 7 days; long or cash"
+ts-ALL-fade-ls,"One coin, one rule",True,"23 coins, each by its own signal: against an unusually large day; long or short"
+ts-ALL-fade-long,"One coin, one rule",True,"23 coins, each by its own signal: against an unusually large day; long or cash"
+ts-ALL-follow-ls,"One coin, one rule",True,"23 coins, each by its own signal: with an unusually large day, for five days; long or short"
+ts-ALL-follow-long,"One coin, one rule",True,"23 coins, each by its own signal: with an unusually large day, for five days; long or cash"
+ts-ALL-quiet-ls,"One coin, one rule",True,"23 coins, each by its own signal: long when calmer than usual, short when wilder; long or short"
+ts-ALL-grid-ls,"One coin, one rule",True,"23 coins, each by its own signal: 30 trend rules at once, smaller when prices are wild; long or short"
+ts-ALL-grid-long,"One coin, one rule",True,"23 coins, each by its own signal: 30 trend rules at once, smaller when prices are wild; long or cash"
+ts-ALL-dip-long,"One coin, one rule",True,"23 coins, each by its own signal: buy 25% under the 90-day high, sell 5% under it"
+ts-ALL-sized-long,"One coin, one rule",True,"23 coins, each by its own signal: always held, sized to 30% swings a year"
+ts-ALL-weekend-long,"One coin, one rule",True,"23 coins, each by its own signal: held over weekends only"
+ts-ALL-weekdays-long,"One coin, one rule",True,"23 coins, each by its own signal: held on weekdays only"
+ts-ALL-turn-long,"One coin, one rule",True,"23 coins, each by its own signal: held around the turn of the month only"
+xs-mom7-ls,Coins against each other,True,"Buy the 5 futures with the strongest last 7 days, sell the 5 at the other end, weekly"
+xs-mom7-long,Coins against each other,True,"Hold the 5 futures with the strongest last 7 days, weekly, while Bitcoin is above its 100-day average"
+xs-mom7-coins,Coins against each other,True,"Buy the 10 Coinbase coins with the strongest last 7 days, monthly, while Bitcoin is above its 100-day average"
+xs-mom30-ls,Coins against each other,True,"Buy the 5 futures with the strongest last 30 days, sell the 5 at the other end, weekly"
+xs-mom30-long,Coins against each other,True,"Hold the 5 futures with the strongest last 30 days, weekly, while Bitcoin is above its 100-day average"
+xs-mom30-coins,Coins against each other,True,"Buy the 10 Coinbase coins with the strongest last 30 days, monthly, while Bitcoin is above its 100-day average"
+xs-mom90-ls,Coins against each other,True,"Buy the 5 futures with the strongest last 90 days, sell the 5 at the other end, weekly"
+xs-mom90-long,Coins against each other,True,"Hold the 5 futures with the strongest last 90 days, weekly, while Bitcoin is above its 100-day average"
+xs-mom90-coins,Coins against each other,True,"Buy the 10 Coinbase coins with the strongest last 90 days, monthly, while Bitcoin is above its 100-day average"
+xs-mom180-ls,Coins against each other,True,"Buy the 5 futures with the strongest last 180 days, sell the 5 at the other end, weekly"
+xs-mom180-long,Coins against each other,True,"Hold the 5 futures with the strongest last 180 days, weekly, while Bitcoin is above its 100-day average"
+xs-mom180-coins,Coins against each other,True,"Buy the 10 Coinbase coins with the strongest last 180 days, monthly, while Bitcoin is above its 100-day average"
+xs-skip-ls,Coins against each other,True,"Buy the 5 futures with the strongest 90 days, leaving out the last 7, sell the 5 at the other end, weekly"
+xs-skip-long,Coins against each other,True,"Hold the 5 futures with the strongest 90 days, leaving out the last 7, weekly, while Bitcoin is above its 100-day average"
+xs-skip-coins,Coins against each other,True,"Buy the 10 Coinbase coins with the strongest 90 days, leaving out the last 7, monthly, while Bitcoin is above its 100-day average"
+xs-rev1-ls,Coins against each other,True,"Buy the 5 futures with the weakest last day, sell the 5 at the other end, weekly"
+xs-rev1-long,Coins against each other,True,"Hold the 5 futures with the weakest last day, weekly, while Bitcoin is above its 100-day average"
+xs-rev1-coins,Coins against each other,True,"Buy the 10 Coinbase coins with the weakest last day, monthly, while Bitcoin is above its 100-day average"
+xs-rev3-ls,Coins against each other,True,"Buy the 5 futures with the weakest last 3 days, sell the 5 at the other end, weekly"
+xs-rev3-long,Coins against each other,True,"Hold the 5 futures with the weakest last 3 days, weekly, while Bitcoin is above its 100-day average"
+xs-rev3-coins,Coins against each other,True,"Buy the 10 Coinbase coins with the weakest last 3 days, monthly, while Bitcoin is above its 100-day average"
+xs-rev7-ls,Coins against each other,True,"Buy the 5 futures with the weakest last 7 days, sell the 5 at the other end, weekly"
+xs-rev7-long,Coins against each other,True,"Hold the 5 futures with the weakest last 7 days, weekly, while Bitcoin is above its 100-day average"
+xs-rev7-coins,Coins against each other,True,"Buy the 10 Coinbase coins with the weakest last 7 days, monthly, while Bitcoin is above its 100-day average"
+xs-calm-ls,Coins against each other,True,"Buy the 5 futures with the calmest last 30 days, sell the 5 at the other end, weekly"
+xs-calm-long,Coins against each other,True,"Hold the 5 futures with the calmest last 30 days, weekly, while Bitcoin is above its 100-day average"
+xs-calm-coins,Coins against each other,True,"Buy the 10 Coinbase coins with the calmest last 30 days, monthly, while Bitcoin is above its 100-day average"
+xs-nolottery-ls,Coins against each other,True,"Buy the 5 futures with the smallest best day of the last 30, sell the 5 at the other end, weekly"
+xs-nolottery-long,Coins against each other,True,"Hold the 5 futures with the smallest best day of the last 30, weekly, while Bitcoin is above its 100-day average"
+xs-nolottery-coins,Coins against each other,True,"Buy the 10 Coinbase coins with the smallest best day of the last 30, monthly, while Bitcoin is above its 100-day average"
+xs-volume-ls,Coins against each other,True,"Buy the 5 futures with the trading volume growing fastest, sell the 5 at the other end, weekly"
+xs-volume-long,Coins against each other,True,"Hold the 5 futures with the trading volume growing fastest, weekly, while Bitcoin is above its 100-day average"
+xs-volume-coins,Coins against each other,True,"Buy the 10 Coinbase coins with the trading volume growing fastest, monthly, while Bitcoin is above its 100-day average"
+xs-small-ls,Coins against each other,True,"Buy the 5 futures with the least traded, sell the 5 at the other end, weekly"
+xs-small-long,Coins against each other,True,"Hold the 5 futures with the least traded, weekly, while Bitcoin is above its 100-day average"
+xs-small-coins,Coins against each other,True,"Buy the 10 Coinbase coins with the least traded, monthly, while Bitcoin is above its 100-day average"
+xs-nearhigh-ls,Coins against each other,True,"Buy the 5 futures with the closest to the 90-day high, sell the 5 at the other end, weekly"
+xs-nearhigh-long,Coins against each other,True,"Hold the 5 futures with the closest to the 90-day high, weekly, while Bitcoin is above its 100-day average"
+xs-nearhigh-coins,Coins against each other,True,"Buy the 10 Coinbase coins with the closest to the 90-day high, monthly, while Bitcoin is above its 100-day average"
+xs-lowbeta-ls,Coins against each other,True,"Buy the 5 futures with the moves least with Bitcoin, sell the 5 at the other end, weekly"
+xs-lowbeta-long,Coins against each other,True,"Hold the 5 futures with the moves least with Bitcoin, weekly, while Bitcoin is above its 100-day average"
+xs-lowbeta-coins,Coins against each other,True,"Buy the 10 Coinbase coins with the moves least with Bitcoin, monthly, while Bitcoin is above its 100-day average"
+xs-own-ls,Coins against each other,True,"Buy the 5 futures with the strongest 30 days after taking out Bitcoin's part, sell the 5 at the other end, weekly"
+xs-own-long,Coins against each other,True,"Hold the 5 futures with the strongest 30 days after taking out Bitcoin's part, weekly, while Bitcoin is above its 100-day average"
+xs-own-coins,Coins against each other,True,"Buy the 10 Coinbase coins with the strongest 30 days after taking out Bitcoin's part, monthly, while Bitcoin is above its 100-day average"
+xs-skew-ls,Coins against each other,True,"Buy the 5 futures with the fewest lopsided jumps up, sell the 5 at the other end, weekly"
+xs-skew-long,Coins against each other,True,"Hold the 5 futures with the fewest lopsided jumps up, weekly, while Bitcoin is above its 100-day average"
+xs-skew-coins,Coins against each other,True,"Buy the 10 Coinbase coins with the fewest lopsided jumps up, monthly, while Bitcoin is above its 100-day average"
+xs-speedup-ls,Coins against each other,True,"Buy the 5 futures with the last month faster than the quarter, sell the 5 at the other end, weekly"
+xs-speedup-long,Coins against each other,True,"Hold the 5 futures with the last month faster than the quarter, weekly, while Bitcoin is above its 100-day average"
+xs-speedup-coins,Coins against each other,True,"Buy the 10 Coinbase coins with the last month faster than the quarter, monthly, while Bitcoin is above its 100-day average"
+xs-steady-ls,Coins against each other,True,"Buy the 5 futures with the most up days in the last 30, sell the 5 at the other end, weekly"
+xs-steady-long,Coins against each other,True,"Hold the 5 futures with the most up days in the last 30, weekly, while Bitcoin is above its 100-day average"
+xs-steady-coins,Coins against each other,True,"Buy the 10 Coinbase coins with the most up days in the last 30, monthly, while Bitcoin is above its 100-day average"
+xs-smooth-ls,Coins against each other,True,"Buy the 5 futures with the strongest 30 days for its swings, sell the 5 at the other end, weekly"
+xs-smooth-long,Coins against each other,True,"Hold the 5 futures with the strongest 30 days for its swings, weekly, while Bitcoin is above its 100-day average"
+xs-smooth-coins,Coins against each other,True,"Buy the 10 Coinbase coins with the strongest 30 days for its swings, monthly, while Bitcoin is above its 100-day average"
+xs-mix-ls,Coins against each other,True,"Buy the 5 futures with the strength, calm and nearness to the high together, sell the 5 at the other end, weekly"
+xs-mix-long,Coins against each other,True,"Hold the 5 futures with the strength, calm and nearness to the high together, weekly, while Bitcoin is above its 100-day average"
+xs-mix-coins,Coins against each other,True,"Buy the 10 Coinbase coins with the strength, calm and nearness to the high together, monthly, while Bitcoin is above its 100-day average"
+pair-ETH-BTC-trend,Pairs,True,"ETH against BTC, with the 60-day direction of their ratio"
+pair-ETH-BTC-back,Pairs,True,"ETH against BTC, back to normal after their ratio stretches 1.5 sigma"
+pair-SOL-ETH-trend,Pairs,True,"SOL against ETH, with the 60-day direction of their ratio"
+pair-SOL-ETH-back,Pairs,True,"SOL against ETH, back to normal after their ratio stretches 1.5 sigma"
+pair-SOL-BTC-trend,Pairs,True,"SOL against BTC, with the 60-day direction of their ratio"
+pair-SOL-BTC-back,Pairs,True,"SOL against BTC, back to normal after their ratio stretches 1.5 sigma"
+pair-XRP-BTC-trend,Pairs,True,"XRP against BTC, with the 60-day direction of their ratio"
+pair-XRP-BTC-back,Pairs,True,"XRP against BTC, back to normal after their ratio stretches 1.5 sigma"
+pair-LTC-BTC-trend,Pairs,True,"LTC against BTC, with the 60-day direction of their ratio"
+pair-LTC-BTC-back,Pairs,True,"LTC against BTC, back to normal after their ratio stretches 1.5 sigma"
+pair-BCH-BTC-trend,Pairs,True,"BCH against BTC, with the 60-day direction of their ratio"
+pair-BCH-BTC-back,Pairs,True,"BCH against BTC, back to normal after their ratio stretches 1.5 sigma"
+pair-ZEC-BTC-trend,Pairs,True,"ZEC against BTC, with the 60-day direction of their ratio"
+pair-ZEC-BTC-back,Pairs,True,"ZEC against BTC, back to normal after their ratio stretches 1.5 sigma"
+pair-XLM-XRP-trend,Pairs,True,"XLM against XRP, with the 60-day direction of their ratio"
+pair-XLM-XRP-back,Pairs,True,"XLM against XRP, back to normal after their ratio stretches 1.5 sigma"
+pair-SUI-SOL-trend,Pairs,True,"SUI against SOL, with the 60-day direction of their ratio"
+pair-SUI-SOL-back,Pairs,True,"SUI against SOL, back to normal after their ratio stretches 1.5 sigma"
+pair-AAVE-ETH-trend,Pairs,True,"AAVE against ETH, with the 60-day direction of their ratio"
+pair-AAVE-ETH-back,Pairs,True,"AAVE against ETH, back to normal after their ratio stretches 1.5 sigma"
+pair-LINK-ETH-trend,Pairs,True,"LINK against ETH, with the 60-day direction of their ratio"
+pair-LINK-ETH-back,Pairs,True,"LINK against ETH, back to normal after their ratio stretches 1.5 sigma"
+pair-DOGE-BTC-trend,Pairs,True,"DOGE against BTC, with the 60-day direction of their ratio"
+pair-DOGE-BTC-back,Pairs,True,"DOGE against BTC, back to normal after their ratio stretches 1.5 sigma"
+carry-BTC,Funding,True,"Hold BTC and sell the same amount of its future, to collect the funding"
+carry-ETH,Funding,True,"Hold ETH and sell the same amount of its future, to collect the funding"
+carry-SOL,Funding,True,"Hold SOL and sell the same amount of its future, to collect the funding"
+carry-XRP,Funding,True,"Hold XRP and sell the same amount of its future, to collect the funding"
+carry-top5,Funding,True,"The same with the 5 coins that paid most in the last 7 readings, monthly"
+carry-rank,Funding,True,"Buy the 5 futures with the lowest funding, sell the 5 with the highest, weekly"
+macro-nasdaq-BTC,Crypto steered by other markets,True,"Long Bitcoin while the Nasdaq 100 fund is above its 100-day average, otherwise cash"
+macro-nasdaq-BTCls,Crypto steered by other markets,True,"Long Bitcoin while the Nasdaq 100 fund is above its 100-day average, otherwise short"
+macro-nasdaq-ETH,Crypto steered by other markets,True,"Long Ether while the Nasdaq 100 fund is above its 100-day average, otherwise cash"
+macro-dollar-BTC,Crypto steered by other markets,True,"Long Bitcoin while the dollar is below its 50-day average, otherwise cash"
+macro-dollar-BTCls,Crypto steered by other markets,True,"Long Bitcoin while the dollar is below its 50-day average, otherwise short"
+macro-dollar-ETH,Crypto steered by other markets,True,"Long Ether while the dollar is below its 50-day average, otherwise cash"
+macro-gold-BTC,Crypto steered by other markets,True,"Long Bitcoin while gold is above its 100-day average, otherwise cash"
+macro-gold-BTCls,Crypto steered by other markets,True,"Long Bitcoin while gold is above its 100-day average, otherwise short"
+macro-gold-ETH,Crypto steered by other markets,True,"Long Ether while gold is above its 100-day average, otherwise cash"
+macro-calmvix-BTC,Crypto steered by other markets,True,"Long Bitcoin while the stock fear gauge (VIX) is under 20, otherwise cash"
+macro-calmvix-BTCls,Crypto steered by other markets,True,"Long Bitcoin while the stock fear gauge (VIX) is under 20, otherwise short"
+macro-calmvix-ETH,Crypto steered by other markets,True,"Long Ether while the stock fear gauge (VIX) is under 20, otherwise cash"
+macro-vixfall-BTC,Crypto steered by other markets,True,"Long Bitcoin while the VIX is below its 50-day average, otherwise cash"
+macro-vixfall-BTCls,Crypto steered by other markets,True,"Long Bitcoin while the VIX is below its 50-day average, otherwise short"
+macro-vixfall-ETH,Crypto steered by other markets,True,"Long Ether while the VIX is below its 50-day average, otherwise cash"
+macro-bonds-BTC,Crypto steered by other markets,True,"Long Bitcoin while government bonds rose over 60 days, otherwise cash"
+macro-bonds-BTCls,Crypto steered by other markets,True,"Long Bitcoin while government bonds rose over 60 days, otherwise short"
+macro-bonds-ETH,Crypto steered by other markets,True,"Long Ether while government bonds rose over 60 days, otherwise cash"
+macro-credit-BTC,Crypto steered by other markets,True,"Long Bitcoin while risky bonds beat safe ones, against the 50-day average, otherwise cash"
+macro-credit-BTCls,Crypto steered by other markets,True,"Long Bitcoin while risky bonds beat safe ones, against the 50-day average, otherwise short"
+macro-credit-ETH,Crypto steered by other markets,True,"Long Ether while risky bonds beat safe ones, against the 50-day average, otherwise cash"
+macro-coinbase-BTC,Crypto steered by other markets,True,"Long Bitcoin while Coinbase's stock beats Bitcoin, against the 50-day average, otherwise cash"
+macro-coinbase-BTCls,Crypto steered by other markets,True,"Long Bitcoin while Coinbase's stock beats Bitcoin, against the 50-day average, otherwise short"
+macro-coinbase-ETH,Crypto steered by other markets,True,"Long Ether while Coinbase's stock beats Bitcoin, against the 50-day average, otherwise cash"
+macro-smallcaps-BTC,Crypto steered by other markets,True,"Long Bitcoin while small US companies beat large ones, against the 50-day average, otherwise cash"
+macro-smallcaps-BTCls,Crypto steered by other markets,True,"Long Bitcoin while small US companies beat large ones, against the 50-day average, otherwise short"
+macro-smallcaps-ETH,Crypto steered by other markets,True,"Long Ether while small US companies beat large ones, against the 50-day average, otherwise cash"
+macro-alts-BTC,Crypto steered by other markets,True,"Long Bitcoin while Ether beats Bitcoin, against the 60-day average, otherwise cash"
+macro-alts-BTCls,Crypto steered by other markets,True,"Long Bitcoin while Ether beats Bitcoin, against the 60-day average, otherwise short"
+macro-alts-ETH,Crypto steered by other markets,True,"Long Ether while Ether beats Bitcoin, against the 60-day average, otherwise cash"
+cs-COIN-trend,Crypto stocks,True,COIN while above its 50-day average
+cs-COIN-dip,Crypto stocks,True,COIN after a two-day dip inside a 200-day uptrend
+cs-MSTR-trend,Crypto stocks,True,MSTR while above its 50-day average
+cs-MSTR-dip,Crypto stocks,True,MSTR after a two-day dip inside a 200-day uptrend
+cs-MARA-trend,Crypto stocks,True,MARA while above its 50-day average
+cs-MARA-dip,Crypto stocks,True,MARA after a two-day dip inside a 200-day uptrend
+cs-HOOD-trend,Crypto stocks,True,HOOD while above its 50-day average
+cs-HOOD-dip,Crypto stocks,True,HOOD after a two-day dip inside a 200-day uptrend
+cs-basket-trend,Crypto stocks,True,"Six crypto stocks, each held while above its 50-day average"
+cs-top2,Crypto stocks,True,"The two crypto stocks with the strongest 60 days, monthly"
+cs-weak2,Crypto stocks,True,"The two crypto stocks with the weakest week, weekly"
+cs-btc-basket,Crypto stocks,True,Six crypto stocks while Bitcoin is above its 50-day average
+cs-btc-MSTR,Crypto stocks,True,MSTR while Bitcoin is above its 50-day average
+cs-btc-BITX,Crypto stocks,True,The twice-Bitcoin fund BITX while Bitcoin is above its 50-day average
+cs-btc-BITX-half,Crypto stocks,True,The same with half the account
+cs-MSTR-BTC-back,Crypto stocks,True,"MSTR against Bitcoin, back to normal after a stretch"
+cs-MSTR-BTC-trend,Crypto stocks,True,"MSTR against Bitcoin, with the 60-day direction"
+cs-COIN-BTC-back,Crypto stocks,True,"COIN against Bitcoin, back to normal after a stretch"
+cs-COIN-BTC-trend,Crypto stocks,True,"COIN against Bitcoin, with the 60-day direction"
+cs-MARA-BTC-back,Crypto stocks,True,"MARA against Bitcoin, back to normal after a stretch"
+cs-MARA-BTC-trend,Crypto stocks,True,"MARA against Bitcoin, with the 60-day direction"
+mix-risk,Crypto next to gold and stocks,True,"Bitcoin, gold and the Nasdaq 100, equal risk, monthly"
+mix-btc-gold,Crypto next to gold and stocks,True,"Whichever of Bitcoin and gold rose more in 90 days, monthly"
+mix-btc-else-gold,Crypto next to gold and stocks,True,"Bitcoin above its 100-day average, otherwise gold"
+mix-btc-else-qqq,Crypto next to gold and stocks,True,"Bitcoin above its 100-day average, otherwise the Nasdaq 100"
+mix-three,Crypto next to gold and stocks,True,"The best of Bitcoin, Ether, gold, Nasdaq 100 and bonds over 60 days, monthly"
+mix-9010,Crypto next to gold and stocks,True,"90% in short bonds and 10% in Bitcoin, monthly"
+mix-barbell,Crypto next to gold and stocks,True,"Half gold, half Bitcoin, sized to equal risk"
+fund-SPY-ma200,Funds,True,"SPY while above its 200-day average, weekly"
+fund-QQQ-ma200,Funds,True,"QQQ while above its 200-day average, weekly"
+fund-IWM-ma200,Funds,True,"IWM while above its 200-day average, weekly"
+fund-EEM-ma200,Funds,True,"EEM while above its 200-day average, weekly"
+fund-GLD-ma200,Funds,True,"GLD while above its 200-day average, weekly"
+fund-SLV-ma200,Funds,True,"SLV while above its 200-day average, weekly"
+fund-USO-ma200,Funds,True,"USO while above its 200-day average, weekly"
+fund-TLT-ma200,Funds,True,"TLT while above its 200-day average, weekly"
+fund-SMH-ma200,Funds,True,"SMH while above its 200-day average, weekly"
+fund-SPY-dip,Funds,True,SPY after a two-day dip inside a 200-day uptrend
+fund-QQQ-dip,Funds,True,QQQ after a two-day dip inside a 200-day uptrend
+fund-IWM-dip,Funds,True,IWM after a two-day dip inside a 200-day uptrend
+fund-SMH-dip,Funds,True,SMH after a two-day dip inside a 200-day uptrend
+fund-XLE-dip,Funds,True,XLE after a two-day dip inside a 200-day uptrend
+fund-GLD-dip,Funds,True,GLD after a two-day dip inside a 200-day uptrend
+fund-SPY-boll,Funds,True,"SPY long or short, back to the 20-day average after a two-sigma stretch"
+fund-QQQ-boll,Funds,True,"QQQ long or short, back to the 20-day average after a two-sigma stretch"
+fund-TLT-boll,Funds,True,"TLT long or short, back to the 20-day average after a two-sigma stretch"
+fund-GLD-boll,Funds,True,"GLD long or short, back to the 20-day average after a two-sigma stretch"
+fund-SPY-turn,Funds,True,SPY around the turn of the month only
+fund-QQQ-turn,Funds,True,QQQ around the turn of the month only
+fund-IWM-turn,Funds,True,IWM around the turn of the month only
+fund-six-ls,Funds,True,"Gold, silver, oil, commodities, the dollar and bonds, each with its 12-month direction, weekly"
+fund-TQQQ-ma200,Funds,True,The triple Nasdaq fund TQQQ while the Nasdaq 100 is above its 200-day average
+fund-UPRO-ma200,Funds,True,The triple S&P fund UPRO while the S&P 500 is above its 200-day average
+fund-TQQQ-calm,Funds,True,"TQQQ while the VIX is under 20, otherwise cash"
+fund-UPRO-TMF,Funds,True,"55% triple stocks, 45% triple bonds, monthly"
+fund-SMH-halloween,Funds,True,Chip stocks from November to April only
+fund-vix-relief,Funds,True,The S&P 500 for 20 trading days after the VIX falls back under 25 from above
+fund-credit-qqq,Funds,True,"The Nasdaq 100 while risky bonds beat safe ones, otherwise cash"
+fund-SMH-QQQ-trend,Funds,True,"SMH against QQQ, with the 60-day direction of their ratio"
+fund-SMH-QQQ-back,Funds,True,"SMH against QQQ, back to normal after a stretch"
+fund-IWM-QQQ-trend,Funds,True,"IWM against QQQ, with the 60-day direction of their ratio"
+fund-IWM-QQQ-back,Funds,True,"IWM against QQQ, back to normal after a stretch"
+fund-EEM-SPY-trend,Funds,True,"EEM against SPY, with the 60-day direction of their ratio"
+fund-EEM-SPY-back,Funds,True,"EEM against SPY, back to normal after a stretch"
+fund-SLV-GLD-trend,Funds,True,"SLV against GLD, with the 60-day direction of their ratio"
+fund-SLV-GLD-back,Funds,True,"SLV against GLD, back to normal after a stretch"
+fund-XLE-USO-trend,Funds,True,"XLE against USO, with the 60-day direction of their ratio"
+fund-XLE-USO-back,Funds,True,"XLE against USO, back to normal after a stretch"
+rot-sector3,Funds against each other,True,"The 3 US sectors with the strongest 6 months, monthly"
+rot-sector-weak,Funds against each other,True,"The 3 US sectors with the weakest month, monthly"
+rot-sector-calm,Funds against each other,True,"The 3 calmest US sectors, monthly"
+rot-sector-ls,Funds against each other,True,"Buy the 3 strongest US sectors, sell the 3 weakest, by 12 months, monthly"
+rot-style,Funds against each other,True,"The stock style fund (momentum, calm, quality, value) with the strongest 6 months, monthly"
+rot-gem,Funds against each other,True,"US or foreign stocks, whichever had the better year, and bonds when both lag cash (Antonacci)"
+rot-top3,Funds against each other,True,"The 3 strongest of 10 kinds of assets over 6 months, monthly"
+rot-top1,Funds against each other,True,"The single strongest of 10 kinds of assets over 3 months, monthly"
+rot-faber,Funds against each other,True,"Five kinds of assets, each held above its 10-month average (Faber)"
+rot-vaa,Funds against each other,True,"The strongest of US, foreign, emerging stocks and bonds, and safe bonds when any is falling (Keller's VAA)"
+rot-haa,Funds against each other,True,"The 4 strongest of 8 kinds of assets while bonds are rising, otherwise cash (after Keller's HAA)"
+rot-permanent,Funds against each other,True,"A quarter each in stocks, long bonds, gold and short bonds, monthly (Browne)"
+rot-risk,Funds against each other,True,"Stocks, bonds, gold and commodities at equal risk, monthly"
+rot-dips,Funds against each other,True,"The 3 of 10 kinds of assets with the weakest week, weekly"
+hold-BTC,Comparison: just holding,False,"Bitcoin, bought and held"
+hold-ETH,Comparison: just holding,False,"Ether, bought and held"
+hold-SPY,Comparison: just holding,False,"The S&P 500, bought and held"
+hold-QQQ,Comparison: just holding,False,"The Nasdaq 100, bought and held"
+hold-GLD,Comparison: just holding,False,"Gold, bought and held"
+hold-6040,Comparison: just holding,False,"60% stocks, 40% bonds, bought and held, evened out monthly"
+hold-COINS,Comparison: just holding,False,"The 23 coins in equal parts, bought and held, evened out monthly"
+flip-big4-01,Comparison: coin flips,False,"Long or short Bitcoin, Ether, Solana and XRP by a weekly coin flip"
+flip-one-01,Comparison: coin flips,False,Long or short Bitcoin by a weekly coin flip
+flip-big4-02,Comparison: coin flips,False,"Long or short Bitcoin, Ether, Solana and XRP by a weekly coin flip"
+flip-one-02,Comparison: coin flips,False,Long or short Bitcoin by a weekly coin flip
+flip-big4-03,Comparison: coin flips,False,"Long or short Bitcoin, Ether, Solana and XRP by a weekly coin flip"
+flip-one-03,Comparison: coin flips,False,Long or short Bitcoin by a weekly coin flip
+flip-big4-04,Comparison: coin flips,False,"Long or short Bitcoin, Ether, Solana and XRP by a weekly coin flip"
+flip-one-04,Comparison: coin flips,False,Long or short Bitcoin by a weekly coin flip
+flip-big4-05,Comparison: coin flips,False,"Long or short Bitcoin, Ether, Solana and XRP by a weekly coin flip"
+flip-one-05,Comparison: coin flips,False,Long or short Bitcoin by a weekly coin flip
+flip-big4-06,Comparison: coin flips,False,"Long or short Bitcoin, Ether, Solana and XRP by a weekly coin flip"
+flip-one-06,Comparison: coin flips,False,Long or short Bitcoin by a weekly coin flip
+flip-big4-07,Comparison: coin flips,False,"Long or short Bitcoin, Ether, Solana and XRP by a weekly coin flip"
+flip-one-07,Comparison: coin flips,False,Long or short Bitcoin by a weekly coin flip
+flip-big4-08,Comparison: coin flips,False,"Long or short Bitcoin, Ether, Solana and XRP by a weekly coin flip"
+flip-one-08,Comparison: coin flips,False,Long or short Bitcoin by a weekly coin flip
+flip-big4-09,Comparison: coin flips,False,"Long or short Bitcoin, Ether, Solana and XRP by a weekly coin flip"
+flip-one-09,Comparison: coin flips,False,Long or short Bitcoin by a weekly coin flip
+flip-big4-10,Comparison: coin flips,False,"Long or short Bitcoin, Ether, Solana and XRP by a weekly coin flip"
+flip-one-10,Comparison: coin flips,False,Long or short Bitcoin by a weekly coin flip
+flip-big4-11,Comparison: coin flips,False,"Long or short Bitcoin, Ether, Solana and XRP by a weekly coin flip"
+flip-one-11,Comparison: coin flips,False,Long or short Bitcoin by a weekly coin flip
+flip-big4-12,Comparison: coin flips,False,"Long or short Bitcoin, Ether, Solana and XRP by a weekly coin flip"
+flip-one-12,Comparison: coin flips,False,Long or short Bitcoin by a weekly coin flip
+flip-big4-13,Comparison: coin flips,False,"Long or short Bitcoin, Ether, Solana and XRP by a weekly coin flip"
+flip-one-13,Comparison: coin flips,False,Long or short Bitcoin by a weekly coin flip
+flip-big4-14,Comparison: coin flips,False,"Long or short Bitcoin, Ether, Solana and XRP by a weekly coin flip"
+flip-one-14,Comparison: coin flips,False,Long or short Bitcoin by a weekly coin flip
+flip-big4-15,Comparison: coin flips,False,"Long or short Bitcoin, Ether, Solana and XRP by a weekly coin flip"
+flip-one-15,Comparison: coin flips,False,Long or short Bitcoin by a weekly coin flip
+flip-big4-16,Comparison: coin flips,False,"Long or short Bitcoin, Ether, Solana and XRP by a weekly coin flip"
+flip-one-16,Comparison: coin flips,False,Long or short Bitcoin by a weekly coin flip
+flip-big4-17,Comparison: coin flips,False,"Long or short Bitcoin, Ether, Solana and XRP by a weekly coin flip"
+flip-one-17,Comparison: coin flips,False,Long or short Bitcoin by a weekly coin flip
+flip-big4-18,Comparison: coin flips,False,"Long or short Bitcoin, Ether, Solana and XRP by a weekly coin flip"
+flip-one-18,Comparison: coin flips,False,Long or short Bitcoin by a weekly coin flip
+flip-big4-19,Comparison: coin flips,False,"Long or short Bitcoin, Ether, Solana and XRP by a weekly coin flip"
+flip-one-19,Comparison: coin flips,False,Long or short Bitcoin by a weekly coin flip
+flip-big4-20,Comparison: coin flips,False,"Long or short Bitcoin, Ether, Solana and XRP by a weekly coin flip"
+flip-one-20,Comparison: coin flips,False,Long or short Bitcoin by a weekly coin flip
+flip-big4-21,Comparison: coin flips,False,"Long or short Bitcoin, Ether, Solana and XRP by a weekly coin flip"
+flip-one-21,Comparison: coin flips,False,Long or short Bitcoin by a weekly coin flip
+flip-big4-22,Comparison: coin flips,False,"Long or short Bitcoin, Ether, Solana and XRP by a weekly coin flip"
+flip-one-22,Comparison: coin flips,False,Long or short Bitcoin by a weekly coin flip
+flip-big4-23,Comparison: coin flips,False,"Long or short Bitcoin, Ether, Solana and XRP by a weekly coin flip"
+flip-one-23,Comparison: coin flips,False,Long or short Bitcoin by a weekly coin flip
+flip-big4-24,Comparison: coin flips,False,"Long or short Bitcoin, Ether, Solana and XRP by a weekly coin flip"
+flip-one-24,Comparison: coin flips,False,Long or short Bitcoin by a weekly coin flip
+flip-big4-25,Comparison: coin flips,False,"Long or short Bitcoin, Ether, Solana and XRP by a weekly coin flip"
+flip-one-25,Comparison: coin flips,False,Long or short Bitcoin by a weekly coin flip

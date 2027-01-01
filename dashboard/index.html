@@ -61,7 +61,7 @@
   <header id="top">
     <span class="safe">Research and paper trading only. No real money is traded.</span>
     <h1 style="margin-top: var(--cds-gap-sm)">Can an algorithm make money trading crypto?</h1>
-    <p class="lede" id="summary">More than 13,000 versions of trading strategies tested in 19 rounds, and <b>nothing is proven yet</b>. One candidate made about 20% a year or more in every test period after costs: <b>follow the trend in Bitcoin and Ether, and sell Bitcoin options every week</b>. It made <b data-draw="cand2224" data-source="candidate_tests" data-field="2022_24" data-where="test=The candidate">—</b> a year in 2022 to 2024, <b data-draw="cand25" data-source="candidate_tests" data-field="2025" data-where="test=The candidate">—</b> in 2025 and <b data-draw="cand26" data-source="candidate_tests" data-field="2026" data-where="test=The candidate">—</b> in 2026. It misses the strict check for luck on 2018 to 2026, and a crash could cost it most of the account. It's being tried with pretend money from January 1, 2027, next to a newer and very different idea: getting paid by Kalshi for resting orders. <b>The search stopped on January 1, 2027</b>, because no idea left is worth an honest test on past prices.</p>
+    <p class="lede" id="summary">More than 13,000 versions of trading strategies tested in 20 rounds, and <b>nothing is proven yet</b>. One candidate made about 20% a year or more in every test period after costs: <b>follow the trend in Bitcoin and Ether, and sell Bitcoin options every week</b>. It made <b data-draw="cand2224" data-source="candidate_tests" data-field="2022_24" data-where="test=The candidate">—</b> a year in 2022 to 2024, <b data-draw="cand25" data-source="candidate_tests" data-field="2025" data-where="test=The candidate">—</b> in 2025 and <b data-draw="cand26" data-source="candidate_tests" data-field="2026" data-where="test=The candidate">—</b> in 2026. It misses the strict check for luck on 2018 to 2026, and a crash could cost it most of the account. It's being tried with pretend money from January 1, 2027, next to a newer and very different idea: getting paid by Kalshi for resting orders. <b>The search on past prices stopped on January 1, 2027</b>. Instead, hundreds of different strategies now run side by side with pretend money through 2027.</p>
     <p class="lede"><b>Correction:</b> the earlier leader, momentum long-short, did not make +34% in 2026. With two mistakes fixed it lost about 12%. Details are below.</p>
     <p class="muted" style="margin-top: var(--cds-gap-xs)">Updated after each test run on GitHub. Code: <a href="https://github.com/bhianerd/trading-lab/tree/backtest-study" target="_blank" rel="noopener">bhianerd/trading-lab</a>.</p>
   </header>
@@ -131,11 +131,35 @@
 
   <section class="card" id="goals-card" data-embeddable>
     <h2>What the paper accounts must show, and by when</h2>
-    <p>The search has stopped. After 19 rounds, every idea left is a small change to one already tried, and more tests on the same past years would only find luck. So these accounts decide. The goals were set on January 1, 2027, before any of them had a result.</p>
+    <p>The search on past prices has stopped. After 19 rounds, every idea left is a small change to one already tried, and more tests on the same past years would only find luck. So these accounts decide. The goals were set on January 1, 2027, before any of them had a result.</p>
     <div class="tablewrap"><table data-source="paper_goals" data-row-key="account">
       <thead><tr><th data-field="account">Account</th><th data-field="must_show">It must show</th><th data-field="by">By</th><th data-field="stop">Give up earlier if</th><th data-field="then">What that would mean</th></tr></thead>
       <tbody data-draw="paper_goals"></tbody></table></div>
     <p class="muted">One good year proves little: at the candidate's tested pace, a year that good turns up by luck between 1 time in 10 and 1 in 5.</p>
+  </section>
+
+  <section class="card" id="forward-card" data-embeddable>
+    <h2>Round 20: hundreds of strategies side by side through 2027</h2>
+    <p>Trying hundreds of strategies on old prices mostly finds luck. So this runs them <b>forward</b>: the full list was fixed before the first paper day and can't change, every strategy starts with a pretend $100, and nobody knows yet which ones are good.</p>
+    <div class="tablewrap"><table data-source="forward_now" data-row-key="what">
+      <thead><tr><th data-field="what">Where it stands</th><th data-field="value">Now</th></tr></thead>
+      <tbody data-draw="forward_now"></tbody></table></div>
+    <h3>What's in it</h3>
+    <p class="muted">Picked for variety, with usual textbook settings, and not for past returns. All of them can be traded from a US account.</p>
+    <div class="tablewrap"><table data-source="forward_families" data-row-key="family">
+      <thead><tr><th data-field="family">Kind</th><th class="n" data-field="strategies">How many</th><th data-field="example">One of them</th><th class="n" data-field="middle">Middle result so far</th></tr></thead>
+      <tbody data-draw="forward_families"></tbody></table></div>
+    <h3>How they're judged</h3>
+    <ul>
+      <li><b>First look:</b> January 1, 2028. Until then the table above shows counts only, and names no winner.</li>
+      <li><b>To pass, all four:</b> 20% a year or more after costs, a gain beyond what Bitcoin and US stocks explain that is too big for luck among all of them, both halves of the year up, and a worst drop under 35%.</li>
+      <li><b>Second look:</b> the 10 strongest that miss only the luck test run on through 2028 and are judged on 2028 alone, on January 1, 2029.</li>
+    </ul>
+    <p class="muted">Even a real edge can miss these tests, because one year is short. This is how often a real one would pass:</p>
+    <div class="tablewrap"><table data-source="forward_power" data-row-key="edge">
+      <thead><tr><th data-field="edge">How good it really is</th><th class="n" data-field="first">Passes the first look</th><th class="n" data-field="second">Passes the second, if shortlisted</th></tr></thead>
+      <tbody data-draw="forward_power"></tbody></table></div>
+    <p class="muted">Records: <a href="https://github.com/bhianerd/trading-lab/blob/main/results/forward/strategies.csv" target="_blank" rel="noopener">the full list</a>, <a href="https://github.com/bhianerd/trading-lab/blob/main/results/forward/HOW_JUDGED.md" target="_blank" rel="noopener">the rules for judging</a> and <a href="https://github.com/bhianerd/trading-lab/tree/main/results/forward" target="_blank" rel="noopener">every day's values</a>. Costs count fees, price gaps, funding and short-selling charges, but not taxes.</p>
   </section>
 
   <section class="card" id="resting-card" data-embeddable>
@@ -884,6 +908,9 @@ TL.simple('candidate_luck', [['stretch'], ['excess_per_year', 'pct'], ['t', 'cor
 TL.simple('account_years', [['year'], ['account', 'pct'], ['without_trend', 'pct'], ['candidate', 'pct']]);
 TL.simple('account_tests', [['test'], ['to_2021', 'pct'], ['2022_24', 'pct'], ['2025', 'pct'], ['2026', 'pct'], ['y2023', 'pct'], ['worst_drop', 'dd'], ['expected_lucky', 'corr']]);
 TL.simple('capped_tests', [['version'], ['2022_24', 'pct'], ['2025', 'pct'], ['2026', 'pct'], ['2022_26', 'pct'], ['y2023', 'pct'], ['without_best_5_months_2022_26', 'pct'], ['worst_drop', 'dd']]);
+TL.simple('forward_now', [['what'], ['value']]);
+TL.simple('forward_families', [['family'], ['strategies', 'int'], ['example'], ['middle', 'pct1']]);
+TL.simple('forward_power', [['edge'], ['first', 'share'], ['second', 'share']]);
 TL.simple('paper_goals', [['account'], ['must_show'], ['by'], ['stop'], ['then']]);
 TL.simple('resting_orders', [['market'], ['markets', 'int'], ['pay', 'pct1'], ['market_days', 'int'], ['harsh', 'pct1'], ['sold', 'pct1'], ['kind', 'pct1']]);
 TL.simple('sudden_moves', [['version'], ['usual_loss', 'dd'], ['worst_1pct_loss', 'dd'], ['worst_loss', 'dd']]);

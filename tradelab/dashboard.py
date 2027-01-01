@@ -468,6 +468,7 @@ def build_round2():
         lessons.append({"round": 9, "date": "2026-12-31", "tried": "A structured brainstorm (forced trading at known times, prices that must agree, working back from failures) and a reverse-engineering of a +30% 2026",
                         "learned": learned, "next": "Paper trade the two small edges that held up; more needs prediction markets, shorting with more Coinbase futures history, or paid stock data."})
     build_rounds10to13(lessons)
+    build_forward(lessons)
     write("rounds", lessons)
 
 
@@ -477,7 +478,43 @@ PAPER_GOALS = [
     {"account": "The candidate: trend plus Bitcoin option sales", "must_show": "20% a year or more on average after costs over two years, with a worst drop under 30%. At one year, January 1, 2028, at least 10% ahead",
      "by": "January 1, 2029", "stop": "It falls 30% from its high; its worst tested drop was 25%", "then": "Good evidence, still with no limit on a crash loss. At its tested pace the strict luck count on 2018 onward would only pass around mid 2030."},
     {"account": "The variant with a smaller trend part", "must_show": "The same as the candidate", "by": "January 1, 2029", "stop": "It falls 25% from its high; its worst tested drop was 19%",
-     "then": "It counts on its own only from January 1, 2027, because its size was picked after the fact."}]
+     "then": "It counts on its own only from January 1, 2027, because its size was picked after the fact."},
+    {"account": "The 369 strategies of round 20", "must_show": "Each one: 20% a year after costs, beyond what Bitcoin and US stocks explain and too big for luck among all of them, both halves of 2027 up, worst drop under 35%",
+     "by": "January 1, 2028", "stop": "Nothing is dropped early", "then": "A find worth a small real try. The 10 nearest misses get a second test on 2028 alone."}]
+
+
+def build_forward(lessons):
+    """Round 20: the frozen set that runs side by side through 2027. Reads what the daily paper run wrote; names no strategy before the judging day."""
+    d = RES / "forward"
+    if not (d / "FROZEN.json").exists():
+        return
+    z, k = json.loads((d / "FROZEN.json").read_text()), json.loads((d / "luck.json").read_text())
+    now = json.loads((d / "summary.json").read_text()) if (d / "summary.json").exists() else {}
+    fam, mid = pd.read_csv(d / "strategies.csv"), now.get("families", {})
+    ex = {"One coin, one rule": "Hold Bitcoin while it's above its 50-day average", "Coins against each other": "Buy the 5 coins with the strongest month, sell the 5 weakest",
+          "Pairs": "Ether against Bitcoin, back to normal after a stretch", "Funding": "Hold Ether, sell its future, collect what buyers pay",
+          "Crypto steered by other markets": "Hold Bitcoin while the dollar is weak", "Crypto stocks": "MSTR while Bitcoin is above its 50-day average",
+          "Crypto next to gold and stocks": "Bitcoin when it's rising, gold when it isn't", "Funds": "The S&P 500 around the turn of the month", "Funds against each other": "The 3 strongest US sectors, monthly",
+          "Comparison: just holding": "Bitcoin, bought and held", "Comparison: coin flips": "Long or short Bitcoin by a weekly coin flip"}
+    write("forward_families", [{"family": f, "strategies": int(n), "example": ex[f], "middle": mid.get(f, {}).get("middle")} for f, n in fam.family.value_counts().reindex(list(ex)).items()])
+    lk = k["clear_20_by_luck_if_markets_go_nowhere"]
+    days = now.get("paper_days", 0)
+    rows = [{"what": "Strategies running", "value": f"{z['strategies']}, plus {z['comparisons']} comparisons"},
+            {"what": "Full days on paper", "value": f"{days} of 364" if days else f"None yet: first orders fill at the {z['first_orders_fill']}"},
+            {"what": "Would reach 20% in a year by luck, with no skill at all", "value": f"about {lk['average']:.0f} (19 times in 20, under {lk['1 in 20 above']})"}]
+    if days:
+        rows += [{"what": "Ahead so far", "value": f"{now['ahead']} of {now['strategies']}"}, {"what": "Middle strategy so far", "value": f"{now['middle']:+.1%}"},
+                 {"what": "Already up 20% or more", "value": f"{now['up_20_or_more']} strategies and {now['coin_flips_up_20_or_more']} of {now['coin_flips']} coin flips"},
+                 {"what": "Bitcoin held since the start", "value": f"{now['holding']['BTC']:+.1%}"}]
+        v = now["verdict"]
+        rows.append({"what": "Verdict", "value": v if isinstance(v, str) else f"{len(v['passed'])} passed; {len(v['shortlist_for_2028'])} on the shortlist for 2028"})
+    write("forward_now", rows)
+    p = k["chance_a_real_edge_passes_by_quality"]
+    write("forward_power", [{"edge": w, "first": p[q]["all"], "second": p[q]["shortlist"]} for q, w in
+                            (("1", "Good: earns as much as it swings in a year"), ("2", "Excellent: earns twice its swings"), ("3", "Rare: three times"), ("4", "Almost unheard of: four times"))])
+    lessons.append({"round": 20, "date": "2027-01-01", "tried": f"Nothing on past prices. {z['strategies']} different strategies, frozen before their first day, run side by side on paper through 2027",
+                    "learned": f"Trying hundreds at once mostly finds luck: with no skill at all, about {lk['average']:.0f} of them would still make 20% in a year. So the bar for each one is much higher than 20%.",
+                    "next": "No verdict before January 1, 2028."})
 
 
 def build_rounds10to13(lessons):
