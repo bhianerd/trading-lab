@@ -82,6 +82,7 @@ def _donchian(close: pd.Series, n: int, short: bool) -> pd.Series:
     lo = close.rolling(n, min_periods=n).min().shift(1)
     lo2 = close.rolling(max(n // 2, 2), min_periods=max(n // 2, 2)).min().shift(1)
     hi2 = close.rolling(max(n // 2, 2), min_periods=max(n // 2, 2)).max().shift(1)
+    hi, lo, lo2, hi2 = (x.to_numpy() for x in (hi, lo, lo2, hi2))  # plain arrays: pandas 3 rejects hi[0] on a dated Series
     c, s = close.values, 0.0
     out = np.zeros(len(c))
     for i in range(len(c)):

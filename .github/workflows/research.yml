@@ -1,0 +1,85 @@
+name: research
+# Runs one part of a research round for each line of .github/run-research ("round11 options"), then "after" lines
+# ("after round11 mix") once those finish. Starts on a push that changes that file. Public data only; never places orders.
+on:
+  push:
+    branches: ["backtest-*"]
+    paths: [".github/run-research"]
+permissions:
+  contents: write
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      parts: ${{ steps.p.outputs.parts }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: echo "parts=$(grep -E '^round[0-9]+ [a-z0-9_]+$' .github/run-research | jq -R . | jq -sc .)" >> "$GITHUB_OUTPUT"
+  run:
+    needs: plan
+    if: needs.plan.outputs.parts != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ${{ fromJSON(needs.plan.outputs.parts) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/cache@v4
+        with:
+          path: data/cache
+          key: market-data-research-${{ matrix.part }}-${{ github.run_id }}
+          restore-keys: |
+            market-data-research-${{ matrix.part }}-
+            market-data-round10-cross-
+            market-data-round10-
+      - run: python3 -m pip install -q -r requirements.txt
+      - name: Run
+        env:
+          PART: ${{ matrix.part }}
+        run: |
+          set -- $PART
+          rm -rf "results/$1"
+          python3 -m "tradelab.$1" --part "$2"
+          echo "name=$1-$2" >> "$GITHUB_ENV"; echo "round=$1" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: results-${{ env.name }}
+          path: results/${{ env.round }}
+  finish:
+    needs: [plan, run]
+    if: always() && needs.plan.outputs.parts != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          pattern: results-*
+          path: /tmp/parts
+      - run: python3 -m pip install -q -r requirements.txt
+      - name: Collect and run what comes after
+        run: |
+          for d in /tmp/parts/*/; do
+            n=$(basename "$d"); r=$(echo "$n" | cut -d- -f2)
+            mkdir -p "results/$r"
+            if [ -d "$d/$r" ]; then cp -r "$d/$r/." "results/$r/"; else cp -r "$d/." "results/$r/"; fi
+          done
+          grep -E '^after round[0-9]+ [a-z0-9_]+$' .github/run-research | while read -r _ m p; do python3 -m "tradelab.$m" --part "$p" || true; done
+      - name: Commit results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add results
+          git diff --cached --quiet && exit 0
+          git commit -m "Research results"
+          for i in 1 2 3 4 5; do git pull --rebase -q && git push && break; sleep $((i * 5)); done
