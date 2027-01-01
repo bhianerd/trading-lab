@@ -1,6 +1,6 @@
 """Round 10: recheck rounds 1-9 for errors that could hide a real edge, then test ideas those rounds never tried.
 
-    python -m tradelab.round10 --part trend|bots|cross|intraday|multi|stack|ensemble|nighttrend
+    python -m tradelab.round10 --part trend|bots|cross|intraday|multi|stack|ensemble|nighttrend|uslist
     python -m tradelab.round10 --part smoke      # made-up data, no network: checks the code runs
 
 What the recheck of the code found, and what is rerun here because of it:
@@ -435,10 +435,20 @@ def alt_rows(d, cash):
     return rows, series
 
 
-def us_momentum_rows(d, cash):
-    """Long the strongest and short the weakest of the 25 most traded coins at each date, at US futures cost."""
+# coins a US account can short today: Coinbase (public product list), Kraken (support.kraken.com/articles/us-perpetual-futures)
+# and Kalshi (kalshi.com/perps/categories/crypto), read Dec 31, 2026
+US_SHORTABLE = sorted(set(US_LISTED) | set("BTC AAVE AVAX BCH ADA LINK DOGE ETH HBAR LTC DOT SHIB SOL XLM XTZ XRP".split())
+                      | set("BTC ETH ZEC XRP SOL WLD DOGE VVV NEAR HYPE BCH UNI SHIB BNB ADA LTC LINK SUI AAVE".split()))
+
+
+def us_momentum_rows(d, cash, listed=None):
+    """Long the strongest and short the weakest of the 25 most traded coins at each date, at US futures cost.
+    listed: use this fixed list of coins instead (today's list on past years is hindsight)."""
     rows, series = [], {}
     close, rk = point_in_time(d, 25)
+    if listed:
+        cols = [c for c in close.columns if c[:-4].removeprefix("1000") in listed]
+        close, rk = close[cols], rk[cols].where(rk[cols].isna(), 1.0)
     ret = close.pct_change(fill_method=None)
     F = d["funding"].reindex(columns=close.columns)
     cost = pd.Series(ALT, index=close.columns)
@@ -462,6 +472,35 @@ def us_momentum_rows(d, cash):
         series[nm] = r
         rows.append({"rule": nm, "lookback": lb, "freq": freq, "q": q, "scale": sc, **summary(r, cash)})
     return rows, series
+
+
+def part_uslist(d=None, cash=None):
+    """How much today's US list flatters the past: the same 24 momentum versions on today's 27 shortable coins and on the
+    25 most traded coins at each date, and the whole trend grid (long and short) on both."""
+    if d is None:
+        cash = tbills(yahoo("^IRX")["close"], drange("2015-01-01"))
+        d = load_cross()
+    rows, W5 = [], ("2022-01-01", "2026-12-31")
+    close, rk = point_in_time(d, 25)
+    cols = [c for c in close.columns if c[:-4].removeprefix("1000") in US_SHORTABLE]
+    print("US list found on Binance:", len(cols), cols)
+    for lab, lst in (("25 most traded at each date", None), ("today's US list (hindsight)", US_SHORTABLE)):
+        a, sr = us_momentum_rows(d, cash, lst)
+        for x in a:
+            rows.append({"universe": lab, "kind": "momentum", **x, "2022_26": cagr(sr[x["rule"]], W5)})
+        avg = pd.DataFrame(sr).mean(axis=1)  # all 24 versions held at once: nothing picked
+        rows.append({"universe": lab, "kind": "all 24 momentum versions at once", **summary(avg, cash, start="2020-10-01"), "2022_26": cagr(avg, W5)})
+        use = cols if lst else [c for c in close.columns if (rk[c] <= 25).any()]
+        mem = close[use].notna() if lst else (rk[use] <= 25)
+        month = pd.Series(close.index.to_period("M"), index=close.index)
+        mem = mem.where(month != month.shift()).ffill().fillna(False).astype(bool)
+        pos = pd.DataFrame({c: grid_average(close[c], True) for c in use}).reindex(close.index).fillna(0.0).where(mem, 0.0)
+        w = pos.div(mem.sum(axis=1).clip(lower=5), axis=0)
+        for scale in (1.0, 2.0):
+            r = simulate(close[use].pct_change(fill_method=None), w * scale, ALT, d["funding"].reindex(columns=use), cash, 0.75)
+            r = r[r.index >= "2020-10-01"]
+            rows.append({"universe": lab, "kind": f"whole trend grid, long and short{', sized up 2x' if scale > 1 else ''}", **summary(r, cash), "2022_26": cagr(r, W5)})
+    save("us_list", rows)
 
 
 def staking_history() -> dict:
@@ -942,7 +981,7 @@ def part_smoke():
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--part", required=True, choices=["trend", "bots", "cross", "intraday", "multi", "stack", "ensemble", "nighttrend", "smoke"])
+    ap.add_argument("--part", required=True, choices=["trend", "bots", "cross", "intraday", "multi", "stack", "ensemble", "nighttrend", "uslist", "smoke"])
     globals()[f"part_{ap.parse_args().part}"]()
 
 
