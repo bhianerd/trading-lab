@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 import math
+import time
 from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
@@ -25,6 +26,7 @@ import pandas as pd
 from . import round10 as R
 from . import round12 as Z
 from .data import binance as B
+from .data import http
 from .data.http import get_json
 
 OUT = R.ROOT / "results" / "round16"
@@ -82,12 +84,24 @@ def offers(P: pd.DataFrame, lo: float = 0.05, hi: float = 0.20, edge: float = 0.
     return pd.concat(parts, ignore_index=True)
 
 
+def patient_hour(series, close):
+    """One hour's contracts, waiting out the exchange's request limit; an hour that still can't be read is left out and counted."""
+    for wait in (60, 120, 240, 0):
+        try:
+            return one_hour(series, close)
+        except RuntimeError as err:
+            print("waiting" if wait else "left out", close, str(err)[-60:], flush=True)
+            time.sleep(wait)
+    return pd.DataFrame()
+
+
 def part_hourly(series="KXBTCD", hours=600, seed=1, start="2025-11-01"):
     OUT.mkdir(parents=True, exist_ok=True)
     H = pd.date_range(pd.Timestamp(start, tz="UTC"), LIVE_FROM + pd.Timedelta(days=28), freq="h")
     pick = np.random.default_rng(seed).choice(len(H), min(hours, len(H)), replace=False)
-    with ThreadPoolExecutor(12) as ex:
-        P = pd.concat([d for d in ex.map(lambda i: one_hour(series, H[i]), pick) if len(d)], ignore_index=True)
+    http.MIN_GAP["api.elections.kalshi.com"] = 0.4
+    with ThreadPoolExecutor(4) as ex:
+        P = pd.concat([d for d in ex.map(lambda i: patient_hour(series, H[i]), pick) if len(d)], ignore_index=True)
     F = pd.concat([offers(P, how=h).assign(fill=h) for h in ("through", "touch")])
     F.to_csv(OUT / f"hourly_{series}_{seed}.csv.gz", index=False)
     pd.Series(sorted(P.close.unique())).to_csv(OUT / f"hours_{series}_{seed}.csv", index=False)
@@ -142,7 +156,7 @@ def part_crash():
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--part", required=True, choices=["hourly", "crash", "btchours", "ethhours"])
+    ap.add_argument("--part", required=True, choices=["hourly", "crash", "btchours1", "btchours2", "btchours3", "ethhours1"])
     ap.add_argument("--series", default="KXBTCD")
     ap.add_argument("--hours", type=int, default=600)
     ap.add_argument("--seed", type=int, default=1)
@@ -153,4 +167,4 @@ if __name__ == "__main__":
     elif a.part == "hourly":
         part_hourly(a.series, a.hours, a.seed, a.start)
     else:  # the large samples that run on GitHub
-        part_hourly("KXBTCD" if a.part == "btchours" else "KXETHD", 2600, 21, "2025-01-15")
+        part_hourly("KXBTCD" if a.part.startswith("btc") else "KXETHD", 500, 20 + int(a.part[-1]), "2025-01-15")
