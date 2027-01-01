@@ -1,19 +1,30 @@
 name: paper-rewards
 # Round 19's paper account: pretends to rest orders in Kalshi markets that pay for them, and looks again twice an hour.
 # Reads public data only; never signs in and never places orders. Its record lives on the branch "paper-rewards-data".
+# GitHub skips many scheduled starts, so each run looks for about five hours and then starts the next one. To stop it, disable
+# this workflow on the Actions page. It stops by itself when the program ends.
 on:
   schedule:
-    - cron: "7,37 * * * *"
+    - cron: "7 */2 * * *"
   workflow_dispatch:
+    inputs:
+      looks:
+        description: "How many looks before the next run starts (1 to 10)"
+        default: "10"
 permissions:
   contents: write
+  actions: write
 concurrency:
   group: paper-rewards
   cancel-in-progress: false
 jobs:
   look:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 340
+    env:
+      GH_TOKEN: ${{ github.token }}
+      LAST_DAY: "2027-06-02"
+      LOOKS: ${{ inputs.looks || '10' }}
     steps:
       - uses: actions/checkout@v4
       - name: Fetch the record so far
@@ -32,12 +43,31 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: python3 -m tradelab.round19 --state record
-      - name: Save the record
-        working-directory: record
+      - name: Look twice an hour
         run: |
-          git add state.json account.csv
-          [ -f fills.csv ] && git add fills.csv
-          git commit -q -m "Resting-order paper account $(date -u +'%F %H:%M')"
-          for i in 1 2 3; do git push -q origin paper-rewards-data && exit 0; sleep $((i * 5)); done
-          exit 1
+          bad=0
+          for k in $(seq 1 "$LOOKS"); do
+            if python3 -m tradelab.round19 --state record; then
+              bad=0
+              git -C record add -A
+              git -C record commit -q -m "Resting-order paper account $(date -u +'%F %H:%M')" || true
+              for i in 1 2 3; do git -C record push -q origin paper-rewards-data && break; sleep $((i * 5)); done
+            else
+              git -C record checkout -q -- . || true
+              bad=$((bad + 1))
+            fi
+            [ "$k" = "$LOOKS" ] || sleep $((1800 - $(date +%s) % 1800 + 420))
+          done
+          [ "$bad" = 0 ] || [ "$LOOKS" -gt 2 -a "$bad" -lt 3 ]
+      - name: Start the daily paper run if GitHub skipped it
+        if: ${{ !cancelled() }}
+        run: |
+          [ "$(date -u +%H%M)" -ge 0400 ] || exit 0
+          n=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/paper.yml/runs?created=%3E%3D$(date -u +%F)T03:00:00Z&branch=main&per_page=1" --jq .total_count)
+          [ "$n" != 0 ] || gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/paper.yml/dispatches" -f ref=main
+      - name: Start the next run
+        if: ${{ !cancelled() }}
+        run: |
+          [ "$(date -u +%F)" \< "$LAST_DAY" ] || exit 0
+          [ "${{ job.status }}" = success ] && sleep 60 || sleep 1800
+          gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/paper-rewards.yml/dispatches" -f ref=main

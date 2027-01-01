@@ -580,3 +580,9 @@ def test_round19_share_fills_and_cash():
     assert h["yes"] == h["no"] == 0.0
     fees = 300 * (Q.maker_fee(0.40) + Q.maker_fee(0.50))
     assert abs(cash - (300 * 0.10 - fees)) < 1e-9  # bought both sides for 90 cents, handed back for a dollar
+
+    day = 86400.0
+    a, b = (10.0, 1000.0, 0.0, 1 * day), (20.0, 1000.0, 1 * day, 2 * day)
+    assert abs(Q.earned(a, a, 0.4, 0.6, 0.0, 0.5 * day) - 2.5) < 1e-9
+    assert abs(Q.earned(a, b, 0.4, 0.5, 0.5 * day, 1.5 * day) - (10 * 0.4 * 0.5 + 20 * 0.5 * 0.5)) < 1e-9  # the day turned over between two looks
+    assert Q.earned(None, None, 0.4, 0.5, 0.0, day) == 0.0
