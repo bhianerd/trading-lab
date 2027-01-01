@@ -536,7 +536,7 @@ def build_rounds10to13(lessons):
     a = rd("round18/account.csv")
     if len(a):
         top = a.iloc[0]
-        write("account_tests", [{"test": "The account" if r["rule"].startswith("THE ACCOUNT") else r["rule"][0].upper() + r["rule"][1:], "to_2021": _f(r["to_2021"]), **{x: _f(r[x]) for x in cols}, "y2023": _f(r["y2023"]),
+        write("account_tests", [{"test": "The variant" if r["rule"].startswith("THE ACCOUNT") else r["rule"][0].upper() + r["rule"][1:], "to_2021": _f(r["to_2021"]), **{x: _f(r[x]) for x in cols}, "y2023": _f(r["y2023"]),
                                  "expected_lucky": round(float(r["expected_lucky"]), 3)} for r in a.to_dict("records")])
         write("account_years", [{"year": str(y), "account": _f(top[f"y{y}"]), "without_trend": _f(a[a.rule == "without the trend"].iloc[0][f"y{y}"]), "candidate": _f(c.iloc[0][f"y{y}"]) if len(c) else None} for y in range(2018, 2027)])
     done = {x["round"] for x in lessons}
@@ -563,8 +563,8 @@ def build_rounds10to13(lessons):
             "learned": "No usable edge. Across every trade of 159 markets, the side that waits earned less than a tenth of a cent a contract, and lost over a cent from the back of the line. One rule, offering unlikely outcomes in the hourly contracts, looked like 3 cents a contract even on hours it hadn't seen, but that came from averaging hour by hour: losing hours hold many trades and winning hours few. Judged on an account, little is left. Buying after crashes lost money in 2018 to 2020.",
             "next": "Finish 2,600 more hours of the hourly contracts, and try slower Kalshi markets where speed matters less."},
            {"round": 18, "date": "2026-12-31", "tried": "One account from the pieces that held up: the trend at 60%, Bitcoin options sold on three days a week, and calls far above the price, inside a US broker's cash rules",
-            "learned": "About 20% a year in every period after costs: 22% in 2022 to 2024, 20% in 2025 and 19% in 2026, with a worst drop of 19%. It narrowly passes the strict luck count on 2018 to 2026, the first strategy to do so. It isn't safe from higher costs: options sold 6% under the traded price or hedging at double the cost take it to about 16% a year, and both together with late trades to about 11%. Hedged staked Ether helps on paper but a broker's cash rules leave no room for it.",
-            "next": "Paper trading from January 1, 2027, next to the first version."}]
+            "learned": "About 20% a year in every period after costs: 22% in 2022 to 2024, 20% in 2025 and 19% in 2026, with a worst drop of 19%. It is a variant of the same candidate, not a find: I picked the trend size after seeing the results, so a luck count of 0.04 isn't a real pass, and the loss has no limit. Higher costs hurt: options sold 6% under the traded price or hedging at double the cost take it to about 16% a year, and both together with late trades to about 11%. Hedged staked Ether helps on paper but a broker's cash rules leave no room for it.",
+            "next": "No more tuning of this family. The paper accounts decide from here."}]
     for x in add:
         if x["round"] not in done:
             lessons.append(x)

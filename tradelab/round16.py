@@ -84,7 +84,7 @@ def offers(P: pd.DataFrame, lo: float = 0.05, hi: float = 0.20, edge: float = 0.
 
 def part_hourly(series="KXBTCD", hours=600, seed=1, start="2025-11-01"):
     OUT.mkdir(parents=True, exist_ok=True)
-    H = pd.date_range(start, LIVE_FROM + pd.Timedelta(days=28), freq="h", tz="UTC")
+    H = pd.date_range(pd.Timestamp(start, tz="UTC"), LIVE_FROM + pd.Timedelta(days=28), freq="h")
     pick = np.random.default_rng(seed).choice(len(H), min(hours, len(H)), replace=False)
     with ThreadPoolExecutor(12) as ex:
         P = pd.concat([d for d in ex.map(lambda i: one_hour(series, H[i]), pick) if len(d)], ignore_index=True)
