@@ -7,6 +7,10 @@ on:
   schedule:
     - cron: "7 */2 * * *"
   workflow_dispatch:
+    inputs:
+      looks:
+        description: "How many looks before the next run starts (1 to 10)"
+        default: "10"
 permissions:
   contents: write
   actions: write
@@ -20,6 +24,7 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       LAST_DAY: "2027-06-02"
+      LOOKS: ${{ inputs.looks || '10' }}
     steps:
       - uses: actions/checkout@v4
       - name: Fetch the record so far
@@ -41,7 +46,7 @@ jobs:
       - name: Look twice an hour
         run: |
           bad=0
-          for k in 1 2 3 4 5 6 7 8 9 10; do
+          for k in $(seq 1 "$LOOKS"); do
             if python3 -m tradelab.round19 --state record; then
               bad=0
               git -C record add -A
@@ -51,9 +56,9 @@ jobs:
               git -C record checkout -q -- . || true
               bad=$((bad + 1))
             fi
-            [ "$k" = 10 ] || sleep $((1800 - $(date +%s) % 1800 + 420))
+            [ "$k" = "$LOOKS" ] || sleep $((1800 - $(date +%s) % 1800 + 420))
           done
-          [ "$bad" -lt 3 ]
+          [ "$bad" = 0 ] || [ "$LOOKS" -gt 2 -a "$bad" -lt 3 ]
       - name: Start the daily paper run if GitHub skipped it
         if: ${{ !cancelled() }}
         run: |
