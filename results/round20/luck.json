@@ -1,0 +1,47 @@
+{
+ "strategies": 365,
+ "past_days_used": 1825,
+ "swings_a_year_middle": 0.363,
+ "clear_20_by_luck_if_markets_go_nowhere": {
+  "average": 90.2,
+  "1 in 20 below": 41,
+  "1 in 20 above": 174
+ },
+ "clear_20_by_luck_if_markets_do_as_in_2022_to_2026": {
+  "average": 96.2,
+  "1 in 20 below": 43,
+  "1 in 20 above": 180
+ },
+ "limit_all": 4.14,
+ "limit_shortlist_of_10": 2.9,
+ "t_spread": 12.98,
+ "chance_a_real_edge_passes_by_quality": {
+  "1": {
+   "all": 0.001,
+   "shortlist": 0.031
+  },
+  "2": {
+   "all": 0.018,
+   "shortlist": 0.185
+  },
+  "3": {
+   "all": 0.129,
+   "shortlist": 0.517
+  },
+  "4": {
+   "all": 0.428,
+   "shortlist": 0.831
+  }
+ },
+ "worth_about_this_many_unrelated_strategies": 19.1,
+ "left_out_because_they_hardly_move": [
+  "carry-BTC",
+  "carry-ETH",
+  "carry-SOL",
+  "carry-XRP"
+ ],
+ "coin_flip_check": {
+  "flips": 50,
+  "years_over_20_percent": 0.298
+ }
+}
