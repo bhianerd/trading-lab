@@ -6,7 +6,7 @@ on:
     - cron: "30 3 * * *"
   workflow_dispatch:
   push:
-    branches: ["backtest-*"]
+    branches: ["backtest-*", "paper-*"]
     paths: ["tradelab/paper.py", "tradelab/paper_hedged.py", "tradelab/paper_edges.py", ".github/workflows/paper.yml"]
 permissions:
   contents: write

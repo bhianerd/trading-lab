@@ -53,11 +53,11 @@ WEIGHTS: dict = {}  # (strategy, market) -> rebalance weights, for the random-pi
 
 # --------------------------------------------------------------------------- data
 
-def yahoo_ohlc(sym: str) -> pd.DataFrame:
+def yahoo_ohlc(sym: str, host: str = "query1", span: str = "period1=0&period2=9999999999") -> pd.DataFrame:
     """Daily OHLC with dividends: open/high/low scaled by adjusted close / close."""
     from .data.http import get_json
-    url = (f"https://query1.finance.yahoo.com/v8/finance/chart/{sym.replace('^', '%5E')}"
-           "?period1=0&period2=9999999999&interval=1d&events=div%7Csplit&includeAdjustedClose=true")
+    url = (f"https://{host}.finance.yahoo.com/v8/finance/chart/{sym.replace('^', '%5E')}"
+           f"?{span}&interval=1d&events=div%7Csplit&includeAdjustedClose=true")
     res = get_json(url, cache=False)["chart"]["result"][0]
     q = res["indicators"]["quote"][0]
     adj = (res["indicators"].get("adjclose") or [{}])[0].get("adjclose") or q["close"]

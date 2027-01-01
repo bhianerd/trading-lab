@@ -17,6 +17,7 @@ rules with the round 9 backtest code, and writes results/paper/equity_edges.csv 
 from __future__ import annotations
 
 import json
+import time
 from pathlib import Path
 
 import pandas as pd
@@ -34,8 +35,21 @@ RULES = {"month_end": "Month-end pension rebalancing (SPY or TLT, last 4 days)",
          "vix30": "Buy fear: SPY 20 days after VIX closes at 30 or more"}
 
 
+def recent(sym: str) -> pd.DataFrame:
+    """Two years of daily prices (all the rules need); Yahoo rate-limits busy runners, so try both hosts and wait."""
+    last = None
+    for attempt in range(4):
+        for host in ("query2", "query1"):
+            try:
+                return R7.yahoo_ohlc(sym, host=host, span="range=2y")
+            except Exception as e:  # noqa: BLE001
+                last = e
+        time.sleep(60 * (attempt + 1))
+    raise RuntimeError(f"Yahoo prices for {sym} unavailable: {last}")
+
+
 def load() -> dict:
-    px = {t: R7.yahoo_ohlc(t) for t in ("SPY", "TLT", "^VIX", "^IRX")}
+    px = {t: recent(t) for t in ("SPY", "TLT", "^VIX", "^IRX")}
     td = px["SPY"].index
     tb = (px["^IRX"]["close"].reindex(td).ffill() / 100).fillna(S.RF)
     # Trading days still to come this month and next, so "the last 4 days of the month" is known in advance.

@@ -1,0 +1,11 @@
+{
+ "as_of_close": "2026-12-31",
+ "month_end": {
+  "rule": "Month-end pension rebalancing (SPY or TLT, last 4 days)",
+  "hold_next_trading_day": "T-bills"
+ },
+ "vix30": {
+  "rule": "Buy fear: SPY 20 days after VIX closes at 30 or more",
+  "hold_next_trading_day": "T-bills"
+ }
+}
