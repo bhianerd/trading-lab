@@ -25,7 +25,7 @@ from . import round10 as R
 from . import round11 as E
 from .data import binance as B
 from .data import coinbase as CB
-from .data.http import MIN_GAP, get_json
+from .data.http import MIN_GAP, _cache_path, get_json
 
 OUT = R.ROOT / "results" / "round12"
 HIST = "https://history.deribit.com/api/v2/public/get_last_trades_by_currency_and_time"
@@ -146,10 +146,14 @@ MIN_GAP["www.deribit.com"] = 0.08
 def option_hours(name: str, a: pd.Timestamp, b: pd.Timestamp) -> pd.DataFrame | None:
     """Hours in [a, b) in which this option traded: last price (in coin) and amount. None if it was never listed."""
     q = urllib.parse.urlencode({"instrument_name": name, "start_timestamp": int(a.timestamp() * 1000), "end_timestamp": int(b.timestamp() * 1000) - 1, "resolution": 60})
+    none = _cache_path(f"{CHART}?{q}", ".none")  # remembers options that never existed
+    if none.exists():
+        return None
     try:
         r = get_json(f"{CHART}?{q}")["result"]
     except RuntimeError as e:
         if "400" in str(e) or "404" in str(e):
+            none.write_bytes(b"")
             return None
         raise
     if r.get("status") != "ok" or not r.get("ticks"):
