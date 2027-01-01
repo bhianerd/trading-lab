@@ -121,8 +121,11 @@ class Books:
         return g
 
     def trade(self, can: np.ndarray):
-        """Fill waiting orders in every market that is open today. Returns each account's cost."""
-        go = ~np.isnan(self.order) & can[None, :]
+        """Fill waiting orders. When one part of a decision can't trade today (a stock on a Saturday), all of it waits, so no account ever holds
+        two things on the same money. Coins not listed yet are skipped. Returns each account's cost."""
+        wants = ~np.isnan(self.order) & (np.abs(np.nan_to_num(self.order) - self.held) > 1e-12)
+        stuck = (wants & STOCK[None, :] & ~can[None, :]).any(axis=1)
+        go = ~np.isnan(self.order) & can[None, :] & ~stuck[:, None]
         new = np.where(go, np.nan_to_num(self.order), self.held)
         cost = np.abs(new - self.held) @ COST
         done = go | (np.abs(self.order - new) < 1e-12)  # nothing left to do there
@@ -223,8 +226,8 @@ def cmd_freeze():
 
 
 def finished(P, t) -> bool:
-    """A weekday the stock market was open counts as finished once SPY's close is in."""
-    return bool(Q.TRADED["SPY"].loc[t]) or t.weekday() >= 5 or str(t.date()) in NYSE_CLOSED
+    """A weekday the stock market was open counts as finished once SPY's close, or a later one, is in."""
+    return bool(Q.TRADED["SPY"].loc[t:].any()) or t.weekday() >= 5 or str(t.date()) in NYSE_CLOSED
 
 
 def cmd_day():

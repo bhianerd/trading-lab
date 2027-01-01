@@ -26,8 +26,9 @@ GOAL, WORST, LAGS, CHANCE = 0.20, 0.35, 5, 0.025
 JUDGED = pd.Timestamp("2028-01-01", tz="UTC")
 
 
-def tvalues(R: np.ndarray, M: np.ndarray) -> np.ndarray:
-    """t-value of each column's average gain beyond its exposure to the markets in M (daily, over cash); allows for five days of memory."""
+def tvalues(R: np.ndarray, M: np.ndarray, moved: np.ndarray | None = None) -> np.ndarray:
+    """t-value of each column's average gain beyond its exposure to the markets in M (daily, over cash); allows for five days of memory.
+    Zero for anything that had a gain or loss on fewer than 60 days: a few lucky days can't be judged this way."""
     X = np.column_stack([np.ones(len(R)), M])
     G = np.linalg.pinv(X.T @ X)
     B = G @ X.T @ R
@@ -37,14 +38,19 @@ def tvalues(R: np.ndarray, M: np.ndarray) -> np.ndarray:
     var = (Z ** 2).sum(axis=0)
     for k in range(1, LAGS + 1):
         var += 2 * (1 - k / (LAGS + 1)) * (Z[k:] * Z[:-k]).sum(axis=0)
-    return np.where(var > 1e-18, B[0] / np.sqrt(np.maximum(var, 1e-18)), 0.0)
+    t = np.where(var > 1e-18, B[0] / np.sqrt(np.maximum(var, 1e-18)), 0.0)
+    return t if moved is None else np.where(moved, t, 0.0)
+
+
+def active(X: np.ndarray) -> np.ndarray:
+    return (np.abs(X) > 2e-4).sum(axis=0) >= 60
 
 
 def score(R: pd.DataFrame, cash: pd.Series, market: pd.DataFrame) -> pd.DataFrame:
     """Daily gains in, one line a strategy out."""
     eq = (1 + R).cumprod()
     half = len(R) // 2
-    return pd.DataFrame({"per_year": eq.iloc[-1] ** (365 / len(R)) - 1, "t": tvalues(R.sub(cash, axis=0).to_numpy(), market.sub(cash, axis=0).to_numpy()),
+    return pd.DataFrame({"per_year": eq.iloc[-1] ** (365 / len(R)) - 1, "t": tvalues(R.sub(cash, axis=0).to_numpy(), market.sub(cash, axis=0).to_numpy(), active(R.sub(cash, axis=0).to_numpy())),
                          "first_half": eq.iloc[half - 1] - 1, "second_half": eq.iloc[-1] / eq.iloc[half - 1] - 1,
                          "worst_drop": 1 - (eq / eq.cummax().clip(lower=1.0)).min()}, index=R.columns)
 
@@ -78,7 +84,7 @@ def luck(R: pd.DataFrame, cash: pd.Series, market: pd.DataFrame, draws=3000, day
         clear.append(int((total >= GOAL).sum()))
         lucky = noedge[i] + m[i] @ beta                         # no skill, but the markets themselves as good as in 2022 to 2026
         clear_up.append(int((np.exp(np.log1p(np.maximum(lucky + c, -0.99)).sum(axis=0)) - 1 >= GOAL).sum()))
-        t = tvalues(y, still[i])
+        t = tvalues(y, still[i], active(X[i]))
         t_all.append(t)
         best.append(t.max())
         best10.append(t[rng.choice(len(t), min(10, len(t)), replace=False)].max())
@@ -93,7 +99,7 @@ def luck(R: pd.DataFrame, cash: pd.Series, market: pd.DataFrame, draws=3000, day
     ev = np.clip(np.linalg.eigvalsh(np.nan_to_num(rho)), 0, None)
     return {"strategies": len(ids), "past_days_used": len(R), "swings_a_year_middle": round(float(np.median(X.std(axis=0)) * 365 ** .5), 3),
             "clear_20_by_luck_if_markets_go_nowhere": q(clear), "clear_20_by_luck_if_markets_do_as_in_2022_to_2026": q(clear_up),
-            "limit_all": round(limit, 2), "limit_shortlist_of_10": round(limit10, 2), "t_spread": round(float(sd.mean()), 2),
+            "limit_all": round(limit, 2), "limit_shortlist_of_10": round(limit10, 2), "t_spread": round(float(np.median(sd)), 2),
             "chance_a_real_edge_passes_by_quality": power, "worth_about_this_many_unrelated_strategies": round(float(ev.sum() ** 2 / (ev ** 2).sum()), 1)}
 
 

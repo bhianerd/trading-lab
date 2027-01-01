@@ -596,14 +596,16 @@ def test_forward_books_by_hand():
     row[n("BTC")], row[n("SPY")] = -0.5, 0.5
     b.decide(0, row, False)
     can = np.ones(len(FW.NAMES), bool)
-    can[n("SPY")] = False                                    # a Saturday: only the coin trades
-    assert abs(b.trade(can)[0] - 0.5 * 0.0008) < 1e-12 and b.held[0, n("SPY")] == 0
+    can[n("SPY")] = False                                    # a Saturday: the fund can't trade, so both parts wait
+    assert b.trade(can)[0] == 0 and not b.held.any()
+    can[n("SPY")] = True
+    assert abs(b.trade(can)[0] - 0.5 * (0.0008 + 0.0005)) < 1e-12
+    b.held[0, n("SPY")] = 0.0                                # keep the coin alone for the next step
     ret, fund = np.zeros(len(FW.NAMES)), np.zeros(len(FW.NAMES))
     ret[n("BTC")], fund[n("BTC")] = 0.10, 0.0003
     g = b.earn(ret, fund, 0.0001)[0]                         # lose 5%, receive funding, interest on all but the margin
     assert abs(g - (-0.05 + 0.5 * 0.0003 + (1 - 0.125) * 0.0001)) < 1e-12
     assert abs(b.held[0, n("BTC")] + 0.5 * 1.10 / (1 + g)) < 1e-12  # the short has grown
-    assert abs(b.trade(np.ones(len(FW.NAMES), bool))[0] - 0.5 * 0.0005) < 1e-12 and b.held[0, n("SPY")] == 0.5
     b.decide(0, row, False)
     assert np.isnan(b.order).all()                           # the wish hasn't changed, so nothing is traded
 
