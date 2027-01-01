@@ -60,7 +60,7 @@ LOG = [
     ("2026-12-31", "Swept 2,527 strategy versions, ranked on 2022-24 and checked on 2025",
      "None beat luck once corrected for how many were tried; the best 2022-24 versions all lost in 2025."),
     ("2026-12-31", "Opened the sealed 2026 data once, for 6 candidates picked in advance",
-     "Momentum long-short made +34% while Bitcoin fell 32%; the rest were flat or lost."),
+     "Momentum long-short made +34% while Bitcoin fell 32%; the rest were flat or lost. (Corrected in round 10: that +34% was wrong.)"),
     ("2026-12-31", "Tested Kalshi favorites and Kalshi Bitcoin contracts against spot and options prices",
      "Every Kalshi test lost money after fees; Kalshi's own prices were as accurate as the models."),
     ("2026-12-31", "Started paper trading the momentum strategy with a pretend $100",
@@ -218,6 +218,9 @@ def build():
         ede = RES / "paper" / "equity_edges.csv"
         if ede.exists():
             e = e.merge(pd.read_csv(ede), on="date", how="outer")
+        for extra in ("equity_trend.csv", "equity_options.csv"):
+            if (RES / "paper" / extra).exists():
+                e = e.merge(pd.read_csv(RES / "paper" / extra).assign(date=lambda x: x["date"].astype(str).str[:10]), on="date", how="outer")
         prow = [{k: (_f(v) if k != "date" else str(v)) for k, v in r.items()} for r in e.to_dict("records")]
     write("paper", prow, [{"label": "Input", "value": "results/paper/equity.csv"}])
 
@@ -464,7 +467,73 @@ def build_round2():
                         f"{a.return_2026.max():.0%} in 2026; the best US-tradable version found was {best.strategy}, {best.return_2026:+.0%}.")
         lessons.append({"round": 9, "date": "2026-12-31", "tried": "A structured brainstorm (forced trading at known times, prices that must agree, working back from failures) and a reverse-engineering of a +30% 2026",
                         "learned": learned, "next": "Paper trade the two small edges that held up; more needs prediction markets, shorting with more Coinbase futures history, or paid stock data."})
+    build_rounds10to13(lessons)
     write("rounds", lessons)
+
+
+def build_rounds10to13(lessons):
+    """Rounds 10-13: rechecks, new crypto ideas, and the candidate (trend plus Bitcoin option sales) with every attempt to break it."""
+    cols = ("2022_24", "2025", "2026", "2022_26", "worst_drop")
+
+    def rd(rel):
+        f = RES / rel
+        return pd.read_csv(f) if f.exists() else pd.DataFrame()
+
+    lc = rd("round10/leader_checks.csv")
+    if len(lc):
+        names = {"as in round 1": "As first reported", "without stock and metal contracts": "Without Binance's stock and metal contracts",
+                 "missing days filled": "Missing days filled in", "weights drift between rebalances": "Real position sizes between monthly trades",
+                 "all three": "All three corrections (the honest number)"}
+        write("leader_correction", [{"version": names.get(r["version"], r["version"]), **{c: _f(r[c]) for c in ("2022_24", "2025", "2026", "worst_drop")}} for r in lc.to_dict("records")])
+
+    picks = [("round10/trend_ensemble.csv", "BTC+ETH, all 30 trend rules at once, long/short", 10, "All 30 trend rules at once on Bitcoin and Ether, long or short", "Best trend result; part of the candidate"),
+             ("round10/trend_ensemble.csv", "top 10 coins, all 30 trend rules at once, long/short", 10, "The same on the 10 most traded coins", "Failed"),
+             ("round10/us_list.csv", "all 24 momentum versions at once", 10, "Long-short momentum across the 25 most traded Coinbase coins, all 24 versions at once", "Failed"),
+             ("round10/btc_vs_alts_us.csv", "long Bitcoin, short top 10 altcoins, dollar-matched", 10, "Long Bitcoin, short the 10 most traded altcoins", "Failed"),
+             ("round10/staked_carry.csv", "hedged staked Ether, 25% staking commission", 10, "Staked Ether held, the same amount shorted", "Steady but small"),
+             ("round10/staked_carry.csv", "hedged staked Solana, 25% staking commission", 10, "Staked Solana held, the same amount shorted", "Failed"),
+             ("round10/diversified_trend.csv", "trend across 14 markets incl. Bitcoin, long/short, 10% volatility", 10, "Trend across 14 markets, Bitcoin included", "Under 20%"),
+             ("round11/ratio_trend.csv", "top 20 altcoins against Bitcoin, whole trend grid", 11, "Altcoins against Bitcoin by trend, 20 coins", "Failed"),
+             ("round11/cascade.csv", "buy after a crash, hold 24 hours, 0.12% a side", 11, "Buy a coin after a sudden hourly crash, hold a day", "Failed"),
+             ("round12/premium_windows.csv", "BTC: all 16 windows at once, long or short, a day late", 12, "Coinbase's price gap to Binance as a signal, traded a day late", "Luck"),
+             ("round12/real_options_hourly.csv", "BTC: straddle, no wings, real traded prices", 12, "Sell Bitcoin options every week at real traded prices", "Held up; part of the candidate"),
+             ("round12/real_options_hourly.csv", "BTC: straddle with real wings, real traded prices", 12, "The same with crash protection bought", "Under 20%"),
+             ("round12/real_options_hourly.csv", "ETH: straddle, no wings, real traded prices", 12, "Sell Ether options every week", "Failed"),
+             ("round13/fee_growth.csv", "fee growth, Codex's 6 coins, monthly, 1x", 13, "Codex: long coins whose network fees grow fastest, short the slowest", "Failed")]
+    rows = []
+    for rel, rule, n, label, verdict in picks:
+        d = rd(rel)
+        if len(d) and (d.iloc[:, :2].astype(str) == rule).any(axis=1).any():
+            r = d[(d.iloc[:, :2].astype(str) == rule).any(axis=1)].iloc[0]
+            rows.append({"strategy": label, "round": n, **{c: _f(r.get(c)) for c in cols}, "verdict": verdict})
+    write("round10_tests", rows)
+
+    c, k = rd("round12/candidate.csv"), rd("round12/candidate_luck.csv")
+    if len(c):
+        write("candidate_tests", [{"test": r["rule"].replace("THE CANDIDATE: trend plus Bitcoin option sales, sold Mondays", "The candidate"), "to_2021": _f(r["to_2021"]), **{x: _f(r[x]) for x in cols}} for r in c.to_dict("records")])
+        b = c.iloc[0]
+        write("candidate_years", [{"year": str(y), "candidate": _f(b[f"y{y}"]), "trend_alone": _f(c[c.rule == "the trend alone"].iloc[0][f"y{y}"]),
+                                   "options_alone": _f(c[c.rule == "the option sales alone"].iloc[0][f"y{y}"])} for y in range(2018, 2027)])
+    if len(k):
+        write("candidate_luck", [{"stretch": r["stretch"][0].upper() + r["stretch"][1:], "excess_per_year": _f(r["excess_per_year"]), "t": _f(r["t"]),
+                                  "expected_lucky": _f(r["expected_lucky_among_all_tries"])} for r in k.to_dict("records")])
+    done = {x["round"] for x in lessons}
+    add = [{"round": 10, "date": "2026-12-31", "tried": "Rechecked rounds 1 to 9 for errors, then trend with all 30 rules at once, long-short momentum on coins US accounts can short, Bitcoin against altcoins, staking hedges and a 14-market trend",
+            "learned": "Three errors changed earlier answers. The Binance momentum leader's +34% in 2026 was wrong: without Binance's stock and metal contracts and with real position sizes it lost 12%, with a 53% worst drop. All 270 breakout versions in round 1 had crashed and were counted as tested; fixed, they behave like the other trend rules. And crypto futures in the US cost far less than round 7 assumed. Among new ideas, only holding all 30 trend rules at once on Bitcoin and Ether, long and short, made money every year since 2018, about 18% a year since 2022.",
+            "next": "Look for a second crypto income that does not move with the trend."},
+           {"round": 11, "date": "2026-12-31", "tried": "Selling Bitcoin and Ether options (model prices), altcoins against Bitcoin by trend, Coinbase's price gap, buying sudden hourly crashes",
+            "learned": "Options on Bitcoin usually cost more than the moves that follow, so selling them every week paid, and it did not move with the trend. Everything else failed.",
+            "next": "Replay the option sales at prices people really traded at."},
+           {"round": 12, "date": "2026-12-31", "tried": "Weekly Bitcoin and Ether option sales at real hourly trade prices since 2018, and every way to break the mix of trend plus option sales",
+            "learned": ("" if not len(c) else f"The Bitcoin sales held up at real prices, including 2018 to 2020, which no earlier choice had seen; Ether's lost. Trend plus Bitcoin option sales made {c.iloc[0]['2022_24']:.0%} a year in 2022-24, {c.iloc[0]['2025']:.0%} in 2025 and {c.iloc[0]['2026']:.0%} in 2026 after costs, worst drop {abs(c.iloc[0]['worst_drop']):.0%}. Other sale days, late trades and other hedging times change little; selling 10% under the traded price breaks it. ")
+                       + "The strictest luck check is split: counting every version tried, it passes with data back to 2015 and misses on 2018 to 2026 alone.",
+            "next": "Paper trade it from January 1, 2027, and look for more evidence."},
+           {"round": 13, "date": "2026-12-31", "tried": "Two ideas from Codex's second brainstorm: coins ranked by growth in network fees, and the funding paid on Kraken's US futures",
+            "learned": "Fee growth failed in every version. The funding is real: Bitnomial, the exchange behind Kraken's US futures, has paid short sellers a flat 11% a year since May 2026. Seven months is too short to judge, and it would make roughly 8 to 15% a year, not 20%.",
+            "next": "Keep testing new crypto ideas; the candidate's paper account is the real test."}]
+    for x in add:
+        if x["round"] not in done:
+            lessons.append(x)
 
 
 def build_round7():
@@ -719,8 +788,8 @@ def build_checklist():
 
     def add(step, status, detail):
         items.append({"step": step, "status": status, "detail": detail})
-    add("Passed a sealed test on unseen data", "Done",
-        "Momentum long-short made +34% in Jan-Nov 2026 while Bitcoin fell 32% (global version).")
+    add("Passed a sealed test on unseen data", "Partly",
+        "The momentum strategy's +34% in 2026 was wrong and is withdrawn. The new candidate's option sales passed on 2018 to 2020, which no earlier choice had seen, but no clean unseen year is left for the whole mix.")
     us = RES / "round2" / "variants.csv"
     if us.exists():
         df = pd.read_csv(us)
