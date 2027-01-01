@@ -10,6 +10,17 @@ from .http import get_json
 BASE = "https://www.deribit.com/api/v2/public/get_volatility_index_data"
 
 
+def dvol_daily(currency: str, start="2021-03-24") -> pd.Series:
+    """Daily DVOL closes, asked for a year at a time (Deribit answers 400 to one request over the whole history)."""
+    a, now, parts = pd.Timestamp(start, tz="UTC"), pd.Timestamp.now(tz="UTC").floor("h"), []
+    while a < now:
+        b = min(a + pd.Timedelta(days=300), now)
+        parts.append(dvol(currency, a, b, "1D"))
+        a = b
+    s = pd.concat(parts)
+    return s[~s.index.duplicated(keep="last")].sort_index().resample("1D").last()
+
+
 def dvol(currency: str, start: pd.Timestamp, end: pd.Timestamp, resolution: str = "3600") -> pd.Series:
     """Hourly DVOL closes (annualized implied volatility in percent)."""
     rows, hi = [], int(end.timestamp() * 1000)

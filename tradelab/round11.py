@@ -124,7 +124,7 @@ def part_options(data=None, cash=None):
     if data is None:
         cash, data = setup(), {}
         for c in ("BTC", "ETH"):
-            v = deribit.dvol(c, pd.Timestamp("2021-03-24", tz="UTC"), end, resolution="1D").resample("1D").last()
+            v = deribit.dvol_daily(c)
             data[c] = (CB.candles(f"{c}-USD", "2021-01-01", f"{end:%Y-%m-%d}")["close"], v)
     rows, series = [], {}
     for c, (px, v) in data.items():
@@ -165,7 +165,7 @@ def ratio_trend(d, n, cash, scale=1.0, mult=1.0, lag=0):
 
 def part_ratio(d=None, cash=None, long_px=None):
     if d is None:
-        cash, d = setup(), R.load_cross()
+        cash, d = setup(), R.load_us()
         end = f"{pd.Timestamp.now(tz='UTC'):%Y-%m-%d}"
         long_px = {"BTC": CB.candles("BTC-USD", "2016-05-20", end)["close"], "ETH": CB.candles("ETH-USD", "2016-05-20", end)["close"]}
     rows, series = [], {}
@@ -219,16 +219,17 @@ def part_premium(data=None, cash=None):
 def part_cascade(H=None, member=None, cash=None):
     """H: hourly closes by coin; member: for each month start, the coins that count."""
     if H is None:
-        cash, d = setup(), R.load_cross()
+        cash, d = setup(), R.load_us()
         close, rk = R.point_in_time(d, 25)
         month = pd.Series(close.index.strftime("%Y%m"), index=close.index)
         member = (rk <= 25).where(month != month.shift()).ffill().fillna(False).astype(bool)
         use = [c for c in member.columns if member[c].any()]
-        H = pd.DataFrame({c: B.klines(c, "1h", "2020-08", B.today_month(), market="um")["close"] for c in use})
+        H = pd.DataFrame({c: B.klines(c, "1h", "2020-08", B.today_month(), market="um").get("close", pd.Series(dtype=float)) for c in use}).dropna(axis=1, how="all")
     use = list(H.columns)
     ret = H.pct_change(fill_method=None)
     sd = ret.rolling(720, min_periods=360).std().shift(1)
     day = H.index.floor("D")
+    use = list(H.columns)
     ok = pd.DataFrame(member[use].reindex(day - pd.Timedelta(days=1)).fillna(False).to_numpy(bool), index=H.index, columns=use)
     rows, series = [], {}
     for side, hold in itertools.product(("buy after a crash", "short after a jump", "buy after a jump"), (6, 24, 72)):

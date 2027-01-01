@@ -309,6 +309,28 @@ def load_cross():
     return {"close": close, "qvol": qvol, "funding": funding.fillna(0.0)}
 
 
+def load_us(start="2019-01-01"):
+    """What a US account could plausibly short, without hindsight: Coinbase's own prices and dollar volumes, every coin it has
+    listed (delisted ones too), and only once a coin has traded there for a year. Binance's most traded list, used at first,
+    is full of thin new coins in 2025-26 that no US futures venue lists. Funding is Binance's for the same coin."""
+    end = pd.Timestamp.now(tz="UTC").normalize() - pd.Timedelta(days=1)
+    p = CB.panel(start, f"{end:%Y-%m-%d}")
+    close, vol = p["close"], p["usd_volume"]
+    dv = vol.rolling(30, min_periods=20).mean()
+    ever = dv.rank(axis=1, ascending=False).le(45).any()
+    close, vol = close[ever[ever].index], vol[ever[ever].index]
+    F = {}
+    for c in close.columns:
+        for s in (c, f"1000{c}"):
+            f = B.funding(s, "2020-01", B.today_month())
+            if len(f):
+                F[c] = f.groupby(f.index.floor("D")).sum()
+                break
+    funding = pd.DataFrame(F).reindex(index=close.index, columns=close.columns).fillna(0.0)
+    print("Coinbase universe", close.shape, "with funding", len(F), "last day", close.index[-1])
+    return {"close": close, "qvol": vol, "funding": funding, "min_age": 365}
+
+
 def is_coin(s: str) -> bool:
     b = s[:-4]
     return b not in NOT_COINS and b.replace("1000", "") not in NOT_COINS
@@ -343,6 +365,7 @@ def leader_checks(d, cash):
     held = W.reindex(dd["close"].index).ffill().shift(1).fillna(0.0)
     ret = dd["close"].pct_change(fill_method=None)
     con = (held * ret)[lambda x: x.index >= "2022-01-01"].stack()
+    con = con[con != 0]
     big = con[(ret.stack().reindex(con.index).abs() > 0.6)]
     j = [{"kind": "daily move over 60% while held", "day": str(i[0].date()), "coin": i[1], "move": float(ret.at[i[0], i[1]]), "contribution": float(v)} for i, v in big.items()]
     a = con.groupby([con.index.get_level_values(0).year, con.index.get_level_values(1)]).sum()
@@ -362,7 +385,7 @@ def point_in_time(d, n):
     keep = [c for c in d["close"].columns if is_coin(c)]
     close = d["close"][keep]
     dv = d["qvol"][keep].rolling(30, min_periods=20).mean()
-    ok = close.notna() & (close.notna().cumsum() >= 60)
+    ok = close.notna() & (close.notna().cumsum() >= d.get("min_age", 60)) & (dv > 0)
     return close, dv.where(ok).rank(axis=1, ascending=False)
 
 
@@ -475,32 +498,38 @@ def us_momentum_rows(d, cash, listed=None):
 
 
 def part_uslist(d=None, cash=None):
-    """How much today's US list flatters the past: the same 24 momentum versions on today's 27 shortable coins and on the
-    25 most traded coins at each date, and the whole trend grid (long and short) on both."""
+    """Long-short momentum and the whole trend grid on coins a US account could short: the 15 or 25 most traded on Coinbase
+    at each date (listed at least a year), next to today's 27 shortable coins, which is hindsight for past years."""
     if d is None:
-        cash = tbills(yahoo("^IRX")["close"], drange("2015-01-01"))
-        d = load_cross()
-    rows, W5 = [], ("2022-01-01", "2026-12-31")
+        cash, d = tbills(yahoo("^IRX")["close"], drange("2015-01-01")), load_us()
+    rows, series, W5 = [], {}, ("2022-01-01", "2026-12-31")
     close, rk = point_in_time(d, 25)
     cols = [c for c in close.columns if c[:-4].removeprefix("1000") in US_SHORTABLE]
-    print("US list found on Binance:", len(cols), cols)
-    for lab, lst in (("25 most traded at each date", None), ("today's US list (hindsight)", US_SHORTABLE)):
+    print("today's US list found:", len(cols), cols)
+    for y in ("2021-01-31", "2023-01-31", "2025-01-31", "2026-11-30"):
+        t = pd.Timestamp(y, tz="UTC")
+        if t in rk.index:
+            print("top 25 on", y, [c[:-4] for c in rk.loc[t].nsmallest(25).index])
+    for lab, lst in (("25 most traded on Coinbase at each date", None), ("today's US list (hindsight)", US_SHORTABLE)):
         a, sr = us_momentum_rows(d, cash, lst)
         for x in a:
             rows.append({"universe": lab, "kind": "momentum", **x, "2022_26": cagr(sr[x["rule"]], W5)})
-        avg = pd.DataFrame(sr).mean(axis=1)  # all 24 versions held at once: nothing picked
-        rows.append({"universe": lab, "kind": "all 24 momentum versions at once", **summary(avg, cash, start="2020-10-01"), "2022_26": cagr(avg, W5)})
         use = cols if lst else [c for c in close.columns if (rk[c] <= 25).any()]
-        mem = close[use].notna() if lst else (rk[use] <= 25)
-        month = pd.Series(close.index.to_period("M"), index=close.index)
+        mem = (close[use].notna() & (close[use].notna().cumsum() >= 60)) if lst else (rk[use] <= 25)
+        month = pd.Series(close.index.strftime("%Y%m"), index=close.index)
         mem = mem.where(month != month.shift()).ffill().fillna(False).astype(bool)
         pos = pd.DataFrame({c: grid_average(close[c], True) for c in use}).reindex(close.index).fillna(0.0).where(mem, 0.0)
         w = pos.div(mem.sum(axis=1).clip(lower=5), axis=0)
+        sets = {"all 24 momentum versions at once": pd.DataFrame(sr).mean(axis=1)}
         for scale in (1.0, 2.0):
-            r = simulate(close[use].pct_change(fill_method=None), w * scale, ALT, d["funding"].reindex(columns=use), cash, 0.75)
+            sets[f"whole trend grid, long and short{', sized up 2x' if scale > 1 else ''}"] = simulate(
+                close[use].pct_change(fill_method=None), w * scale, ALT, d["funding"].reindex(columns=use), cash, 0.75)
+        for k, r in sets.items():
             r = r[r.index >= "2020-10-01"]
-            rows.append({"universe": lab, "kind": f"whole trend grid, long and short{', sized up 2x' if scale > 1 else ''}", **summary(r, cash), "2022_26": cagr(r, W5)})
-    save("us_list", rows)
+            q, p20 = bootstrap(S.window(r, W5))
+            series[f"{lab}: {k}"] = r
+            rows.append({"universe": lab, "kind": k, **summary(r, cash), "2022_26": cagr(r, W5), "boot5_2022_26": q[0], "boot95_2022_26": q[2], "chance_20pct": p20})
+    save("us_list", rows, series)
 
 
 def staking_history() -> dict:
@@ -543,6 +572,13 @@ def carry_rows(d, cash, stake, spot):
             rows.append({"rule": nm, "avg_funding_per_year": float(f.mean() * 365), "avg_staking": float(y.mean()), **summary(r, cash),
                          "funding_2025": float(S.window(f, PERIODS["2025"]).mean() * 365), "funding_2026": float(S.window(f, PERIODS["2026"]).mean() * 365)})
     return rows, series
+
+
+def part_usalts():
+    """Long Bitcoin, short altcoins again, on coins a US account could plausibly short at each date."""
+    cash, d = tbills(yahoo("^IRX")["close"], drange("2015-01-01")), load_us()
+    a, sa = alt_rows(d, cash)
+    save("btc_vs_alts_us", a, sa)
 
 
 def part_cross():
@@ -981,7 +1017,7 @@ def part_smoke():
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--part", required=True, choices=["trend", "bots", "cross", "intraday", "multi", "stack", "ensemble", "nighttrend", "uslist", "smoke"])
+    ap.add_argument("--part", required=True, choices=["trend", "bots", "cross", "intraday", "multi", "stack", "ensemble", "nighttrend", "uslist", "usalts", "smoke"])
     globals()[f"part_{ap.parse_args().part}"]()
 
 
