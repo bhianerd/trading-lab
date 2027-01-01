@@ -545,3 +545,19 @@ def test_round10_simulate_drift_costs_and_funding():
     F = pd.DataFrame({"A": [0.0, 0.01, 0.0, 0.0]}, index=idx)
     short = R10.simulate(R, -0.5 * W, 0.0, F)
     assert abs(short.iloc[1] - (-0.05 + 0.005)) < 1e-12  # a short loses the rise and receives the funding
+
+
+def test_option_sale_known_answer():
+    """Flat Bitcoin: a sold straddle keeps its whole price less the 3% haircut; nothing is lost to hedging or hidden elsewhere."""
+    import pandas as pd
+    from tradelab import round11 as E11
+    from tradelab import round12 as Z
+    h = pd.Series(100.0, index=pd.date_range("2024-01-01", "2024-03-01", freq="h", tz="UTC"))
+    cash = pd.Series(0.0, index=pd.date_range("2024-01-01", "2024-03-01", freq="D", tz="UTC"))
+    day, exp = pd.Timestamp("2024-01-08", tz="UTC"), pd.Timestamp("2024-02-02 08:00", tz="UTC")
+    r, n = Z.run_legs({day: (exp, 100.0, [(100.0, True, -1, 0.5), (100.0, False, -1, 0.5)])}, h, cash, size=0.25, hedge_bps=0.0)
+    T = (exp - day - pd.Timedelta(days=1)).total_seconds() / 86400 / 365
+    price = E11.bs(100.0, 100.0, T, 0.5, True)[0] + E11.bs(100.0, 100.0, T, 0.5, False)[0]
+    assert n == 1
+    assert abs(r.sum() - 0.25 / 100 * price * 0.97) < 1e-9
+    assert (r[r.index < day] == 0).all()
