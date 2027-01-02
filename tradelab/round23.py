@@ -22,7 +22,7 @@ from .data import coinbase as CB
 from .data.http import get_json
 
 OUT, INP = R.ROOT / "results" / "round23", R.ROOT / "tradelab" / "inputs"
-START, TRIALS, NY = 1500.0, 13780, "America/New_York"  # tries in all rounds, this one included
+START, TRIALS, NY = 1500.0, 13820, "America/New_York"  # tries in all rounds, this one included
 FUND, FEE_FUND, KFUT = 5e-4, 0.0025 / 365, 13e-4       # fund shares a side, a day; Kalshi's small futures a side
 HOUR, DAY = pd.Timedelta(hours=1), pd.Timedelta(days=1)
 
