@@ -487,7 +487,60 @@ PAPER_GOALS = [
      "by": "April 2, 2027", "stop": "It falls below $1,425, its last 30 trades lose money on average, or Kalshi changes how the payment works",
      "then": "Worth a small real try. It would still be less than a year old, so it can't count as proven."},
     {"account": "Kalshi payment times plus the Bitcoin and Ether trend, $1,500", "must_show": "20% a year or more after every cost, with a worst drop under 35%", "by": "January 2, 2028",
-     "stop": "It falls 35% from its high; the trend's worst tested drop was 33%", "then": "The $1,500 version of this whole search would have one good year on fresh prices."}]
+     "stop": "It falls 35% from its high; the trend's worst tested drop was 33%", "then": "The $1,500 version of this whole search would have one good year on fresh prices."},
+    {"account": "Kalshi price contracts and crypto in one book, $1,500", "must_show": "At least $1,800 after every cost, a worst drop under 35%, and at least $150 more than the trend alone over the same days, from contracts on 6 or more end dates",
+     "by": "January 2, 2028", "stop": "It falls 35% from its high, or the sold contracts have lost money once 20 have ended",
+     "then": "One good year on fresh prices for the one strategy that uses both. Most of its contracts end on the same day, December 31, 2027, so a second year would still be needed."}]
+
+
+def _small22(cols):
+    """Round 22's correction: the trend's longs as fund shares, which pay no futures funding."""
+    f = RES / "round22" / "small.csv"
+    d = pd.read_csv(f).set_index("rule") if f.exists() else pd.DataFrame()
+    names = {"longs as fund shares, shorts in Kalshi's small futures": "Fund shares for longs, Kalshi for shorts", "the same, no interest at all": "The same, if idle money earns nothing"}
+    return [{"version": v, **{c: _f(d.loc[k, c]) for c in cols if c in d}, "2018_21": _f((1 + d.loc[k, ["y2018", "y2019", "y2020", "y2021"]]).prod() ** 0.25 - 1), "worst_drop": _f(d.loc[k, "drop_in_a_year"]), "worst_drop_usd": round(float(d.loc[k, "drop_in_a_year_usd"]))}
+            for k, v in names.items() if k in d.index]
+
+
+def build_round22(lessons):
+    """Round 22: the candidate on a real $12,000 account."""
+    f = RES / "round22" / "real.csv"
+    if not f.exists():
+        return
+    d, a = pd.read_csv(f).set_index("rule"), pd.read_csv(RES / "round22" / "any_month.csv").set_index("rule")
+    names = {"longs held as fund shares instead": "The candidate, $12,000", "THE CANDIDATE on a real $12,000 account: futures both ways": "Longs in futures instead of fund shares", "options sold on Wednesdays": "Longs in futures, options sold on Wednesdays",
+             "options sold on Fridays": "Longs in futures, options sold on Fridays", "options sold 6% under the traded price": "Longs in futures, options sold 6% under the traded price", "the trend alone, longs as fund shares": "The trend alone", "the option sales alone": "The option sales alone",
+             "twice the money, $24,000": "Longs in futures, $24,000 account", "half the money, $6,000": "Longs in futures, $6,000 account"}
+    write("candidate_real", [{"version": v, **{c: _f(d.loc[k, c]) for c in ("2022_24", "y2022", "y2023", "y2024", "2025", "2026", "2022_26")}, "worst_drop": _f(d.loc[k, "drop_in_a_year"]), "worst_drop_usd": round(float(d.loc[k, "drop_in_a_year_usd"])), "lucky": round(float(d.loc[k, "expected_lucky"]), 1)}
+                             for k, v in names.items()])
+    b, c = d.loc["longs held as fund shares instead"], d.loc["THE CANDIDATE on a real $12,000 account: futures both ways"]
+    w = a.loc["longs held as fund shares instead"]
+    lessons.append({"round": 22, "date": "2027-01-02", "tried": "The candidate again on a real $12,000 account: whole contracts, funding on every futures position, and interest only on cash that really earns it",
+                    "learned": f"It mostly holds if the long side is fund shares, which pay no funding: {b['2022_26']:.0%} a year from 2022 to 2026 instead of the 25% first reported, with a worst drop within a year of {abs(b['drop_in_a_year']):.0%}, about ${abs(b['drop_in_a_year_usd']):,.0f}. "
+                               f"With futures for the long side too, it's {c['2022_26']:.0%} a year, and 2023 lost money. Started in any month since 2018, {w['share_losing']:.0%} of first years lost money. Round 21's $1,500 number had the same mistake the other way: with fund shares for longs the trend alone makes 14% to 16% a year there, not 12%.",
+                    "next": "Nothing to tune. The paper account decides."})
+
+
+def build_round23(lessons):
+    """Round 23: prediction markets and crypto in one strategy."""
+    d = RES / "round23"
+    if not (d / "covers.csv").exists():
+        return
+    c, g, k = (pd.read_csv(d / f).set_index("rule") for f in ("covers.csv", "signals.csv", "break.csv"))
+    names = [(c, "C6 one book, 5 cents", "One book: sell dear Kalshi contracts beside the trend"), (c, "C5 one book, 3 cents", "The same, selling from 3 cents dearer"), (c, "C7 the 5 cent book without the trend", "The Kalshi part alone, direction cancelled"),
+             (k, "a day late", "One book, traded a day late"), (k, "sold 2 cents lower", "One book, sold 2 cents lower"), (k, "trading costs doubled", "One book, coin trading costs doubled"),
+             (c, "C1 paid cover", "Sell a Kalshi contract against the trend each month"), (c, "C3 crash cover", "Buy a Kalshi contract as crash cover each month"), (c, "the trend alone", "The trend alone, same days")]
+    write("combo_tests", [{"version": v, **{y: _f(t.loc[r, y]) for y in ("y2024", "y2025", "y2026", "per_year", "worst_drop")}, "worst_drop_usd": round(float(t.loc[r, "worst_drop_usd"])), "trades": int(t.loc[r, "trades"]), "lucky": round(float(t.loc[r, "expected_lucky"]))} for t, r, v in names])
+    sig = [("F5", "Interest rate Kalshi expects, 5-day change"), ("R5", "Kalshi's recession odds, 5-day change"), ("W5", "Kalshi's crypto law odds, 5-day change"), ("T5", "Trump's 2024 odds, 5-day change"), ("D", "Kalshi's Bitcoin crowd gloomier than usual"), ("V", "All of them voting")]
+    write("combo_signals", [{"signal": v, "from": str(g.loc[f"{r}, alone", "from"])[:7], "alone": _f(g.loc[f"{r}, alone", "per_year"]), "half": _f(g.loc[f"{r}, half", "per_year"]), "flat": _f(g.loc[f"{r}, flat", "per_year"]), "trend": _f(g.loc[f"{r}, alone", "trend_same_days"])} for r, v in sig])
+    b, t = c.loc["C6 one book, 5 cents"], c.loc["the trend alone"]
+    wk = pd.read_csv(d / "weekly.csv") if (d / "weekly.csv").exists() else pd.DataFrame()
+    lessons.append({"round": 23, "date": "2027-01-02", "tried": "One strategy that uses prediction markets and crypto together, on $1,500: odds as the signal, odds as a size dial on the trend, Kalshi price contracts beside the coins, Kalshi against options, and which market moves first",
+                    "learned": "Odds don't predict Bitcoin: interest rate, recession, crypto law and election odds all failed as a signal and as a dial on the trend. Hour by hour, only Kalshi's Bitcoin contracts hint at the next move, by about 0.016%, a fraction of what one trade costs. Kalshi contracts as cover cost more than they gave. "
+                               + (f"Kalshi's Friday contracts against options didn't pay either, in {int(wk.bets.sum()):,} bets. " if len(wk) else "")
+                               + f"One combination helped: sell Kalshi's Bitcoin and Ether price contracts that are at least 5 cents dearer than options, and net their direction into the trend. It made {b['per_year']:.0%} a year where the trend alone made {t['per_year']:.0%}, "
+                               f"but that is {int(b['trades'])} trades on {int(b['end_dates'])} end dates since March 2024, it lost {abs(b['y2024']):.0%} in 2024, and it fails the luck check by a wide margin.",
+                    "next": "A $1,500 paper account from January 2, 2027, beside one that spreads the same rule thinner and one with the trend alone."})
 
 
 def build_round21(lessons):
@@ -497,10 +550,10 @@ def build_round21(lessons):
     if not (len(sm) and len(pd_)):
         return
     names = {"any size, 0.08% a side": "As tested before, any size", "Coinbase whole contracts, $0.27 each a side": "Coinbase, whole contracts", "Coinbase whole contracts, $12,000": "Coinbase, whole contracts, $12,000 account",
-             "Kalshi small contracts, trades under 5% of the account skipped": "Kalshi, small contracts"}
+             "Kalshi small contracts, trades under 5% of the account skipped": "Kalshi, small contracts, both ways"}
     cols = ["2018_21", "2022_24", "2025", "2026", "2022_26", "worst_drop"]
     write("small_trend", [{"version": v, **{c: _f(sm[sm.rule == k].iloc[0][c]) for c in cols}, "worst_drop_usd": round(float(sm[sm.rule == k].iloc[0]["worst_drop_usd"]) * 1500 / float(sm[sm.rule == k].iloc[0]["start"]))}
-                          for k, v in names.items()])
+                          for k, v in names.items()] + _small22(cols))
     who = {"gold": "Gold", "silver": "Silver", "other metals": "Copper, platinum, palladium, aluminum", "stock indexes": "US stock indexes", "energy": "Oil and gas", "metals and indexes together": "Metals and indexes together"}
     from .round21 import student_tail
     write("payday_tests", [{"markets": who[r["markets"]], "trades": int(r["trades"]), "payment": round(r["payment_bp"] / 1e4, 6), "kept": round(r["kept_bp"] / 1e4, 6), "won": _f(r["won"]),
@@ -627,6 +680,8 @@ def build_rounds10to13(lessons):
                                   "harsh": _f(row(g, "through").result_at_middle), "sold": _f(row(g, "through").result_if_sold), "kind": _f(row(g, "touch").result_at_middle)}
                                  for g, x in lp.set_index("traded_day_before").iterrows()])
     build_round21(lessons)
+    build_round22(lessons)
+    build_round23(lessons)
     write("paper_goals", PAPER_GOALS)
     done = {x["round"] for x in lessons}
     add = [{"round": 10, "date": "2026-12-31", "tried": "Rechecked rounds 1 to 9 for errors, then trend with all 30 rules at once, long-short momentum on coins US accounts can short, Bitcoin against altcoins, staking hedges and a 14-market trend",
