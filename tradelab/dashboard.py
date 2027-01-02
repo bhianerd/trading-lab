@@ -503,11 +503,12 @@ def build_round21(lessons):
                           for k, v in names.items()])
     who = {"gold": "Gold", "silver": "Silver", "other metals": "Copper, platinum, palladium, aluminum", "stock indexes": "US stock indexes", "energy": "Oil and gas", "metals and indexes together": "Metals and indexes together"}
     from .round21 import student_tail
-    write("payday_tests", [{"markets": who[r["markets"]], "trades": int(r["trades"]), "payment": _f(r["payment_bp"] / 1e4), "kept": _f(r["kept_bp"] / 1e4), "won": _f(r["won"]),
+    write("payday_tests", [{"markets": who[r["markets"]], "trades": int(r["trades"]), "payment": round(r["payment_bp"] / 1e4, 6), "kept": round(r["kept_bp"] / 1e4, 6), "won": _f(r["won"]),
                             "lucky": round(student_tail(r["t"], int(r["times"]) - 1) * TRIES_21, 3), "pace": _f(r["year_if_0bp_worse"]), "pace_worse": _f(r["year_if_1bp_worse"]), "pace_much_worse": _f(r["year_if_2bp_worse"])}
                            for r in pd_.to_dict("records") if r["markets"] in who])
     if len(tb):
-        write("touch_bets", [{"rule": r["rule"][0].upper() + r["rule"][1:], "bets": int(r["bets"]), "won": _f(r["won"]), "result": _f(r["return_on_money_risked"]), "worst_month": _f(r["worst_month"])} for r in tb.to_dict("records")])
+        write("touch_bets", [{"rule": r["rule"][0].upper() + r["rule"][1:], "bets": int(r["bets"]), "won": _f(r["won"]), "result": _f(r["result"]), "hedged": _f(r["hedged_result"]),
+                               "lucky": round(student_tail(r["hedged_t"], int(r["end_dates"]) - 1) * TRIES_21, 1)} for r in tb.to_dict("records")])
     k, a = sm[sm.rule == "Kalshi small contracts, trades under 5% of the account skipped"].iloc[0], pd_[pd_["markets"] == "metals and indexes together"].iloc[0]
     w = sm[sm.rule == "Coinbase whole contracts, $0.27 each a side"].iloc[0]
     lessons.append({"round": 21, "date": "2027-01-02", "tried": "What $1,500 can run: the trend in whole contracts, Kalshi's price contracts in place of option sales, and Kalshi's own futures",

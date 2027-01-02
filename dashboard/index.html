@@ -160,9 +160,9 @@
       <li><b>The paper accounts:</b> two of $1,500 from January 2, 2027, one with only this and one with the trend too. They use the orders really on offer at those seconds. <a href="https://github.com/bhianerd/trading-lab/tree/paper-rewards-data/payday" target="_blank" rel="noopener">The record</a> starts with the first payments on January 2.</li>
     </ul>
     <h3>Kalshi's Bitcoin price contracts instead of option sales</h3>
-    <p class="muted" id="touch-words">TOUCHWORDS</p>
+    <p class="muted" id="touch-words">Kalshi sells contracts that pay $1 if Bitcoin or Ether reaches a price by the end of the month or year, back to March 2024. I compared 13,579 daily prices with what options said at the same moment. Kalshi was usually 1 to 3 cents dearer for months and up to 7 cents for yearly highs, so there is something to sell. But it's small, it comes in lumps, and it doesn't pass the luck check. Cancelling the direction means holding small futures against the contract, reset once a day.</p>
     <div class="tablewrap"><table data-source="touch_bets" data-row-key="rule">
-      <thead><tr><th data-field="rule">Rule</th><th class="n" data-field="bets">Bets</th><th class="n" data-field="won">Won</th><th class="n" data-field="result">Result on the money risked</th><th class="n" data-field="worst_month">Worst month</th></tr></thead>
+      <thead><tr><th data-field="rule">Rule</th><th class="n" data-field="bets">Bets</th><th class="n" data-field="won">Won</th><th class="n" data-field="result">Result on the money risked</th><th class="n" data-field="hedged">With the direction cancelled</th><th class="n" data-field="lucky">Lucky ones expected</th></tr></thead>
       <tbody data-draw="touch_bets"></tbody></table></div>
     <p class="muted">Also tried: holding a coin on Kalshi and selling it on Coinbase when one pays more than the other. It made about 5% a year before counting the money it ties up on both sides, too little.</p>
   </section>
@@ -881,7 +881,7 @@ TL.simple = (id, cols) => dash.draw(id, (tb) => {
       else if (kind === 'num3') TL.pctCell(tr, v, d3.format('+.3f'));
       else if (kind === 'pct3') TL.pctCell(tr, v, d3.format('+.3%'));
       else if (kind === 'usd0') TL.cell(tr, v == null ? '—' : d3.format('$,.0f')(v), 'n');
-      else if (kind === 'luck') TL.cell(tr, v == null ? '—' : v < 0.001 ? 'under 0.001' : d3.format('.3f')(v), 'n');
+      else if (kind === 'luck') TL.cell(tr, v == null ? '—' : v < 0.001 ? 'under 0.001' : d3.format(v < 1 ? '.3f' : ',.0f')(v), 'n');
       else if (kind === 'int') TL.cell(tr, v == null ? '—' : d3.format(',')(v), 'n');
       else if (kind === 'corr') TL.cell(tr, v == null ? '—' : d3.format('.2f')(v), 'n');
       else if (kind && kind.startsWith('link:')) {
@@ -944,7 +944,7 @@ TL.simple('capped_tests', [['version'], ['2022_24', 'pct'], ['2025', 'pct'], ['2
 TL.simple('forward_now', [['what'], ['value']]);
 TL.simple('small_trend', [['version'], ['2018_21', 'pct'], ['2022_24', 'pct'], ['2025', 'pct'], ['2026', 'pct'], ['2022_26', 'pct'], ['worst_drop', 'dd'], ['worst_drop_usd', 'usd0']]);
 TL.simple('payday_tests', [['markets'], ['trades', 'int'], ['payment', 'pct3'], ['kept', 'pct3'], ['won', 'share'], ['lucky', 'luck'], ['pace', 'pct'], ['pace_worse', 'pct'], ['pace_much_worse', 'pct']]);
-TL.simple('touch_bets', [['rule'], ['bets', 'int'], ['won', 'share'], ['result', 'pct1'], ['worst_month', 'pct']]);
+TL.simple('touch_bets', [['rule'], ['bets', 'int'], ['won', 'share'], ['result', 'pct1'], ['hedged', 'pct1'], ['lucky', 'luck']]);
 TL.simple('forward_families', [['family'], ['strategies', 'int'], ['example'], ['middle', 'pct1']]);
 TL.simple('forward_power', [['edge'], ['first', 'share'], ['second', 'share']]);
 TL.simple('paper_goals', [['account'], ['must_show'], ['by'], ['stop'], ['then']]);

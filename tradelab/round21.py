@@ -200,23 +200,49 @@ def part_touch():
              "happened": g.groupby("t").yes.first().mean(), "kalshi_dearer_by": g.gap.mean(), "spread": g.spread.median(), "contracts_a_day": g.vol.median()}
             for k, g in x.groupby(["kind", "up", "band"], observed=True) if len(g) >= 20]
     save("touch", rows)
+    touch_bets(x)
+
+
+def touch_delta(S, K, T, v):
+    """How much a $1 contract's worth moves for each dollar the price moves."""
+    def worth(z):
+        return 1.0 if (z >= K) == (K > S) or z == K else touch_price(z, K, max(T, 1 / 365), v, 0.0)
+    return (worth(S * 1.01) - worth(S * 0.99)) / (S * 0.02)
+
+
+def hedge(r, spot, vol, cost=13e-4):
+    """Gain from holding the contract's ups and downs in small futures, reset once a day, until it ends. 0.13% of what is traded."""
+    s = spot[r.cur]
+    s = s[(s.index >= r.at) & (s.index < r.end)]
+    v, up, got, d, last = vol[r.cur].reindex(s.index).ffill(), r.K > r.S, 0.0, 0.0, r.S
+    for i, (t, p) in enumerate(s.items()):
+        got += d * (p - last)
+        last = p
+        if (p >= r.K) == up or p == r.K:
+            return got - abs(d) * p * cost
+        new = touch_delta(p, r.K, (r.end - t).total_seconds() / 86400 / 365, r.iv if i == 0 else float(v.loc[t]))
+        got, d = got - abs(new - d) * p * cost, new
+    return got + (d * (r.K - last) if r.yes else 0.0) - abs(d) * last * cost
+
+
+def touch_bets(x):
     fee = lambda p: 0.07 * p * (1 - p)  # noqa: E731
-    rows = []
-    for nm, side, edge in (("sell where Kalshi's bid is above what options say, after the fee", "sell", 0.0), ("the same, by 3 cents or more", "sell", 0.03),
-                           ("buy where Kalshi's ask is below what options say, after the fee", "buy", 0.0), ("the same, by 3 cents or more", "buy", 0.03),
-                           ("sell every contract that options price at 5 to 40%, whatever Kalshi's price", "all", 0.0)):
+    spot, vol, rows = {c: g.groupby("at").S.median() for c, g in x.groupby("cur")}, {c: g.groupby("at").iv.median() for c, g in x.groupby("cur")}, []
+    for nm, side, edge in (("sell where Kalshi's bid is above what options say, after the fee", "sell", 0.0), ("sell where it is 3 cents or more above", "sell", 0.03),
+                           ("sell where it is 5 cents or more above", "sell", 0.05), ("buy where Kalshi's ask is below what options say, after the fee", "buy", 0.0),
+                           ("buy where it is 3 cents or more below", "buy", 0.03), ("sell every contract that options price at 5 to 40%, whatever Kalshi's price", "all", 0.0)):
         y = x.sort_values("at")
         y = y[y.bid - y.bid.map(fee) > y.options_say + edge] if side == "sell" else y[y.ask + y.ask.map(fee) < y.options_say - edge] if side == "buy" else y[y.options_say.between(.05, .4)]
-        y = y.groupby("t").first()  # the first time it happens, then hold
-        if not len(y):
-            continue
+        y = y.groupby("t", as_index=False).first()  # the first time it happens, then hold to the end
         sell = side != "buy"
-        pnl = np.where(sell, y.bid - y.bid.map(fee) - y.yes, y.yes - y.ask - y.ask.map(fee))
-        risk = np.where(sell, 1 - y.bid, y.ask)
-        m = pd.DataFrame({"pnl": pnl, "risk": risk, "ev": y.ev.str.replace("MIN", "").str.replace("MAX", ""), "end": y.end}).groupby("end").sum(numeric_only=True)
-        r = m.pnl / m.risk
-        rows.append({"rule": nm, "bets": len(y), "months": len(m), "won": float((pnl > 0).mean()), "return_on_money_risked": float(pnl.sum() / risk.sum()), "month_by_month": float(r.mean()),
-                     "worst_month": float(r.min()), "t_by_month": float(r.mean() / r.std() * math.sqrt(len(r))) if len(r) > 2 else float("nan")})
+        y["risk"] = np.where(sell, 1 - y.bid, y.ask)
+        plain = np.where(sell, y.bid - y.bid.map(fee) - y.yes, y.yes - y.ask - y.ask.map(fee))
+        row = {"rule": nm, "bets": len(y)}
+        for k, pnl in (("", plain), ("hedged_", plain + (1 if sell else -1) * np.array([hedge(r, spot, vol) for r in y.itertuples()]))):
+            m = y.assign(pnl=pnl).groupby("end")[["pnl", "risk"]].sum()
+            r = m.pnl / m.risk
+            row |= {"end_dates": len(m), f"{k}won": float((pnl > 0).mean()), f"{k}result": float(pnl.sum() / y.risk.sum()), f"{k}worst_end_date": float(r.min()), f"{k}t": float(r.mean() / r.std() * math.sqrt(len(r)))}
+        rows.append(row)
     save("touch_bets", rows)
 
 
