@@ -99,7 +99,7 @@ def part_small():
         "Kalshi small contracts, trades under 5% of the account skipped": dict(whole=False, band=0.05),
         "Kalshi small contracts, trades under 10% of the account skipped": dict(whole=False, band=0.10),
         "Kalshi small contracts, 5% rule, no funding at all": dict(whole=False, band=0.05, fund=free),
-        "Kalshi small contracts, 5% rule, idle money at Kalshi's 3.5%": dict(whole=False, band=0.05, interest=0.75),
+        "Kalshi small contracts, 5% rule, three quarters earning the T-bill rate": dict(whole=False, band=0.05, interest=0.75),
     }
     rows = []
     for nm, kw in runs.items():
@@ -280,7 +280,7 @@ def payday_account(y, lev, share=0.5, cap=5.0, worse=0.0):
         r = float((w * (z.net_bp - worse)).sum()) / 1e4
         eq *= 1 + r
         out.append((t, r, eq))
-    return pd.DataFrame(out, columns=["at", "r", "eq"])
+    return pd.DataFrame(out, columns=["at", "r", "money"])
 
 
 def part_payday():
@@ -297,12 +297,19 @@ def part_payday():
     with ThreadPoolExecutor(4) as ex:
         x = pd.DataFrame(ex.map(payday_event, jobs)).sort_values("at")
     OUT.mkdir(parents=True, exist_ok=True)
-    x.round(4).to_csv(OUT / "payday_events.csv", index=False)
+    x.round({c: 4 for c in x if c.endswith("_bp")}).to_csv(OUT / "payday_events.csv", index=False)
     payday_tables(x, {t: float(m.get("leverage_estimate") or 1) for t, m in mk.items()})
 
 
+def student_tail(t, n):
+    """Chance of a t-value this high or higher by luck, with n degrees of freedom."""
+    x = np.linspace(t, t + 80, 400001)
+    c = math.exp(math.lgamma((n + 1) / 2) - math.lgamma(n / 2)) / math.sqrt(n * math.pi)
+    y = c * (1 + x * x / n) ** (-(n + 1) / 2)
+    return float(((y[1:] + y[:-1]) / 2 * np.diff(x)).sum())
+
+
 def payday_tables(x, lev):
-    from statistics import NormalDist
     y = x[x.signal & x.net_bp.notna()]
     g = {"gold": y[y.market == "KXGOLDPERP"], "silver": y[y.market == "KXSILVERPERP"], "other metals": y[(y.kind == "Metals") & ~y.market.isin(["KXGOLDPERP", "KXSILVERPERP"])],
          "stock indexes": y[y.kind == "Indices"], "energy": y[y.kind == "Energy"], "metals and indexes together": y[y.kind.isin(["Metals", "Indices"])], "everything": y}
@@ -314,12 +321,12 @@ def payday_tables(x, lev):
         per = z.groupby("at").net_bp.mean()  # several markets pay at the same second: count them once
         t = float(per.mean() / per.std() * math.sqrt(len(per)))
         r = {"markets": nm, "trades": len(z), "payment_bp": float(z.rate_bp.abs().mean()), "spread_bp": float(z.spread_bp.median()), "kept_bp": float(z.net_bp.mean()), "won": float((z.net_bp > 0).mean()),
-             "worst_bp": float(z.net_bp.min()), "t": t, "chance_if_luck": 1 - NormalDist().cdf(t), "from_real_trades": float(z.trades60_bp.notna().mean())}
+             "worst_bp": float(z.net_bp.min()), "times": len(per), "t": t, "chance_if_luck": student_tail(t, len(per) - 1), "from_real_trades": float(z.trades60_bp.notna().mean())}
         for w in (0, 1, 2, 3):
             a = payday_account(z, lev, worse=w)
-            r[f"year_if_{w}bp_worse"] = float(a.eq.iloc[-1] ** (365 / days) - 1)
+            r[f"year_if_{w}bp_worse"] = float(a.money.iloc[-1] ** (365 / days) - 1)
             if w == 0:
-                r["worst_drop"] = float((a.eq / a.eq.cummax() - 1).min())
+                r["worst_drop"] = float((a.money / a.money.cummax() - 1).min())
                 r |= {f"m{k}": float(v) for k, v in a.groupby(a["at"].dt.strftime("%Y_%m")).r.sum().items()}
                 series[nm] = a.set_index("at").r.groupby(lambda s: s.floor("D")).sum()
         rows.append(r)

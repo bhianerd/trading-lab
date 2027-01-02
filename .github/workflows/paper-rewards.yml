@@ -3,6 +3,7 @@ name: paper-rewards
 # Reads public data only; never signs in and never places orders. Its record lives on the branch "paper-rewards-data".
 # GitHub skips many scheduled starts, so each run looks for about five hours and then starts the next one. To stop it, disable
 # this workflow on the Actions page. It stops by itself when the program ends.
+# Alongside, tradelab.paper_payday (round 21) watches the moments when Kalshi's futures pay their holders; its record is in the folder "payday".
 on:
   schedule:
     - cron: "3,13,23,33,43,53 * * * *"
@@ -43,8 +44,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - run: python3 -m pip install -q "pandas>=2.0" "numpy>=1.24" || true   # only the second account needs them
       - name: Look twice an hour
         run: |
+          python3 -m tradelab.paper_payday --state record/payday --hours 5.5 > payday.log 2>&1 &
+          payday=$!
           bad=0
           for k in $(seq 1 "$LOOKS"); do
             if python3 -m tradelab.round19 --state record; then
@@ -53,11 +57,16 @@ jobs:
               git -C record commit -q -m "Resting-order paper account $(date -u +'%F %H:%M')" || true
               for i in 1 2 3; do git -C record push -q origin paper-rewards-data && break; sleep $((i * 5)); done
             else
-              git -C record checkout -q -- . || true
+              git -C record checkout -q -- . ':!payday' || true
               bad=$((bad + 1))
             fi
             [ "$k" = "$LOOKS" ] || sleep $((1800 - $(date +%s) % 1800 + 420))
           done
+          timeout 1200 python3 -m tradelab.paper_payday --linger || true   # never hand over just before a payment
+          kill "$payday" || true
+          cat payday.log
+          git -C record add -A payday && git -C record commit -q -m "Payment-time paper account $(date -u +'%F %H:%M')" || true
+          for i in 1 2 3; do git -C record push -q origin paper-rewards-data && break; sleep $((i * 5)); done
           [ "$bad" = 0 ] || [ "$LOOKS" -gt 2 -a "$bad" -lt 3 ]
       - name: Start the daily paper run if GitHub skipped it
         if: ${{ !cancelled() }}

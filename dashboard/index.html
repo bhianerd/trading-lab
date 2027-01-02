@@ -61,7 +61,7 @@
   <header id="top">
     <span class="safe">Research and paper trading only. No real money is traded.</span>
     <h1 style="margin-top: var(--cds-gap-sm)">Can an algorithm make money trading crypto?</h1>
-    <p class="lede" id="summary">More than 13,000 versions of trading strategies tested in 20 rounds, and <b>nothing is proven yet</b>. One candidate made about 20% a year or more in every test period after costs: <b>follow the trend in Bitcoin and Ether, and sell Bitcoin options every week</b>. It made <b data-draw="cand2224" data-source="candidate_tests" data-field="2022_24" data-where="test=The candidate">—</b> a year in 2022 to 2024, <b data-draw="cand25" data-source="candidate_tests" data-field="2025" data-where="test=The candidate">—</b> in 2025 and <b data-draw="cand26" data-source="candidate_tests" data-field="2026" data-where="test=The candidate">—</b> in 2026. It misses the strict check for luck on 2018 to 2026, and a crash could cost it most of the account. It's being tried with pretend money from January 1, 2027, next to a newer and very different idea: getting paid by Kalshi for resting orders. <b>The search on past prices stopped on January 1, 2027</b>. Instead, hundreds of different strategies now run side by side with pretend money through 2027.</p>
+    <p class="lede" id="summary">More than 13,000 versions of trading strategies tested in 21 rounds, and <b>nothing is proven yet</b>. One candidate made about 20% a year or more in every test period after costs: <b>follow the trend in Bitcoin and Ether, and sell Bitcoin options every week</b>. It made <b data-draw="cand2224" data-source="candidate_tests" data-field="2022_24" data-where="test=The candidate">—</b> a year in 2022 to 2024, <b data-draw="cand25" data-source="candidate_tests" data-field="2025" data-where="test=The candidate">—</b> in 2025 and <b data-draw="cand26" data-source="candidate_tests" data-field="2026" data-where="test=The candidate">—</b> in 2026. It misses the strict check for luck on 2018 to 2026, and a crash could cost it most of the account. It's being tried with pretend money from January 1, 2027, next to a newer and very different idea: getting paid by Kalshi for resting orders. <b>The search on past prices stopped on January 1, 2027</b>. Instead, hundreds of different strategies now run side by side with pretend money through 2027. <b>For a $1,500 account</b>, round 21 below has the honest number and a new idea that looks real but is only 16 weeks old.</p>
     <p class="lede"><b>Correction:</b> the earlier leader, momentum long-short, did not make +34% in 2026. With two mistakes fixed it lost about 12%. Details are below.</p>
     <p class="muted" style="margin-top: var(--cds-gap-xs)">Updated after each test run on GitHub. Code: <a href="https://github.com/bhianerd/trading-lab/tree/backtest-study" target="_blank" rel="noopener">bhianerd/trading-lab</a>.</p>
   </header>
@@ -131,11 +131,40 @@
 
   <section class="card" id="goals-card" data-embeddable>
     <h2>What the paper accounts must show, and by when</h2>
-    <p>The search on past prices has stopped. After 19 rounds, every idea left is a small change to one already tried, and more tests on the same past years would only find luck. So these accounts decide. The goals were set on January 1, 2027, before any of them had a result.</p>
+    <p>The search on past prices has stopped. After 19 rounds, every idea left was a small change to one already tried, and more tests on the same past years would only find luck. So these accounts decide. Each goal was set before its account had a result.</p>
     <div class="tablewrap"><table data-source="paper_goals" data-row-key="account">
       <thead><tr><th data-field="account">Account</th><th data-field="must_show">It must show</th><th data-field="by">By</th><th data-field="stop">Give up earlier if</th><th data-field="then">What that would mean</th></tr></thead>
       <tbody data-draw="paper_goals"></tbody></table></div>
     <p class="muted">One good year proves little: at the candidate's tested pace, a year that good turns up by luck between 1 time in 10 and 1 in 5.</p>
+  </section>
+
+  <section class="card" id="small-card" data-embeddable>
+    <h2>Round 21: what $1,500 can run</h2>
+    <p><b>The safe answer is modest:</b> the Bitcoin and Ether trend alone, in Kalshi's own futures, made <b data-draw="small_all" data-source="small_trend" data-field="2022_26" data-where="version=Kalshi, small contracts">—</b> a year from 2022 to 2026 after costs. <b>The interesting one is new:</b> Kalshi's gold, silver and stock index futures pay whoever holds them at one second a day. Being there only for those seconds beat every cost in 16 weeks of real trades, and too regularly for luck. But 16 weeks is all there is, so <b>it isn't proven</b>.</p>
+    <h3>The trend on $1,500</h3>
+    <p class="muted">Coinbase sells Bitcoin in pieces of 0.01 (about $470) and Ether in pieces of 0.1 (about $155), too big for an account this size. Kalshi's pieces are about $5. Each year starts again at $1,500.</p>
+    <div class="tablewrap"><table data-source="small_trend" data-row-key="version">
+      <thead><tr><th data-field="version">Where</th><th class="n" data-field="2018_21">Per year, 2018 to 2021</th><th class="n" data-field="2022_24">Per year, 2022 to 2024</th><th class="n" data-field="2025">2025</th><th class="n" data-field="2026">2026</th><th class="n" data-field="2022_26">Per year, 2022 to 2026</th><th class="n" data-field="worst_drop">Worst drop</th><th class="n" data-field="worst_drop_usd">In dollars, on $1,500</th></tr></thead>
+      <tbody data-draw="small_trend"></tbody></table></div>
+    <h3>Being there when Kalshi's futures pay</h3>
+    <p class="muted">Once a day, buyers pay sellers or the other way round, and Kalshi publishes the amount it expects beforehand. Only who holds at that second counts. The rule: a minute before, if the payment is bigger than two fees and the price gap, hold the side that gets paid from about five seconds before to about one second after. Tested on every payment from September 11, 2026 to January 1, 2027, at prices other people really traded at around those seconds.</p>
+    <div class="tablewrap"><table data-source="payday_tests" data-row-key="markets">
+      <thead><tr><th data-field="markets">Futures</th><th class="n" data-field="trades">Trades</th><th class="n" data-field="payment">Payment</th><th class="n" data-field="kept">Kept after costs</th><th class="n" data-field="won">Trades that won</th><th class="n" data-field="lucky">Lucky ones expected</th><th class="n" data-field="pace">Pace per year at 5 times the account</th><th class="n" data-field="pace_worse">If prices are 0.01% worse</th><th class="n" data-field="pace_much_worse">If 0.02% worse</th></tr></thead>
+      <tbody data-draw="payday_tests"></tbody></table></div>
+    <p class="muted">The lucky ones column asks how many of all 13,700 versions tried so far would look this good by luck. Under 0.05 is a pass.</p>
+    <ul>
+      <li><b>The gain per trade is tiny:</b> about three hundredths of a percent, so it needs borrowed size, and being three hundredths of a percent worse at getting in and out leaves nothing.</li>
+      <li><b>It can vanish:</b> if more people do it, prices will start to move at that second. December kept less than October and November. Kalshi can also change the rule.</li>
+      <li><b>It needs a program:</b> nobody can click that precisely every day. It also needs Kalshi's approval for a futures account.</li>
+      <li><b>A bad second:</b> a sudden 2% jump while holding would cost about 10% of the account. That hasn't happened in these 16 weeks.</li>
+      <li><b>The paper accounts:</b> two of $1,500 from January 2, 2027, one with only this and one with the trend too. They use the orders really on offer at those seconds. <a href="https://github.com/bhianerd/trading-lab/tree/paper-rewards-data/payday" target="_blank" rel="noopener">The record</a> starts with the first payments on January 2.</li>
+    </ul>
+    <h3>Kalshi's Bitcoin price contracts instead of option sales</h3>
+    <p class="muted" id="touch-words">TOUCHWORDS</p>
+    <div class="tablewrap"><table data-source="touch_bets" data-row-key="rule">
+      <thead><tr><th data-field="rule">Rule</th><th class="n" data-field="bets">Bets</th><th class="n" data-field="won">Won</th><th class="n" data-field="result">Result on the money risked</th><th class="n" data-field="worst_month">Worst month</th></tr></thead>
+      <tbody data-draw="touch_bets"></tbody></table></div>
+    <p class="muted">Also tried: holding a coin on Kalshi and selling it on Coinbase when one pays more than the other. It made about 5% a year before counting the money it ties up on both sides, too little.</p>
   </section>
 
   <section class="card" id="forward-card" data-embeddable>
@@ -850,6 +879,9 @@ TL.simple = (id, cols) => dash.draw(id, (tb) => {
       else if (kind === 'pct1') TL.pctCell(tr, v, d3.format('+.1%'));
       else if (kind === 'share') TL.cell(tr, v == null ? '—' : d3.format('.0%')(v), 'n');
       else if (kind === 'num3') TL.pctCell(tr, v, d3.format('+.3f'));
+      else if (kind === 'pct3') TL.pctCell(tr, v, d3.format('+.3%'));
+      else if (kind === 'usd0') TL.cell(tr, v == null ? '—' : d3.format('$,.0f')(v), 'n');
+      else if (kind === 'luck') TL.cell(tr, v == null ? '—' : v < 0.001 ? 'under 0.001' : d3.format('.3f')(v), 'n');
       else if (kind === 'int') TL.cell(tr, v == null ? '—' : d3.format(',')(v), 'n');
       else if (kind === 'corr') TL.cell(tr, v == null ? '—' : d3.format('.2f')(v), 'n');
       else if (kind && kind.startsWith('link:')) {
@@ -898,6 +930,7 @@ TL.CAND = ['test', 'The candidate'];
 TL.one('cand2224', 'candidate_tests', '2022_24', TL.CAND);
 TL.one('cand25', 'candidate_tests', '2025', TL.CAND);
 TL.one('cand26', 'candidate_tests', '2026', TL.CAND);
+TL.one('small_all', 'small_trend', '2022_26', ['version', 'Kalshi, small contracts']);
 TL.one('cand5', 'candidate_tests', '2022_26', TL.CAND);
 TL.one('cand_dd', 'candidate_tests', 'worst_drop', TL.CAND, 'dd');
 TL.one('old26', 'leader_correction', '2026', ['version', 'All three corrections (the honest number)']);
@@ -909,6 +942,9 @@ TL.simple('account_years', [['year'], ['account', 'pct'], ['without_trend', 'pct
 TL.simple('account_tests', [['test'], ['to_2021', 'pct'], ['2022_24', 'pct'], ['2025', 'pct'], ['2026', 'pct'], ['y2023', 'pct'], ['worst_drop', 'dd'], ['expected_lucky', 'corr']]);
 TL.simple('capped_tests', [['version'], ['2022_24', 'pct'], ['2025', 'pct'], ['2026', 'pct'], ['2022_26', 'pct'], ['y2023', 'pct'], ['without_best_5_months_2022_26', 'pct'], ['worst_drop', 'dd']]);
 TL.simple('forward_now', [['what'], ['value']]);
+TL.simple('small_trend', [['version'], ['2018_21', 'pct'], ['2022_24', 'pct'], ['2025', 'pct'], ['2026', 'pct'], ['2022_26', 'pct'], ['worst_drop', 'dd'], ['worst_drop_usd', 'usd0']]);
+TL.simple('payday_tests', [['markets'], ['trades', 'int'], ['payment', 'pct3'], ['kept', 'pct3'], ['won', 'share'], ['lucky', 'luck'], ['pace', 'pct'], ['pace_worse', 'pct'], ['pace_much_worse', 'pct']]);
+TL.simple('touch_bets', [['rule'], ['bets', 'int'], ['won', 'share'], ['result', 'pct1'], ['worst_month', 'pct']]);
 TL.simple('forward_families', [['family'], ['strategies', 'int'], ['example'], ['middle', 'pct1']]);
 TL.simple('forward_power', [['edge'], ['first', 'share'], ['second', 'share']]);
 TL.simple('paper_goals', [['account'], ['must_show'], ['by'], ['stop'], ['then']]);
