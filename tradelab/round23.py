@@ -45,7 +45,7 @@ def prices():
     ix = h["BTC"].index
     e = pd.concat([e, d.rename(index=lambda t: t + DAY)[lambda s: s.index > e.index[-1]]])
     h["ETH"] = e[~e.index.duplicated()].reindex(ix).interpolate(limit=30).ffill()
-    at = pd.date_range("2021-06-01", ix[-1].tz_convert(NY).normalize(), freq="D", tz=NY).tz_convert("UTC")
+    at = pd.date_range(pd.Timestamp("2021-06-01", tz=NY), ix[-1].tz_convert(NY).normalize(), freq="D").tz_convert("UTC")
     at = at[at + HOUR <= ix[-1]]
     px = pd.DataFrame({c: h[c].reindex(at + HOUR).to_numpy() for c in h}, index=at)
     pos, scale, fund = {}, {}, {}
@@ -158,12 +158,14 @@ def part_poly():
     ev = (get_json("https://gamma-api.polymarket.com/events?" + urllib.parse.urlencode({"slug": "presidential-election-winner-2024"})) or [{}])[0]
     m = next(x for x in ev["markets"] if "donald trump" in x["question"].lower())
     tok, rows = json.loads(m["clobTokenIds"])[0], []
-    for fid in (60, 720, 1440):
-        r = get_json("https://clob.polymarket.com/prices-history?" + urllib.parse.urlencode({"market": tok, "interval": "max", "fidelity": fid})) or {}
-        print(m["question"], fid, len(r.get("history") or []), (r.get("history") or [None])[0], flush=True)
-        if len(r.get("history") or []) > 200:
-            rows = r["history"]
+    cur = None
+    for _ in range(20):
+        r = get_json("https://data-api.polymarket.com/v2/prices-history?" + urllib.parse.urlencode({"token_id": tok, "interval": "max", "bucket_seconds": 10800, "limit": 10000, **({"cursor": cur} if cur else {})})) or {}
+        rows += [{"t": int(x["timestamp"]), "p": float(x["price"])} for x in r.get("data") or []]
+        cur = (r.get("pagination") or {}).get("next_cursor")
+        if not cur:
             break
+    print(m["question"], len(rows), rows[:1], rows[-1:], flush=True)
     OUT.mkdir(parents=True, exist_ok=True)
     pd.DataFrame(rows).to_csv(OUT / "r23_trump.csv", index=False)
 
@@ -356,6 +358,177 @@ def part_signals():
             rows.append(line(f"{k}, {how}", r, {"long": float((s > 0).mean()), "short": float((s < 0).mean()), "changes": int((s.diff().abs() > 0).sum())}, trend))
             series[f"{k}, {how}"] = r
     save("signals", rows, series)
+
+
+# ------------------------------------------------------------------ Kalshi contracts joined to the coins
+
+FEE = lambda p: 0.07 * p * (1 - p)  # noqa: E731
+
+
+def contract_days():
+    """Every settled month and year contract: its quotes at each midnight, what options said, and how it ended."""
+    q = pd.read_csv(INP / "touch_quotes.csv.gz")
+    q["at"] = pd.to_datetime(q.ts, unit="s", utc=True)
+    q["close"] = pd.to_datetime(q.close, utc=True, format="ISO8601")
+    p = pd.read_csv(R.ROOT / "results" / "round21" / "touch_pairs.csv.gz")
+    p["at"] = pd.to_datetime(p["at"], utc=True)
+    p["end"] = pd.to_datetime(p["end"], utc=True, format="ISO8601")
+    m = q.groupby("t").agg(close=("close", "max"), yes=("yes", "first"))
+    return {(a, b): (c, d) for a, b, c, d in zip(q.t, q["at"], q.bid, q.ask) if d > c}, p.set_index("at").sort_index(), m
+
+
+def book(px, pos, fund, rule, years=(2024, 2025, 2026), edge=0.03, trend=1.0, each=0.04, most=0.40):
+    """One $1,500 account a year: the trend in fund shares and Kalshi's small futures, with Kalshi's price contracts beside it. Returns daily returns and every trade."""
+    q, pairs, m = contract_days()
+    rets, trades = [], []
+    for y in years:
+        at = px.index[(px.index >= pd.Timestamp(f"{y}-01-01", tz=NY)) & (px.index <= pd.Timestamp(f"{y + 1}-01-01", tz=NY))]
+        eq, hold, have, tried, last = START, dict.fromkeys(px, 0.0), {}, set(), None
+        for t in at:
+            before = eq
+            if last is not None:
+                for c in px:
+                    a, b = float(px[c][last]), float(px[c][t])
+                    eq += hold[c] * (b - a) - max(hold[c], 0) * a * FEE_FUND - min(hold[c], 0) * a * float(fund[c][last])
+                for k in list(have):
+                    x = have[k]
+                    if m.close[k] <= t:
+                        v, done = float(m.yes[k]), True
+                    else:
+                        r = q.get((k, t))
+                        v, done = x["mark"] if r is None else r[1 if x["side"] < 0 else 0], False
+                    eq += x["side"] * x["n"] * (v - x["mark"])
+                    x["mark"] = v
+                    if done:
+                        x["trade"] |= {"ended": t, "yes": bool(m.yes[k]), "won": x["side"] * x["n"] * (v - x["trade"]["price"]) - x["trade"]["fee"]}
+                        del have[k]
+            now = pairs.loc[[t]] if t in pairs.index else pairs.iloc[:0]
+
+            def deal(r, n, side):
+                nonlocal eq
+                price, n = float(r.bid if side < 0 else r.ask), math.floor(n + 1e-9)
+                if n < 1:
+                    return
+                f = n * FEE(price)
+                mark = float(r.ask if side < 0 else r.bid)
+                eq += side * n * (mark - price) - f
+                z = {"year": y, "at": t, "t": r.t, "side": "sell" if side < 0 else "buy", "n": n, "price": price, "options_say": r.options_say, "fee": f, "risk": n * ((1 - price) if side < 0 else price)}
+                trades.append(z)
+                have[r.t] = {"n": n, "side": side, "mark": mark, "K": r.K, "S0": r.S, "iv": r.iv, "end": r.end, "cur": r.cur, "risk": z["risk"], "trade": z}
+
+            if rule in ("C1", "C2", "C3", "C4"):
+                mo = now[now.ev.str.contains("MON|MAXM")]
+                for c in px:
+                    w = float(pos[c][t]) * trend
+                    for ev, g in mo[mo.cur == c].groupby("ev"):
+                        up = bool(g.up.iloc[0])
+                        if ev in tried or abs(w) < 0.1 or up != ((w > 0) == (rule in ("C1", "C2"))):
+                            continue
+                        tried.add(ev)
+                        coins = abs(w) * eq / 2 / g.S.iloc[0]
+                        lo, hi, mid = (0.08, 0.40, 0.20) if rule in ("C1", "C2") else (0.03, 0.20, 0.10)
+                        g = g[g.options_say.between(lo, hi)]
+                        g = g[g.bid - g.bid.map(FEE) >= g.options_say + 0.03] if rule == "C2" else g[g.ask <= g.options_say] if rule == "C4" else g
+                        if not len(g):
+                            continue
+                        r = g.iloc[(g.options_say - mid).abs().argmin()]
+                        move = coins * abs(r.K - r.S)
+                        deal(r, min(move, 0.10 * eq / (1 - r.bid)) if rule in ("C1", "C2") else min(move / 2, 0.02 * eq / r.ask), -1 if rule in ("C1", "C2") else 1)
+            elif rule == "sell":
+                g = now[now.bid - now.bid.map(FEE) >= now.options_say + edge]
+                for r in g.sort_values("options_say").itertuples():
+                    if r.t not in tried and sum(x["risk"] for x in have.values()) + each * eq <= most * eq:
+                        tried.add(r.t)
+                        deal(r, each * eq / (1 - r.bid), -1)
+            for c in px:
+                p = float(px[c][t])
+                lean = 0.0
+                if rule == "sell":
+                    iv = now[now.cur == c].iv.median() if (now.cur == c).any() else None
+                    for x in have.values():
+                        if x["cur"] == c:
+                            x["iv"] = iv or x["iv"]
+                            lean += x["n"] * Q.touch_delta(p, x["K"], max((x["end"] - t).total_seconds() / 86400 / 365, 1 / 365), x["iv"]) if (p < x["K"]) == (x["S0"] < x["K"]) else 0.0
+                new = float(pos[c][t]) * trend * eq / 2 / p + lean
+                eq -= abs(max(new, 0) - max(hold[c], 0)) * p * FUND + abs(min(new, 0) - min(hold[c], 0)) * p * KFUT
+                hold[c] = new
+            if last is None:
+                first = eq / before  # the first day's buying costs go with the first day's result
+            else:
+                rets.append((last, eq / before * first - 1))
+                first = 1.0
+            last = t
+    r = pd.Series(dict(rets)).sort_index()
+    return r, pd.DataFrame(trades)
+
+
+def part_covers():
+    _, px, pos, _, fund = prices()
+    rows, series, T = [], {}, []
+    runs = {"the trend alone": ("none", {}), "C1 paid cover": ("C1", {}), "C2 paid cover, only where dear": ("C2", {}), "C3 crash cover": ("C3", {}), "C4 crash cover, only where cheap": ("C4", {}),
+            "C5 one book, 3 cents": ("sell", {}), "C6 one book, 5 cents": ("sell", {"edge": 0.05}), "C7 the 5 cent book without the trend": ("sell", {"edge": 0.05, "trend": 0.0})}
+    base = None
+    for nm, (rule, kw) in runs.items():
+        r, tr = book(px, pos, fund, rule, **kw)
+        r = r[r.index >= pd.Timestamp("2024-03-18", tz=NY)]
+        base = r if base is None else base
+        extra = {"trades": len(tr), "end_dates": tr.ended.nunique() if len(tr) else 0, "contracts_won": float((tr.won > 0).mean()) if len(tr) else None, "from_contracts_usd": float(tr.won.sum()) if len(tr) else 0.0}
+        rows.append(line(nm, r, extra, base))
+        series[nm] = r
+        T.append(tr.assign(rule=nm))
+    save("covers", rows, series)
+    pd.concat(T).to_csv(OUT / "cover_trades.csv", index=False)
+
+
+# ------------------------------------------------------------------ who moves first
+
+def part_lead():
+    h, *_ = prices()
+    b = np.log(h["BTC"])
+    X = {}
+    m, q = info("fed"), quotes("fed")
+    e, ends = fed_rate(q, m), m.groupby("event_ticker").close_time.max()
+    pick = near(e[::24], ends, DAY).reindex(e.index, method="ffill")
+    X["Fed rate Kalshi expects"] = -pd.Series([e.at[t, k] if k else np.nan for t, k in pick.items()], e.index).diff().where(pick == pick.shift())
+    m, q = info("rec"), quotes("rec")
+    pick = near(q[::24], m.close_time, 60 * DAY).reindex(q.index, method="ffill")
+    X["US recession, Kalshi"] = -pd.Series([q.at[t, k] if k else np.nan for t, k in pick.items()], q.index).diff().where(pick == pick.shift())
+    m, q = info("pres"), quotes("pres")
+    k = [t for t in q if t.endswith("DJT")]
+    X["Trump wins, Kalshi, October 2024 on"] = q[k[0]][:pd.Timestamp("2024-11-05 18:00", tz=NY)].diff()
+    if (INP / "r23_touch.csv.gz").exists():
+        m, q = info("touch"), quotes("touch")
+        S = h["BTC"].reindex(q.index)
+        parts = []
+        for t in q:
+            K, end = float(m.floor_strike.get(t) if np.isfinite(m.floor_strike.get(t, np.nan)) else m.cap_strike[t]), m.close_time.groupby(m.event_ticker).transform("max")[t]
+            z = q[t].dropna()
+            z = z[(z > 0.05) & (z < 0.6)]
+            if len(z) < 48:
+                continue
+            s = S[z.index]
+            d = pd.Series([Q.touch_delta(float(p), K, max((end - a).total_seconds() / 86400 / 365, 1 / 365), 0.5) for a, p in s.items()], z.index)
+            parts.append((z.diff() - d.shift() * s.diff()).where(z.index.to_series().diff() == HOUR).rename(t))
+        X["Kalshi's Bitcoin price contracts, beyond Bitcoin's own move"] = pd.concat(parts, axis=1).mean(axis=1)
+    rows = []
+    for nm, x in X.items():
+        x = x.dropna()
+        nxt, past = b.shift(-1) - b, b - b.shift(1)
+        row = {"what": nm, "hours": len(x), "hours_it_moved": int((x.abs() > 1e-9).sum())}
+        for lab, a, c in (("says something about Bitcoin's next hour", x, nxt), ("moves with Bitcoin in the same hour", x, past)):
+            d = pd.concat([a.rename("x"), c.rename("y")], axis=1).dropna()
+            d = d[(d.y.abs() < 0.2)]
+            z = (d.x - d.x.mean()) / d.x.std()
+            row |= {f"bp: {lab}": float((z * d.y).mean() * 1e4), f"t: {lab}": Z.hac((z * (d.y - d.y.mean())).to_numpy(), np.ones((len(d), 1)))[1]}
+        d = pd.concat([x.rename("x"), (b - b.shift(1)).shift(1).rename("y")], axis=1).dropna()
+        z = (d.x - d.x.mean()) / d.x.std()
+        row["t: follows Bitcoin's last hour"] = Z.hac((z * (d.y - d.y.mean())).to_numpy(), np.ones((len(d), 1)))[1]
+        big = pd.concat([x.rename("x"), nxt.rename("y")], axis=1).dropna()
+        lim = big.x.abs().quantile(0.99)
+        big = big[big.x.abs() >= max(lim, 1e-9)]
+        row |= {"biggest_moves": len(big), "after_them_bp": float((np.sign(big.x) * big.y).mean() * 1e4)}
+        rows.append(row)
+    save("lead", rows)
 
 
 def main():
