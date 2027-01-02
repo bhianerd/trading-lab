@@ -1,0 +1,7 @@
+ticker,event_ticker,title,yes_sub_title,open_time,close_time,result,floor_strike,cap_strike,strike_type,s
+RECSSNBER-25,RECSSNBER-25,Will there be a recession in 2025?,Starts,2024-08-05T12:00:00Z,2026-01-31T13:25:00Z,no,,,,KXRECSSNBER
+RECSSNBER-24,RECSSNBER-24,Will there be a recession by the end of 2024?,Starts,2023-07-06T14:00:00Z,2025-01-31T13:25:00Z,no,,,,KXRECSSNBER
+RECSSNBER-23,RECSSNBER-23,Will there be a recession in 2023?,Starts,2022-11-07T16:00:00Z,2024-01-25T13:25:00Z,no,,,,KXRECSSNBER
+RECSSNBER-22,RECSSNBER-22,Will there be a recession in 2022?,Starts,2022-07-01T14:00:00Z,2022-07-28T14:04:19.52295Z,yes,,,,KXRECSSNBER
+KXRECSSNBER-27,KXRECSSNBER-27,Will there be a recession in 2027?,Yes,2026-04-24T19:15:00Z,2028-01-31T13:25:00Z,,,,,KXRECSSNBER
+KXRECSSNBER-26,KXRECSSNBER-26,Will there be a recession in 2026?,Starts,2025-07-14T14:00:00Z,2027-01-31T13:25:00Z,,,,,KXRECSSNBER

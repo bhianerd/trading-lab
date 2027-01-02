@@ -373,13 +373,20 @@ def contract_days():
     p = pd.read_csv(R.ROOT / "results" / "round21" / "touch_pairs.csv.gz")
     p["at"] = pd.to_datetime(p["at"], utc=True)
     p["end"] = pd.to_datetime(p["end"], utc=True, format="ISO8601")
+    p["month"] = p.ev.str.contains("MON|MAXM")
     m = q.groupby("t").agg(close=("close", "max"), yes=("yes", "first"))
     return {(a, b): (c, d) for a, b, c, d in zip(q.t, q["at"], q.bid, q.ask) if d > c}, p.set_index("at").sort_index(), m
 
 
-def book(px, pos, fund, rule, years=(2024, 2025, 2026), edge=0.03, trend=1.0, each=0.04, most=0.40):
+def book(px, pos, fund, rule, years=(2024, 2025, 2026), edge=0.03, trend=1.0, each=0.04, most=0.40, worse=0.0, late=False, only=None, costs=1.0):
     """One $1,500 account a year: the trend in fund shares and Kalshi's small futures, with Kalshi's price contracts beside it. Returns daily returns and every trade."""
     q, pairs, m = contract_days()
+    if only is not None:
+        pairs = pairs.query(only)
+    if late:  # yesterday's comparison, today's prices
+        y = pairs.reset_index().sort_values(["t", "at"])
+        old = y.groupby("t")[["bid", "options_say"]].shift(1)
+        pairs = y.assign(signal=old.bid - old.options_say).set_index("at").sort_index()
     rets, trades = [], []
     for y in years:
         at = px.index[(px.index >= pd.Timestamp(f"{y}-01-01", tz=NY)) & (px.index <= pd.Timestamp(f"{y + 1}-01-01", tz=NY))]
@@ -406,7 +413,7 @@ def book(px, pos, fund, rule, years=(2024, 2025, 2026), edge=0.03, trend=1.0, ea
 
             def deal(r, n, side):
                 nonlocal eq
-                price, n = float(r.bid if side < 0 else r.ask), math.floor(n + 1e-9)
+                price, n = float(r.bid - worse if side < 0 else r.ask + worse), math.floor(n + 1e-9)
                 if n < 1:
                     return
                 f = n * FEE(price)
@@ -435,7 +442,7 @@ def book(px, pos, fund, rule, years=(2024, 2025, 2026), edge=0.03, trend=1.0, ea
                         move = coins * abs(r.K - r.S)
                         deal(r, min(move, 0.10 * eq / (1 - r.bid)) if rule in ("C1", "C2") else min(move / 2, 0.02 * eq / r.ask), -1 if rule in ("C1", "C2") else 1)
             elif rule == "sell":
-                g = now[now.bid - now.bid.map(FEE) >= now.options_say + edge]
+                g = now[now.bid - worse - now.bid.map(FEE) >= now.options_say + edge] if not late else now[now.signal - now.bid.map(FEE) >= edge]
                 for r in g.sort_values("options_say").itertuples():
                     if r.t not in tried and sum(x["risk"] for x in have.values()) + each * eq <= most * eq:
                         tried.add(r.t)
@@ -450,7 +457,7 @@ def book(px, pos, fund, rule, years=(2024, 2025, 2026), edge=0.03, trend=1.0, ea
                             x["iv"] = iv or x["iv"]
                             lean += x["n"] * Q.touch_delta(p, x["K"], max((x["end"] - t).total_seconds() / 86400 / 365, 1 / 365), x["iv"]) if (p < x["K"]) == (x["S0"] < x["K"]) else 0.0
                 new = float(pos[c][t]) * trend * eq / 2 / p + lean
-                eq -= abs(max(new, 0) - max(hold[c], 0)) * p * FUND + abs(min(new, 0) - min(hold[c], 0)) * p * KFUT
+                eq -= abs(max(new, 0) - max(hold[c], 0)) * p * FUND * costs + abs(min(new, 0) - min(hold[c], 0)) * p * KFUT * costs
                 hold[c] = new
             if last is None:
                 first = eq / before  # the first day's buying costs go with the first day's result
@@ -460,6 +467,12 @@ def book(px, pos, fund, rule, years=(2024, 2025, 2026), edge=0.03, trend=1.0, ea
             last = t
     r = pd.Series(dict(rets)).sort_index()
     return r, pd.DataFrame(trades)
+
+
+def _job(a):
+    px, pos, fund, kw = a
+    kw = dict(kw)
+    return book(px, pos, fund, "sell", **kw)
 
 
 def part_covers():
@@ -478,6 +491,28 @@ def part_covers():
         T.append(tr.assign(rule=nm))
     save("covers", rows, series)
     pd.concat(T).to_csv(OUT / "cover_trades.csv", index=False)
+
+
+def part_break():
+    """The book of sold contracts beside the trend, pushed around. Every line is a try."""
+    _, px, pos, _, fund = prices()
+    runs = {"C6 as written": {}, "a day late": dict(late=True), "sold 1 cent lower": dict(worse=0.01), "sold 2 cents lower": dict(worse=0.02), "trading costs doubled": dict(costs=2.0), "4 cents dearer": dict(edge=0.04),
+            "6 cents dearer": dict(edge=0.06), "8 cents dearer": dict(edge=0.08), "2% at risk each": dict(each=0.02), "8% at risk each": dict(each=0.08), "60% at risk in all": dict(most=0.6), "20% at risk in all": dict(most=0.2),
+            "Bitcoin contracts only": dict(only="cur == 'BTC'"), "Ether contracts only": dict(only="cur == 'ETH'"), "month contracts only": dict(only="month"), "year contracts only": dict(only="not month"),
+            "upside contracts only": dict(only="up"), "downside contracts only": dict(only="not up")}
+    jobs = [(f"{nm}{'' if w else ', without the trend'}", {"edge": 0.05, **kw, "trend": w}) for nm, kw in runs.items() for w in (1.0, 0.0)]
+    from concurrent.futures import ProcessPoolExecutor
+    with ProcessPoolExecutor() as ex:
+        got = list(ex.map(_job, [(px, pos, fund, kw) for _, kw in jobs]))
+    since = pd.Timestamp("2024-03-18", tz=NY)
+    base = book(px, pos, fund, "none")[0]
+    base = base[base.index >= since]
+    rows = []
+    for (nm, _), (r, tr) in zip(jobs, got):
+        by = tr.groupby("ended").won.sum() if len(tr) else pd.Series(dtype=float)
+        rows.append(line(nm, r[r.index >= since], {"trades": len(tr), "end_dates": len(by), "contracts_won": float((tr.won > 0).mean()) if len(tr) else None, "from_contracts_usd": float(tr.won.sum()) if len(tr) else 0.0,
+                                                   "best_end_date_usd": float(by.max()) if len(by) else 0.0}, base))
+    save("break", rows)
 
 
 # ------------------------------------------------------------------ who moves first

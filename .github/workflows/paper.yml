@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
   push:
     branches: ["backtest-*", "paper-*"]
-    paths: ["tradelab/paper.py", "tradelab/paper_hedged.py", "tradelab/paper_edges.py", ".github/workflows/paper.yml"]
+    paths: ["tradelab/paper.py", "tradelab/paper_hedged.py", "tradelab/paper_edges.py", "tradelab/paper_book.py", ".github/workflows/paper.yml"]
 permissions:
   contents: write
 jobs:
@@ -46,6 +46,9 @@ jobs:
       - name: The forward set, a few hundred frozen strategies side by side
         continue-on-error: true
         run: python3 -m tradelab.forward day
+      - name: Round 23, Kalshi price contracts and Bitcoin and Ether in one $1,500 book
+        continue-on-error: true
+        run: python3 -m tradelab.paper_book --state results/paper/book
       - name: Commit paper results
         run: |
           git config user.name "github-actions[bot]"
