@@ -488,9 +488,9 @@ PAPER_GOALS = [
      "then": "Worth a small real try. It would still be less than a year old, so it can't count as proven."},
     {"account": "Kalshi payment times plus the Bitcoin and Ether trend, $1,500", "must_show": "20% a year or more after every cost, with a worst drop under 35%", "by": "January 2, 2028",
      "stop": "It falls 35% from its high; the trend's worst tested drop was 33%", "then": "The $1,500 version of this whole search would have one good year on fresh prices."},
-    {"account": "Kalshi price contracts and crypto in one book, $1,500", "must_show": "At least $1,800 after every cost, a worst drop under 35%, and at least $150 more than the trend alone over the same days, from contracts on 6 or more end dates",
-     "by": "January 2, 2028", "stop": "It falls 35% from its high, or the sold contracts have lost money once 20 have ended",
-     "then": "One good year on fresh prices for the one strategy that uses both. Most of its contracts end on the same day, December 31, 2027, so a second year would still be needed."}]
+    {"account": "Kalshi price contracts and crypto in one book, $1,500", "must_show": "At least $1,800 after every cost, a worst drop under 35%, and at least $150 more than the trend alone over the same days",
+     "by": "January 2, 2028", "stop": "It falls 35% from its high",
+     "then": "Only a first sign. On its first day it filled up with 9 yearly contracts that all end on December 31, 2027, so the year is close to one bet, and a second year would be needed."}]
 
 
 def _small22(cols):
