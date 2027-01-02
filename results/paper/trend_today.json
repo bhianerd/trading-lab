@@ -1,5 +1,5 @@
 {
- "as_of_close": "2026-12-31",
+ "as_of_close": "2027-01-01",
  "sma50": {
   "rule": "Long above, short below the 50-day average, weekly (picked after seeing 2026)",
   "position": {
@@ -10,8 +10,8 @@
  "grid": {
   "rule": "All 30 trend rules at once, long and short, daily",
   "position": {
-   "BTC": -0.112,
-   "ETH": -0.103
+   "BTC": -0.178,
+   "ETH": -0.154
   }
  }
 }
