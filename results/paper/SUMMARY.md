@@ -25,8 +25,8 @@ Funding for the current month is counted once Binance publishes the month's fund
 ## Hedged staked Ether (pretend $100)
 
 Staked Ether held on Coinbase, the same amount shorted on Coinbase's US Ether future; rules frozen Dec 31 2026.
-Today's read: future ETP-20DEC30-CDE, premium over spot +0.019%, published funding fields {"funding_interval": "3600s", "funding_rate": "0.000001", "funding_time": "2027-01-02T04:00:00Z", "perpetual_details.funding_rate": "", "perpetual_details.funding_time": null}.
-- Paper account: $99.45 after 2 days
+Today's read: future ETP-20DEC30-CDE, premium over spot -0.013%, published funding fields {"funding_interval": "3600s", "funding_rate": "-0.000003", "funding_time": "2027-01-02T10:00:00Z", "perpetual_details.funding_rate": "", "perpetual_details.funding_time": null}.
+- Paper account: $99.44 after 2 days
 - Funding used today: Coinbase's published rate
 
 ## Round 9's two stock edges (pretend $100 each)
