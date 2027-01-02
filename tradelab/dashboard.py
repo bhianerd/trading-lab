@@ -472,6 +472,8 @@ def build_round2():
     write("rounds", lessons)
 
 
+TRIES_21 = 13700  # every version tried in rounds 1 to 21
+
 PAPER_GOALS = [
     {"account": "Kalshi resting orders, $20,000", "must_show": "At least $21,000 if everything were sold at once, up in at least 6 of its 8 weeks, and no single event behind more than a quarter of the gain",
      "by": "March 1, 2027", "stop": "It falls below $19,000, or Kalshi changes or ends the program", "then": "Worth a small real try, until the program ends on June 1, 2027. It can never show several years."},
@@ -480,7 +482,40 @@ PAPER_GOALS = [
     {"account": "The variant with a smaller trend part", "must_show": "The same as the candidate", "by": "January 1, 2029", "stop": "It falls 25% from its high; its worst tested drop was 19%",
      "then": "It counts on its own only from January 1, 2027, because its size was picked after the fact."},
     {"account": "The 369 strategies of round 20", "must_show": "Each one: 20% a year after costs, beyond what Bitcoin and US stocks explain and too big for luck among all of them, both halves of 2027 up, worst drop under 35%",
-     "by": "January 1, 2028", "stop": "Nothing is dropped early", "then": "A find worth a small real try. The 10 nearest misses get a second test on 2028 alone."}]
+     "by": "January 1, 2028", "stop": "Nothing is dropped early", "then": "A find worth a small real try. The 10 nearest misses get a second test on 2028 alone."},
+    {"account": "Kalshi payment times, $1,500", "must_show": "At least $1,575 after every cost, which is a pace of about 20% a year, from 30 trades or more, and still a gain without its 3 best trades",
+     "by": "April 2, 2027", "stop": "It falls below $1,425, its last 30 trades lose money on average, or Kalshi changes how the payment works",
+     "then": "Worth a small real try. It would still be less than a year old, so it can't count as proven."},
+    {"account": "Kalshi payment times plus the Bitcoin and Ether trend, $1,500", "must_show": "20% a year or more after every cost, with a worst drop under 35%", "by": "January 2, 2028",
+     "stop": "It falls 35% from its high; the trend's worst tested drop was 33%", "then": "The $1,500 version of this whole search would have one good year on fresh prices."}]
+
+
+def build_round21(lessons):
+    """Round 21: what a $1,500 account can run."""
+    d = RES / "round21"
+    sm, pd_, tb, tc = (pd.read_csv(d / f) if (d / f).exists() else pd.DataFrame() for f in ("small.csv", "payday.csv", "touch_bets.csv", "touch.csv"))
+    if not (len(sm) and len(pd_)):
+        return
+    names = {"any size, 0.08% a side": "As tested before, any size", "Coinbase whole contracts, $0.27 each a side": "Coinbase, whole contracts", "Coinbase whole contracts, $12,000": "Coinbase, whole contracts, $12,000 account",
+             "Kalshi small contracts, trades under 5% of the account skipped": "Kalshi, small contracts"}
+    cols = ["2018_21", "2022_24", "2025", "2026", "2022_26", "worst_drop"]
+    write("small_trend", [{"version": v, **{c: _f(sm[sm.rule == k].iloc[0][c]) for c in cols}, "worst_drop_usd": round(float(sm[sm.rule == k].iloc[0]["worst_drop_usd"]) * 1500 / float(sm[sm.rule == k].iloc[0]["start"]))}
+                          for k, v in names.items()])
+    who = {"gold": "Gold", "silver": "Silver", "other metals": "Copper, platinum, palladium, aluminum", "stock indexes": "US stock indexes", "energy": "Oil and gas", "metals and indexes together": "Metals and indexes together"}
+    from .round21 import student_tail
+    write("payday_tests", [{"markets": who[r["markets"]], "trades": int(r["trades"]), "payment": round(r["payment_bp"] / 1e4, 6), "kept": round(r["kept_bp"] / 1e4, 6), "won": _f(r["won"]),
+                            "lucky": round(student_tail(r["t"], int(r["times"]) - 1) * TRIES_21, 3), "pace": _f(r["year_if_0bp_worse"]), "pace_worse": _f(r["year_if_1bp_worse"]), "pace_much_worse": _f(r["year_if_2bp_worse"])}
+                           for r in pd_.to_dict("records") if r["markets"] in who])
+    if len(tb):
+        write("touch_bets", [{"rule": r["rule"][0].upper() + r["rule"][1:], "bets": int(r["bets"]), "won": _f(r["won"]), "result": _f(r["result"]), "hedged": _f(r["hedged_result"]),
+                               "lucky": round(student_tail(r["hedged_t"], int(r["end_dates"]) - 1) * TRIES_21, 1)} for r in tb.to_dict("records")])
+    k, a = sm[sm.rule == "Kalshi small contracts, trades under 5% of the account skipped"].iloc[0], pd_[pd_["markets"] == "metals and indexes together"].iloc[0]
+    w = sm[sm.rule == "Coinbase whole contracts, $0.27 each a side"].iloc[0]
+    lessons.append({"round": 21, "date": "2027-01-02", "tried": "What $1,500 can run: the trend in whole contracts, Kalshi's price contracts in place of option sales, and Kalshi's own futures",
+                    "learned": f"In Coinbase's whole contracts the trend makes only {w['2022_26']:.0%} a year since 2022 on $1,500. Kalshi's futures come in pieces of about $5, which brings it to {k['2022_26']:.0%}. Kalshi's monthly price contracts "
+                               "can't replace the option sales. But Kalshi's gold, silver and index futures pay whoever holds them at one second a day, and prices barely move to make up for it. Being there only for those seconds "
+                               f"kept {a['kept_bp'] / 100:.3f}% a trade after every cost in {int(a['trades'])} trades, which is too regular for luck. It is only 16 weeks old, so it isn't proven.",
+                    "next": "Two $1,500 paper accounts from January 2, 2027, at the prices really on offer at those seconds."})
 
 
 def build_forward(lessons):
@@ -591,6 +626,7 @@ def build_rounds10to13(lessons):
         write("resting_orders", [{"market": g[0].upper() + g[1:], "markets": int(x.markets), "pay": _f(x.pay_per_money_mean), "market_days": int(row(g, "through").market_days),
                                   "harsh": _f(row(g, "through").result_at_middle), "sold": _f(row(g, "through").result_if_sold), "kind": _f(row(g, "touch").result_at_middle)}
                                  for g, x in lp.set_index("traded_day_before").iterrows()])
+    build_round21(lessons)
     write("paper_goals", PAPER_GOALS)
     done = {x["round"] for x in lessons}
     add = [{"round": 10, "date": "2026-12-31", "tried": "Rechecked rounds 1 to 9 for errors, then trend with all 30 rules at once, long-short momentum on coins US accounts can short, Bitcoin against altcoins, staking hedges and a 14-market trend",
