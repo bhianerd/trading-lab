@@ -1,6 +1,6 @@
 """Round 22: the $12,000 candidate on the terms of a real account (research only; nothing here places orders).
 
-    python -m tradelab.round22 --part real
+    python -m tradelab.round22 --part real|small
 
 The same rules as round 12: round 10's Bitcoin and Ether trend, half the account each, plus every Monday a call and a put sold on Bitcoin about four
 weeks out on a quarter of the account, direction hedged once a day. What changes is the account:
@@ -48,7 +48,7 @@ def save(name, rows, series=None):
         R.OUT = keep
 
 
-def load():
+def load(options=True):
     """Prices, funding, T-bills, trend positions and every option sale."""
     cash, h = F.cash_daily("2015-01-01"), Z.btc_hours()
     last = f"{pd.Timestamp.now(tz='UTC').normalize() - 2 * DAY:%Y-%m-%d}"
@@ -58,7 +58,7 @@ def load():
         f = B.funding(f"{c}USDT", "2020-01", B.today_month())
         fund[c] = f.groupby(f.index.floor("D")).sum()
     pos = {c: R.grid_average(x, True) for c, x in px.items()}
-    pair, _ = Q.option_sets(h, last)
+    pair = Q.option_sets(h, last)[0] if options else {}
     h0 = h[h.index.hour == 0]
     days = [d for d in h0.index if d >= pd.Timestamp("2018-07-10", tz="UTC") and all(d - DAY in x.index for x in px.values())]
     mean = {c: float(f.mean()) for c, f in fund.items()}
@@ -71,7 +71,7 @@ def put_data(d):
     D.update(d)
 
 
-def account(a, b, cap=START, trend=1.0, options=1.0, whole=True, shares=False, interest=True, cut=0.03, weekday=0, seed=True, half_bp=2.0):
+def account(a, b, cap=START, trend=1.0, options=1.0, whole=True, shares=False, interest=True, cut=0.03, weekday=0, seed=True, half_bp=2.0, any_cost=8e-4):
     """One account from midnight a to midnight b, in dollars. Returns its value each day and how often a sale didn't fit or was bought back."""
     days, S, row = D["days"], D["S"], D["row"]
     i0 = next(i for i, d in enumerate(days) if d >= a)
@@ -159,7 +159,7 @@ def account(a, b, cap=START, trend=1.0, options=1.0, whole=True, shares=False, i
             x, y = abs(fu - fut[c]), abs(sh - shr[c])
             if y * p < 30.0 and sh > 0:  # not worth a trade
                 sh, y = shr[c], 0.0
-            eq -= (x / COIN[c] * 0.27 + x * p * half_bp / 1e4 if whole else x * p * 8e-4) + y * p * 5e-4
+            eq -= (x / COIN[c] * 0.27 + x * p * half_bp / 1e4 if whole else x * p * any_cost) + y * p * 5e-4
             fut[c], shr[c] = fu, sh
         curve.append((d, eq))
     e = pd.Series(dict(curve))
@@ -199,6 +199,17 @@ def one(job):
             "share_20pct": float(np.mean(np.array(end) >= 0.2)), "share_20pct_2022_on": float(np.mean(np.array(end[-n:]) >= 0.2)), "biggest_fall_from_high_usd": min(fall)[0], "fall_start": str(min(fall)[1])[:10]}, None
 
 
+def part_small():
+    """The trend alone on $1,500, with a fund for the longs: Kalshi's small futures (0.13% a side) or Coinbase's whole contracts for the shorts."""
+    put_data(load(options=False))
+    base = dict(options=0.0, cap=1500.0)
+    runs = {"longs as fund shares, shorts in Kalshi's small futures": dict(whole=False, shares=True, any_cost=13e-4), "the same, no interest at all": dict(whole=False, shares=True, any_cost=13e-4, interest=False),
+            "longs as fund shares, shorts in Coinbase's whole contracts": dict(shares=True), "futures both ways, Kalshi": dict(whole=False, any_cost=13e-4), "futures both ways, Kalshi, no interest": dict(whole=False, any_cost=13e-4, interest=False)}
+    got = [one((k, {**base, **v}, "years")) for k, v in runs.items()]
+    save("small", [r for r, _ in got], {r["rule"]: s for r, s in got})
+    save("small_any_month", [one((k, {**base, **v}, "months"))[0] for k, v in runs.items()])
+
+
 def part_real():
     put_data(load())
     real = {"THE CANDIDATE on a real $12,000 account: futures both ways": {}, "longs held as fund shares instead": dict(shares=True)}
@@ -215,5 +226,5 @@ def part_real():
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--part", required=True, choices=["real"])
+    ap.add_argument("--part", required=True, choices=["real", "small"])
     globals()[f"part_{ap.parse_args().part}"]()
