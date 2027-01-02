@@ -25,8 +25,8 @@ Funding for the current month is counted once Binance publishes the month's fund
 ## Hedged staked Ether (pretend $100)
 
 Staked Ether held on Coinbase, the same amount shorted on Coinbase's US Ether future; rules frozen Dec 31 2026.
-Today's read: future ETP-20DEC30-CDE, premium over spot +0.052%, published funding fields {"funding_interval": "3600s", "funding_rate": "0.000009", "funding_time": "2027-01-01T11:00:00Z", "perpetual_details.funding_rate": "", "perpetual_details.funding_time": null}.
-- Paper account: $99.44 after 1 days
+Today's read: future ETP-20DEC30-CDE, premium over spot +0.019%, published funding fields {"funding_interval": "3600s", "funding_rate": "0.000001", "funding_time": "2027-01-02T04:00:00Z", "perpetual_details.funding_rate": "", "perpetual_details.funding_time": null}.
+- Paper account: $99.45 after 2 days
 - Funding used today: Coinbase's published rate
 
 ## Round 9's two stock edges (pretend $100 each)
@@ -38,10 +38,13 @@ Rules frozen Dec 31 2026: SPY or TLT for the last 4 trading days of each month (
 ## Bitcoin and Ether trend with shorts on Coinbase US futures (pretend $100 each)
 
 Started Jan 1 2027. Both were chosen after seeing 2026, so only what happens from here counts.
-- Long above, short below the 50-day average, weekly (picked after seeing 2026): now BTC -50%, ETH -50%
-- All 30 trend rules at once, long and short, daily: now BTC -11%, ETH -10%
+- Long above, short below the 50-day average, weekly (picked after seeing 2026): now BTC -50%, ETH -50%; paper account $103.51 after 1 days
+- All 30 trend rules at once, long and short, daily: now BTC -18%, ETH -15%; paper account $100.76 after 1 days
 
 ## Trend plus Bitcoin option sales (pretend $100)
 
 Started Jan 1 2027. The strongest strategy found so far. It passes the strict luck check on all years since 2011 but not on 2018-26 alone, so this account is the real test. It sells options without protection, which can lose a lot in a crash.
-- Now: Bitcoin trend -11%, Ether trend -10% of the account; 2 option sets open.
+- Now: Bitcoin trend -18%, Ether trend -15% of the account; 2 option sets open.
+- Trend plus option sales: $100.69 after 1 days
+- Option sales alone: $99.92 after 1 days
+- Round 18's account: 60% trend, sales on three days, far calls: $100.31 after 1 days
